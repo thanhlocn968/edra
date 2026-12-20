@@ -1,0 +1,34 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/kael.tscn" id="1"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
+size = Vector2(1200, 40)
+
+[node name="Elyndra" type="Node2D"]
+
+[node name="Background" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-640, -360, 640, -360, 640, 360, -640, 360)
+color = Color(0.055, 0.055, 0.085, 1)
+
+[node name="GroundVisual" type="Polygon2D" parent="."]
+position = Vector2(0, 20)
+polygon = PackedVector2Array(-600, -20, 600, -20, 600, 20, -600, 20)
+color = Color(0.19, 0.17, 0.2, 1)
+
+[node name="Ground" type="StaticBody2D" parent="."]
+position = Vector2(0, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
+shape = SubResource("RectangleShape2D_ground")
+
+[node name="Kael" parent="." instance=ExtResource("1")]
+position = Vector2(-120, 0)
+
+[node name="WorldLabel" type="Label" parent="."]
+offset_left = -610.0
+offset_top = -330.0
+offset_right = 300.0
+offset_bottom = -290.0
+text = "ELYNDRA — THE LAST ECLIPSE  |  GREYBOX"
+theme_override_font_sizes/font_size = 20
