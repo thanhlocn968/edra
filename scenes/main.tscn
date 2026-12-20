@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/kael.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ashen_husk.tscn" id="2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(1200, 40)
@@ -25,10 +26,13 @@ shape = SubResource("RectangleShape2D_ground")
 [node name="Kael" parent="." instance=ExtResource("1")]
 position = Vector2(-120, 0)
 
+[node name="AshenHusk" parent="." instance=ExtResource("2")]
+position = Vector2(110, 0)
+
 [node name="WorldLabel" type="Label" parent="."]
 offset_left = -610.0
 offset_top = -330.0
-offset_right = 300.0
+offset_right = 420.0
 offset_bottom = -290.0
-text = "ELYNDRA — THE LAST ECLIPSE  |  GREYBOX"
+text = "ELYNDRA — THE LAST ECLIPSE  |  AUTO-COMBAT PROTOTYPE"
 theme_override_font_sizes/font_size = 20
