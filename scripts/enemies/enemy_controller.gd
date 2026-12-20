@@ -1,0 +1,65 @@
+extends CharacterBody2D
+class_name EnemyController
+
+signal defeated(enemy: EnemyController)
+
+@export var max_health: int = 35
+@export var attack_power: int = 4
+@export var defense: int = 1
+@export var move_speed: float = 70.0
+@export var gravity: float = 1100.0
+@export var detection_range: float = 520.0
+
+var health: int
+var _player: Node2D
+var _defeated: bool = false
+
+func _ready() -> void:
+	health = maxi(1, max_health)
+	add_to_group("enemies")
+	_find_player()
+	queue_redraw()
+
+func _physics_process(delta: float) -> void:
+	if _defeated:
+		return
+	if not is_instance_valid(_player):
+		_find_player()
+	if not is_on_floor():
+		velocity.y += gravity * delta
+	if is_instance_valid(_player):
+		var offset: Vector2 = _player.global_position - global_position
+		if offset.length() <= detection_range:
+			velocity.x = signf(offset.x) * move_speed
+		else:
+			velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 4.0)
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 4.0)
+	move_and_slide()
+
+func receive_damage(amount: int) -> int:
+	if _defeated:
+		return 0
+	var applied: int = mini(health, maxi(0, amount))
+	health -= applied
+	queue_redraw()
+	if health <= 0:
+		_defeated = true
+		defeated.emit(self)
+		queue_free()
+	return applied
+
+func get_health_ratio() -> float:
+	return float(health) / float(maxi(1, max_health))
+
+func _find_player() -> void:
+	var players: Array[Node] = get_tree().get_nodes_in_group("player")
+	if not players.is_empty() and players[0] is Node2D:
+		_player = players[0] as Node2D
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2(-10.0, -24.0), Vector2(20.0, 24.0)), Color(0.32, 0.12, 0.16))
+	draw_rect(Rect2(Vector2(-8.0, -21.0), Vector2(16.0, 8.0)), Color(0.78, 0.28, 0.22))
+	var bar_width: float = 24.0
+	draw_rect(Rect2(Vector2(-12.0, -31.0), Vector2(bar_width, 3.0)), Color(0.12, 0.08, 0.10))
+	draw_rect(Rect2(Vector2(-12.0, -31.0), Vector2(bar_width * get_health_ratio(), 3.0)), Color(0.82, 0.18, 0.20))
