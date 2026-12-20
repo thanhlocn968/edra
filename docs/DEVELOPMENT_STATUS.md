@@ -1,14 +1,22 @@
-# Development Status
+# ELYNDRA — Development Status
 
-## Milestone 1 — Project Foundation
+## Milestone 1 — Project foundation
+- [x] Godot 4.8 project configuration and startup scene.
+- [x] Initial Kael greybox scene and camera.
+- [x] Versioned in-memory GameState and first JSON save service.
+- [ ] Runtime validation in Godot 4.8 on Windows.
+- [ ] Save replacement and backup recovery tests on Windows.
 
-- [x] Initial architecture notes and folder boundaries.
-- [x] Kael greybox controller and scene.
-- [x] Main greybox scene.
-- [x] Initial versioned JSON save/load boundary.
-- [ ] Configure project startup scene and input actions.
-- [ ] Run Godot 4.8 headless validation.
-- [ ] Verify save replacement and recovery on Windows.
-- [ ] Add automated tests.
+## Milestone 2 — Core auto-combat prototype
+- [x] Separate mutable CombatantState from deterministic CombatRules.
+- [x] Enemy prototype with health, defense, pursuit and defeat handling.
+- [x] Kael scans for the nearest enemy, approaches and attacks automatically.
+- [x] Manual left/right movement remains available for testing.
+- [ ] Verify scripts parse and scenes import in Godot 4.8.
+- [ ] Verify combat, collision and target reacquisition in a Windows run.
 
-Do not mark runtime checks complete until they have actually been run in Godot 4.8.
+## Current limitations
+- All character visuals are temporary geometric greyboxes.
+- No enemy attack, player damage, skills, drops, XP or progression yet.
+- Combat math is deterministic but not yet connected to offline simulation.
+- No claim of successful runtime testing until validated in Godot.
