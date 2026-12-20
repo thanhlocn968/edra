@@ -73,21 +73,47 @@ Do not invent new costume insignia, symbols, or lore-bearing markings without a 
 - Heavy boots and grounded foot placement.
 - Movement should communicate weight and fatigue without making controls feel sluggish.
 
-## 4. Sword and grip
+## 4. Weapon system, grip, and proficiency
 
-- **Weapon:** short sword / arming-sword silhouette.
+Kael is not restricted to a single weapon. He can use multiple weapon families, and his stance, grip, handling, and combat animation must respond to both the equipped weapon and his proficiency with it. The short sword in the initial Style Test is one early visual reference, not a permanent weapon lock.
+
+### 4.1 Weapon-family presentation
+
+The following are proposed weapon families for the art and animation system. The final playable list and combat rules must be confirmed separately against the game design:
+
+- **One-handed swords:** compact or extended guard, one-hand grip, adaptable ready stance.
+- **Two-handed swords / great weapons:** two-hand grip, wider stance, visible weapon weight and slower recovery.
+- **Daggers / short blades:** close grip, compact guard, quick directional changes.
+- **Axes / blunt weapons:** weight-led stance, stronger wind-up and follow-through.
+- **Spears / polearms:** longer reach, two-hand spacing, thrust-oriented alignment.
+- **Bows / ranged weapons:** distinct aiming posture, draw/release/recovery poses.
+- **Shields:** off-hand equipment changes arm placement, torso angle, guard silhouette, and defensive animations.
+
+Do not assume every family is available at the start. This list is an art-system planning reference, not a declaration of the final inventory.
+
+### 4.2 Proficiency-driven stance and handling
+
+Weapon type defines the base grip and movement vocabulary. Proficiency changes how naturally and skillfully Kael performs those movements. Use clear visual progression, not arbitrary costume changes:
+
+- **Untrained / low proficiency:** hesitant grip, imperfect alignment, guarded or awkward preparation, slower recovery, occasional overcommitment. The pose must remain readable and must not make the character look comically incompetent.
+- **Developing proficiency:** more stable grip, improved balance, cleaner transitions between ready, attack, and recovery poses.
+- **High proficiency:** confident weapon control, efficient movement, precise spacing, controlled follow-through, and distinct advanced techniques where supported by gameplay.
+
+Exact proficiency tiers, numeric thresholds, attack speed, damage, and unlock rules belong to the gameplay specification and are not defined here. Art must not imply a gameplay bonus that the systems do not implement.
+
+### 4.3 Idle and ready stance rules
+
+There is no single universal weapon-holding idle pose. The idle pose is selected from the equipped weapon family and Kael's proficiency. Each weapon-family/proficiency combination must have a coherent ready stance and a consistent loop. Do not alternate between unrelated grips within one idle animation.
+
+### 4.4 Initial short-sword reference
+
+For the short-sword Style Test only:
 - **Blade:** Tarnished Iron (#8fa3b0), with restrained signs of age and wear.
 - **Grip:** dark leather wrap.
 - **Guard:** simple straight crossguard.
 - **Scabbard:** worn and attached diagonally at the left side of the belt, where visible in the chosen view.
 
-### Idle grip decision still to resolve
-
-The submitted concept allows either:
-1. sword lowered beside the hip, or
-2. sword held loosely at approximately 45 degrees.
-
-Choose one pose as the canonical idle reference before producing the full animation sheet. Do not alternate between these poses across idle frames.
+The final short-sword idle pose will be selected after inspecting the actual source PNG and planning the weapon's proficiency variants.
 
 ## 5. Kael personal palette
 
@@ -107,14 +133,15 @@ Use a restrained, consistent ramp within these palette groups. Do not introduce 
 1. Messy, shoulder-length black / charcoal hair.
 2. Distinctive torn cloak covering the back, with an uneven hem.
 3. Gaunt, weathered appearance; no polished knight armor or royal costume.
-4. A short, aged sword with a visibly timeworn character.
+4. Kael's weapons must retain a believable, timeworn survival-world design. The short, aged sword is the initial Style Test weapon, not a permanent restriction on his arsenal.
 
 These identity features must remain recognizable across animation states and future equipment variations unless a later story-approved design explicitly changes them.
 
 ## 7. Expressions and combat states
 
 - **Idle / breathing:** alert eyes; subtle chest or shoulder movement, approximately 1–2 pixels where practical. Avoid whole-body pixel jitter.
-- **Light attack:** decisive horizontal slash initiated from the hips and torso; sword and cloak follow through with believable timing.
+- **Light attack:** decisive weapon-family-appropriate action initiated from the hips and torso; the equipped weapon and cloak follow through with believable timing.
+- **Weapon proficiency:** grip, stance, anticipation, execution, and recovery should visibly reflect Kael's proficiency with the currently equipped weapon.
 - **Hurt:** brief recoil or half-step, head lowered, expression tightened by pain.
 - **Resonance Without Origin:** restrained Echo Ember glow around the temple and hand when Kael hears an echo of erased history. The effect should feel anomalous and costly, not like a routine fire spell.
 - **Death:** collapse with clear loss of balance and weight; avoid a weightless or cartoonish fall.
@@ -132,6 +159,8 @@ These identity features must remain recognizable across animation states and fut
 - Use a consistent frame naming convention and document frame order, frame duration, and animation origin.
 
 ## 9. Initial animation list
+
+The list below is the first baseline set for the initial weapon implementation. It must not be interpreted as a sword-only animation architecture. Weapon-family-specific animation sets or reusable motion layers will be planned separately. At minimum, weapon-ready idle, locomotion, attack, hurt, and recovery poses must account for the equipped weapon and proficiency.
 
 | Animation ID | Purpose | Initial frame target |
 |---|---|---:|
