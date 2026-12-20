@@ -1,3 +1,7 @@
+> **SUPERSEDED FOR CURRENT PRODUCTION:** On 2026-12-21 the project owner approved Kael Visual Design Revision B (Victorian Gothic trench coat, high collar, beige waistcoat, voluminous curly hair, sword-cane). This earlier plain one-handed short-sword storyboard is retained as historical design work only. Use `KAEL_SWORD_CANE_PILOT_STORYBOARD_REVISION_B.md` and `KAEL_VARYN_MODEL_SHEET_REVISION_B.md` for the active pilot. Do not generate new short-sword assets from this legacy brief unless explicitly requested.
+
+---
+
 # ELYNDRA — THE LAST ECLIPSE
 # KAEL VARYN — ONE-HANDED SWORD PILOT ANIMATION STORYBOARD
 
