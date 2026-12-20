@@ -365,7 +365,7 @@ The existing project must be inspected before adding or replacing nodes, autoloa
 
 ### Q1. Can Kael swap weapons during combat?
 
-**Recommendation: PROPOSED — allow limited combat swapping.**
+**Decision: APPROVED by the Game Director on 2026-12-21.**
 
 Suggested rule:
 - Weapon swapping can be assigned to a hotkey or command.
@@ -374,11 +374,11 @@ Suggested rule:
 - Two-handed weapons and shield combinations must respect hand-occupancy rules.
 - The player may still use the equipment menu outside combat.
 
-This provides tactical flexibility without allowing instantaneous, animation-breaking loadout changes. Final input behavior and restrictions require approval.
+This provides tactical flexibility without allowing instantaneous, animation-breaking loadout changes. Detailed input mapping and the exact list of locked states remain implementation details to be specified during the combat-state design.
 
 ### Q2. Does proficiency unlock active skills, or only passive bonuses and animation improvements?
 
-**Recommendation: PROPOSED — use a hybrid model, with restraint.**
+**Decision: APPROVED by the Game Director on 2026-12-21.**
 
 - **All proficiency bands:** visibly improve stance, grip, transitions, and weapon handling.
 - **Passive development:** modest, weapon-specific improvements may be considered, but should not erase weapon weaknesses.
@@ -386,7 +386,7 @@ This provides tactical flexibility without allowing instantaneous, animation-bre
 - **Advanced techniques:** should reward commitment and mastery, not simply add more attacks to every combo.
 - **No universal skill unlock:** a technique must make sense for the weapon family and remain distinct from other families.
 
-Do not finalize skill names, damage values, cooldowns, XP thresholds, or unlock levels until the combat progression design is reviewed.
+Skill names, damage values, cooldowns, XP thresholds, and unlock levels remain OPEN and must be balanced in a later combat-progression design.
 
 ### Additional questions
 
@@ -408,11 +408,22 @@ Do not finalize skill names, damage values, cooldowns, XP thresholds, or unlock 
 | Three proficiency bands | PROPOSED |
 | Shield as off-hand equipment modifier | PROPOSED correction |
 | Modular weapon and off-hand layers | PROPOSED technical direction |
-| Combat weapon swapping | RECOMMENDED, awaiting approval |
-| Hybrid passive + active proficiency rewards | RECOMMENDED, awaiting approval |
+| Limited combat weapon swapping with transition animation and state restrictions | APPROVED |
+| Hybrid proficiency rewards: visual mastery + modest passive growth + selected weapon-specific active techniques | APPROVED |
 | XP thresholds, stats, exact frame counts, hitbox dimensions | OPEN |
 | Final animation asset list and production schedule | OPEN |
 
 ---
 
-**Production gate:** Do not begin mass animation generation from this document until the Game Director has approved the weapon taxonomy, proficiency model, combat swapping policy, and pilot animation scope.
+## 13. Game Director approval record
+
+**Approved on:** 2026-12-21
+
+The Game Director has explicitly approved both recommendations below:
+
+1. **Combat weapon swapping:** Kael may change weapons during combat, but the swap must use a transition animation and be blocked during defined locked action states. Exact state rules and input mapping remain to be designed.
+2. **Hybrid proficiency progression:** proficiency affects visual handling and animation, may grant modest weapon-specific passive improvements, and may unlock selected active techniques appropriate to the weapon family. Numerical balance and unlock details remain OPEN.
+
+This approval resolves Q1 and Q2 only. It does not approve every proposed weapon category, exact proficiency thresholds, animation frame counts, combat values, or the complete production asset list.
+
+**Updated production gate:** The two progression-policy decisions are approved. Before mass animation generation, the Game Director must still approve the initial playable weapon roster, the pilot storyboard / frame plan, and the technical art test in Godot.
