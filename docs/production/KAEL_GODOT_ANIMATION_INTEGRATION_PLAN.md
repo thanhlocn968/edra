@@ -3,9 +3,10 @@
 
 - **Status:** IMPLEMENTATION PLAN — not yet executed
 - **Target:** Godot 4.8 Standard, GDScript
-- **Scope:** Import and validate the one-handed sword animation pilot
+- **Scope:** Import and validate the sword-cane animation pilot (Revision B)
+- **Controlling visual brief:** `KAEL_VARYN_MODEL_SHEET_REVISION_B.md`
 - **Owners:** Godot AI / GitHub Copilot for implementation; Game Director for acceptance
-- **Related:** Model Sheet, Weapon Proficiency & Combat Animation Spec, One-Handed Sword Storyboard, PNG RGBA Export Spec, Animation Visual QA Checklist
+- **Related:** Weapon Proficiency & Combat Animation Spec, PNG RGBA Export Spec, Animation Visual QA Checklist
 
 ---
 
@@ -28,9 +29,10 @@ Do not begin the import test until the following exist:
 1. Actual PNG RGBA body frames or a sprite sheet.
 2. Frame map with exact frame order and animation identifiers.
 3. Confirmed canvas dimensions and anchor / baseline.
-4. Weapon-layer decision: baked into body or separate.
-5. If separate weapon: weapon image, grip anchor, and alignment data.
-6. Game Director approval of the relevant key poses.
+4. Approved sword-cane detail reference.
+5. Weapon-layer decision: baked into body or separate.
+6. If separate: weapon image, grip anchor, pivot, and alignment data.
+7. Game Director approval of the relevant key poses.
 
 If any input is missing, report the missing item rather than inventing it.
 
@@ -42,20 +44,20 @@ The following paths are proposed and must be reconciled with the current reposit
 scenes/
   tests/
     animation/
-      kael_sword1h_pilot_test.tscn
+      kael_swordcane_pilot_test.tscn
 
 scripts/
   tests/
     animation/
-      kael_sword1h_pilot_test.gd
+      kael_swordcane_pilot_test.gd
 
 assets/
   art/
     characters/
       kael/
-        sword_pilot/
+        sword_cane_pilot/
     weapons/
-      sword_1h/
+      sword_cane/
         pilot/
 ```
 
@@ -68,6 +70,7 @@ Do not move or rename existing assets as part of this pilot.
 - Verify RGBA, alpha, dimensions, naming, frame order, and baseline.
 - Reject any checkerboard or matte background.
 - Record source asset paths and checksums in the test notes if useful.
+- Confirm that the sprite matches the approved Revision B identity and sword-cane detail reference.
 
 ### Stage B — Isolated visual scene
 - Create a dedicated test scene with a neutral background and floor reference.
@@ -80,23 +83,24 @@ Do not move or rename existing assets as part of this pilot.
 
 ### Stage C — Animation playback
 Create playback entries only for animations that have actually been supplied:
-- Beginner idle, walk, light attack 01, recovery, guard.
-- Advanced idle, walk, light attack 01, recovery, guard.
+- Beginner idle, attack light 01, recovery, guard.
+- Advanced idle, attack light 01, recovery, guard.
 - Shared dodge and hurt, if supplied.
+- Walk only if the corresponding approved frames are supplied.
 
 Do not create empty placeholder animations that imply missing assets are complete.
 
-### Stage D — Weapon alignment
-If the sword is a separate layer:
-- Define one stable grip anchor.
-- Attach the weapon to the correct hand pivot.
+### Stage D — Sword-cane alignment
+If the sword-cane is a separate layer:
+- Define one stable grip anchor and weapon pivot.
+- Attach the cane/weapon to the correct hand pivot.
 - Verify no visible gap or hand penetration across every frame.
-- Confirm weapon orientation and depth ordering.
+- Confirm cane/blade orientation, exposed/concealed state, and depth ordering against the approved weapon reference.
 - Do not use per-frame code offsets to conceal inconsistent art pivots.
 
-If the sword is baked into body frames:
+If the sword-cane is baked into body frames:
 - Verify grip continuity in every frame.
-- Ensure the blade is not clipped by the sprite-sheet cell.
+- Ensure the cane and any exposed blade are not clipped by the sprite-sheet cell.
 - Keep the body anchor stable.
 
 ### Stage E — Combat event markers
@@ -129,14 +133,16 @@ Exact node names, script APIs, state enums, FPS, and transition timings are impl
 
 ### Visual
 - [ ] Idle loop has no foot jitter.
-- [ ] Walk cycle has believable foot contact and no sliding at intended speed.
+- [ ] Locomotion has believable foot contact and no sliding at intended speed, if supplied.
 - [ ] Attack anticipation is readable.
 - [ ] Contact pose is visible at native game scale.
 - [ ] Follow-through and recovery are distinguishable.
 - [ ] Guard ends in a stable pose.
 - [ ] Beginner and Advanced differences remain clear at equal playback speed.
-- [ ] Sword remains attached to the hand.
+- [ ] Sword-cane remains attached to the hand.
+- [ ] Cane/blade state and depth ordering remain consistent.
 - [ ] No texture blur or transparency artifacts.
+- [ ] Trench-coat tails and high collar do not flicker or change shape unintentionally.
 
 ### Runtime / state
 - [ ] Attack starts only from a permitted state.
@@ -146,7 +152,7 @@ Exact node names, script APIs, state enums, FPS, and transition timings are impl
 - [ ] One attack instance cannot apply unintended repeated damage.
 - [ ] Hit-stun and death cannot be overridden by ordinary idle / walk playback.
 - [ ] Weapon swap is blocked during locked action states.
-- [ ] Dodge and hurt playback do not detach or teleport the weapon.
+- [ ] Dodge and hurt playback do not detach or teleport the sword-cane.
 - [ ] Returning to idle restores a valid stance and weapon alignment.
 
 ### Regression / safety
@@ -175,7 +181,7 @@ Do not report “tested” unless the project was actually opened and run in God
 
 | Gate | Requirement | State |
 |---|---|---|
-| Art Gate A | Key poses visually approved | Pending actual images |
+| Art Gate A | Key poses and sword-cane design visually approved | Pending actual images |
 | Art Gate B | PNG RGBA export verified | Pending files |
 | Engine Gate C | Isolated Godot import and playback passes | Not started |
 | Integration Gate D | Combat event markers and state transitions pass | Not started |
@@ -183,8 +189,8 @@ Do not report “tested” unless the project was actually opened and run in God
 
 ## 9. Next actionable task
 
-**Current next task belongs to the art-production stage:** deliver the actual Beginner and Advanced key-pose images for direct review, then provide individual PNG RGBA frames and a manifest after Gate A passes.
+**Current next task belongs to the art-production stage:** provide the actual Beginner and Advanced seven-pose contact sheets and a sword-cane detail reference for direct review. After Gate A, provide individual PNG RGBA frames and a manifest.
 
 Until then, Godot AI / Copilot may review this plan and inspect the existing project architecture, but must not wire unverified art into the active player scene.
 
-**Production rule:** Prove the art, then prove the import, then integrate combat events. Never reverse that order.
+**Production rule:** Prove the new design, then prove the exported art, then prove the import, then integrate combat events. Never reverse that order.
