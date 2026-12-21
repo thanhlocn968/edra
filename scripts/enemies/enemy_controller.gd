@@ -60,7 +60,8 @@ func _player_is_defeated() -> bool:
 func receive_damage(amount: int) -> int:
 	if _defeated:
 		return 0
-	var applied: int = mini(health, maxi(0, amount))
+	var damage: int = CombatRules.calculate_damage(amount, defense)
+	var applied: int = mini(health, damage)
 	health -= applied
 	queue_redraw()
 	if health <= 0:
