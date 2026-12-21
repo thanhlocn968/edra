@@ -13,6 +13,11 @@ func _run_tests() -> void:
 	failures += _expect_equal("zero attack deals zero damage", CombatRules.calculate_damage(0, 0), 0)
 	failures += _expect_equal("negative attack deals zero damage", CombatRules.calculate_damage(-5, 0), 0)
 
+	failures += _expect_equal("guard reduces a 10 damage hit by 60 percent", CombatRules.calculate_guarded_damage(10, 0, 0.60), 4)
+	failures += _expect_equal("guard applies after defense mitigation", CombatRules.calculate_guarded_damage(12, 4, 0.60), 4)
+	failures += _expect_equal("guard cannot turn zero damage into damage", CombatRules.calculate_guarded_damage(0, 0, 0.60), 0)
+	failures += _expect_equal("guard reduction is capped below total immunity", CombatRules.calculate_guarded_damage(10, 0, 1.0), 1)
+
 	var skill := load("res://resources/skills/heavy_strike.tres") as CombatSkillDefinition
 	failures += _expect_equal("Heavy Strike resource loads", skill != null, true)
 	if skill != null:

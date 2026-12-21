@@ -6,6 +6,7 @@ var _enemy_label: Label
 var _enemy_bar: ProgressBar
 var _state_label: Label
 var _skill_label: Label
+var _defense_label: Label
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -56,7 +57,11 @@ func _build_hud() -> void:
 	_skill_label.add_theme_color_override("font_color", Color(0.82, 0.68, 0.46))
 	column.add_child(_skill_label)
 
-	var controls := _make_label("A / D MOVE     SPACE JUMP     Q SKILL")
+	_defense_label = _make_label("SHIFT  DODGE  |  HOLD C  GUARD")
+	_defense_label.add_theme_color_override("font_color", Color(0.66, 0.72, 0.78))
+	column.add_child(_defense_label)
+
+	var controls := _make_label("A / D MOVE     SPACE JUMP")
 	controls.add_theme_font_size_override("font_size", 10)
 	controls.add_theme_color_override("font_color", Color(0.60, 0.57, 0.56))
 	column.add_child(controls)
@@ -106,10 +111,26 @@ func _update_hud() -> void:
 			_skill_label.text = "Q  %s  |  READY" % skill_name
 		else:
 			_skill_label.text = "Q  %s  |  %.1fs" % [skill_name, skill_cooldown]
+
+		var defense_status: Dictionary = player.call("get_defense_status")
+		if bool(defense_status.get("dodging", false)):
+			if bool(defense_status.get("invulnerable", false)):
+				_defense_label.text = "DODGING  |  INVULNERABLE"
+			else:
+				_defense_label.text = "DODGING"
+		elif bool(defense_status.get("guarding", false)):
+			_defense_label.text = "GUARDING  |  60% DAMAGE REDUCTION"
+		else:
+			var dodge_cooldown: float = float(defense_status.get("dodge_cooldown", 0.0))
+			if dodge_cooldown > 0.0:
+				_defense_label.text = "DODGE  %.1fs  |  HOLD C  GUARD" % dodge_cooldown
+			else:
+				_defense_label.text = "SHIFT  DODGE  |  HOLD C  GUARD"
 	else:
 		_player_label.text = "KAEL VARYN  |  UNAVAILABLE"
 		_player_bar.value = 0.0
 		_skill_label.text = "Q  SKILL  |  UNAVAILABLE"
+		_defense_label.text = "DEFENSE  |  UNAVAILABLE"
 
 	var enemies: Array[Node] = get_tree().get_nodes_in_group("enemies")
 	var target: Node

@@ -15,6 +15,13 @@ signal defeated
 @export var target_scan_interval: float = 0.25
 @export var primary_skill: CombatSkillDefinition
 
+@export_group("Dodge & Guard")
+@export var dodge_speed: float = 430.0
+@export var dodge_duration: float = 0.20
+@export var dodge_invulnerability_duration: float = 0.16
+@export var dodge_cooldown_seconds: float = 1.0
+@export_range(0.0, 0.9, 0.05) var guard_damage_reduction: float = 0.60
+
 var health: int
 var _attack_cooldown: float = 0.0
 var _scan_cooldown: float = 0.0
@@ -22,11 +29,18 @@ var _target: EnemyController
 var _is_defeated: bool = false
 var _hit_flash_remaining: float = 0.0
 var _skill_cooldown_remaining: float = 0.0
+var _dodge_remaining: float = 0.0
+var _dodge_invulnerability_remaining: float = 0.0
+var _dodge_cooldown_remaining: float = 0.0
+var _dodge_direction: float = 1.0
+var _facing_direction: float = 1.0
+var _guard_active: bool = false
 
 func _ready() -> void:
 	health = maxi(1, max_health)
 	add_to_group("player")
 	_ensure_skill_input()
+	_ensure_defense_inputs()
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
@@ -41,8 +55,12 @@ func _physics_process(delta: float) -> void:
 		_hit_flash_remaining = maxf(0.0, _hit_flash_remaining - delta)
 		if _hit_flash_remaining == 0.0:
 			modulate = Color.WHITE
+
 	_attack_cooldown = maxf(0.0, _attack_cooldown - delta)
 	_skill_cooldown_remaining = maxf(0.0, _skill_cooldown_remaining - delta)
+	_dodge_remaining = maxf(0.0, _dodge_remaining - delta)
+	_dodge_invulnerability_remaining = maxf(0.0, _dodge_invulnerability_remaining - delta)
+	_dodge_cooldown_remaining = maxf(0.0, _dodge_cooldown_remaining - delta)
 	_scan_cooldown -= delta
 	if _scan_cooldown <= 0.0:
 		_scan_cooldown = maxf(0.05, target_scan_interval)
@@ -51,26 +69,40 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y += gravity * delta
 
-	var manual_direction: float = Input.get_axis("ui_left", "ui_right")
 	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
 		velocity.y = jump_velocity
 
-	var skill_used: bool = false
-	if Input.is_action_just_pressed("elyndra_primary_skill"):
-		skill_used = _try_use_primary_skill()
-
+	var manual_direction: float = Input.get_axis("ui_left", "ui_right")
 	if not is_zero_approx(manual_direction):
-		velocity.x = manual_direction * move_speed
-	elif is_instance_valid(_target):
-		var distance_x: float = _target.global_position.x - global_position.x
-		if absf(distance_x) > attack_range * 0.8:
-			velocity.x = signf(distance_x) * move_speed
-		else:
-			velocity.x = 0.0
-			if not skill_used:
-				_try_attack()
+		_facing_direction = signf(manual_direction)
+
+	if Input.is_action_just_pressed("elyndra_dodge"):
+		_try_start_dodge(manual_direction)
+
+	_guard_active = false
+	if _dodge_remaining > 0.0:
+		velocity.x = _dodge_direction * dodge_speed
+	elif Input.is_action_pressed("elyndra_guard"):
+		_guard_active = true
+		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 5.0)
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 3.0)
+		var skill_used: bool = false
+		if Input.is_action_just_pressed("elyndra_primary_skill"):
+			skill_used = _try_use_primary_skill()
+
+		if not is_zero_approx(manual_direction):
+			velocity.x = manual_direction * move_speed
+		elif is_instance_valid(_target):
+			var distance_x: float = _target.global_position.x - global_position.x
+			if absf(distance_x) > attack_range * 0.8:
+				_facing_direction = signf(distance_x)
+				velocity.x = _facing_direction * move_speed
+			else:
+				velocity.x = 0.0
+				if not skill_used:
+					_try_attack()
+		else:
+			velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 3.0)
 
 	move_and_slide()
 
@@ -106,6 +138,36 @@ func _ensure_skill_input() -> void:
 		key_event.physical_keycode = KEY_Q
 		InputMap.action_add_event(ACTION_NAME, key_event)
 
+func _ensure_defense_inputs() -> void:
+	_ensure_key_action(&"elyndra_dodge", KEY_SHIFT)
+	_ensure_key_action(&"elyndra_guard", KEY_C)
+
+func _ensure_key_action(action_name: StringName, physical_keycode: Key) -> void:
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name)
+	if InputMap.action_get_events(action_name).is_empty():
+		var key_event := InputEventKey.new()
+		key_event.physical_keycode = physical_keycode
+		InputMap.action_add_event(action_name, key_event)
+
+func _try_start_dodge(manual_direction: float) -> bool:
+	if _dodge_cooldown_remaining > 0.0:
+		return false
+
+	var direction: float = manual_direction
+	if is_zero_approx(direction) and is_instance_valid(_target):
+		direction = _target.global_position.x - global_position.x
+	if is_zero_approx(direction):
+		direction = _facing_direction
+
+	_dodge_direction = signf(direction)
+	if is_zero_approx(_dodge_direction):
+		_dodge_direction = 1.0
+	_dodge_remaining = maxf(0.05, dodge_duration)
+	_dodge_invulnerability_remaining = maxf(0.0, dodge_invulnerability_duration)
+	_dodge_cooldown_remaining = maxf(0.1, dodge_cooldown_seconds)
+	return true
+
 func _try_use_primary_skill() -> bool:
 	if primary_skill == null or _skill_cooldown_remaining > 0.0:
 		return false
@@ -128,10 +190,25 @@ func get_primary_skill_status() -> Dictionary:
 		"ready": _skill_cooldown_remaining <= 0.0
 	}
 
+func get_defense_status() -> Dictionary:
+	return {
+		"dodging": _dodge_remaining > 0.0,
+		"invulnerable": _dodge_invulnerability_remaining > 0.0,
+		"dodge_cooldown": _dodge_cooldown_remaining,
+		"guarding": _guard_active
+	}
+
 func receive_damage(raw_damage: int) -> int:
-	if _is_defeated:
+	if _is_defeated or _dodge_invulnerability_remaining > 0.0:
 		return 0
-	var damage: int = CombatRules.calculate_damage(raw_damage, defense)
+
+	var guarding_now: bool = Input.is_action_pressed("elyndra_guard") and _dodge_remaining <= 0.0
+	var damage: int
+	if guarding_now:
+		damage = CombatRules.calculate_guarded_damage(raw_damage, defense, guard_damage_reduction)
+	else:
+		damage = CombatRules.calculate_damage(raw_damage, defense)
+
 	var applied: int = mini(health, damage)
 	health -= applied
 	if applied > 0:
