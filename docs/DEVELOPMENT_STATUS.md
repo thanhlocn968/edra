@@ -12,6 +12,8 @@
 - [x] Kael scans for the nearest living enemy, approaches and attacks automatically.
 - [x] Manual left/right movement and jump remain available.
 - [x] Kael has health, defense, a visible health bar and a defeated state.
+- [x] Kael defeat pauses the world and displays a game-over overlay.
+- [x] Retry reloads the current scene and restores the encounter.
 - [x] Ashen Husk detects and pursues Kael.
 - [x] Ashen Husk attacks at melee range on a cooldown.
 - [x] Damage is reduced by the defender's defense through shared combat math.

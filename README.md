@@ -7,7 +7,7 @@ A 2D side-scrolling Gothic dark-fantasy RPG built with Godot 4.8 Standard and GD
 **Milestone 2 — Core combat loop (greybox prototype)**
 - Godot 4.8 project configuration and main scene.
 - Kael can move, jump, acquire the nearest enemy and attack automatically.
-- Kael has health, defense and a defeat state.
+- Kael has health, defense and a defeat state; defeat pauses the encounter and offers a retry.
 - Ashen Husk detects and pursues Kael, attacks at melee range, has health/defense and is removed when defeated.
 - Combat damage uses the shared deterministic `CombatRules` helper.
 - World simulation follows Freeze World: no simulation advances while the game is closed.
