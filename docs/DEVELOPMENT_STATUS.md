@@ -20,3 +20,8 @@
 - No enemy attack, player damage, skills, drops, XP or progression yet.
 - Combat math is deterministic but not yet connected to offline simulation.
 - No claim of successful runtime testing until validated in Godot.
+
+## Follow-up correction branch
+- [x] Add jump handling using the default `ui_accept` action.
+- [x] Align architecture notes with the approved Freeze World rule (no simulation while closed).
+- [ ] Validate jump and movement in Godot 4.8 on Windows.

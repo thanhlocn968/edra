@@ -16,7 +16,7 @@ A 2D side-scrolling Gothic dark-fantasy RPG built with Godot 4.8 Standard and GD
 2. Import this repository by selecting the `project.godot` file.
 3. Press **F6** to run the current main scene, or **F5** after the main scene is configured.
 
-Controls: **A/D** or **Left/Right** to move; **Space** to jump.
+Controls: **A/D** or **Left/Right** to move; **Space** to jump (Godot's default `ui_accept` action).
 
 ## Project structure
 

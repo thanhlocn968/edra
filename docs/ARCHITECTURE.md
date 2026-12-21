@@ -24,6 +24,6 @@ The first save format uses a schema version and JSON payload. Required fields mu
 ## Planned systems
 1. Data-driven skills and cooldowns.
 2. Character progression, equipment and inventory.
-3. Bounded deterministic offline simulation (default maximum 24 hours).
+3. Freeze World simulation while the game is open; no offline world progress.
 4. Roguelite death and The Between recovery loop.
 5. Biomes, story chapters, pixel-art production and polish.

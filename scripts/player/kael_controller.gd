@@ -12,6 +12,7 @@ class_name KaelController
 var _attack_cooldown: float = 0.0
 var _scan_cooldown: float = 0.0
 var _target: EnemyController
+@export var jump_velocity: float = -420.0
 
 func _ready() -> void:
 	add_to_group("player")
@@ -27,6 +28,9 @@ func _physics_process(delta: float) -> void:
 		velocity.y += gravity * delta
 
 	var manual_direction: float = Input.get_axis("ui_left", "ui_right")
+	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
+		velocity.y = jump_velocity
+
 	if not is_zero_approx(manual_direction):
 		velocity.x = manual_direction * move_speed
 	elif is_instance_valid(_target):
