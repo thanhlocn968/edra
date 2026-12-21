@@ -19,6 +19,7 @@ var _attack_cooldown: float = 0.0
 var _scan_cooldown: float = 0.0
 var _target: EnemyController
 var _is_defeated: bool = false
+var _hit_flash_remaining: float = 0.0
 
 func _ready() -> void:
 	health = maxi(1, max_health)
@@ -33,6 +34,10 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
+	if _hit_flash_remaining > 0.0:
+		_hit_flash_remaining = maxf(0.0, _hit_flash_remaining - delta)
+		if _hit_flash_remaining == 0.0:
+			modulate = Color.WHITE
 	_attack_cooldown = maxf(0.0, _attack_cooldown - delta)
 	_scan_cooldown -= delta
 	if _scan_cooldown <= 0.0:
@@ -89,6 +94,9 @@ func receive_damage(raw_damage: int) -> int:
 	var damage: int = CombatRules.calculate_damage(raw_damage, defense)
 	var applied: int = mini(health, damage)
 	health -= applied
+	if applied > 0:
+		_hit_flash_remaining = 0.12
+		modulate = Color(1.0, 0.48, 0.48)
 	queue_redraw()
 	if health <= 0:
 		_is_defeated = true
