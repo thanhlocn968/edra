@@ -18,6 +18,8 @@
 - [x] Ashen Husk attacks at melee range on a cooldown.
 - [x] Damage is reduced by the defender's defense through shared combat math.
 - [x] Ashen Husk has health, a visible health bar and defeat handling.
+- [x] Add a persistent HUD for player and current enemy health.
+- [x] Add brief damage flash feedback for non-lethal hits.
 - [ ] Verify scripts parse and scenes import in Godot 4.8.
 - [ ] Verify movement, jump, collisions, damage exchange and target reacquisition in a Windows run.
 - [x] Add a headless test harness for deterministic damage, defense mitigation, zero/negative power, health bounds and defeated-state damage rejection.
@@ -25,14 +27,14 @@
 
 ## Current limitations
 - All character visuals are temporary geometric greyboxes.
-- Kael defeat currently stops the player; no game-over, checkpoint or recovery flow exists yet.
-- No skills, hit reactions, loot, XP, leveling, inventory or boss systems yet.
+- Game-over/retry and HUD are greybox UI; visual polish and runtime verification remain pending.
+- No active skills, full hit/attack animations, loot, XP, leveling, inventory or boss systems yet.
 - SaveManager is not integrated into the live gameplay loop.
 - The game follows Freeze World: no world simulation advances while the application is closed.
 - No claim of successful runtime testing until validated in Godot 4.8 on Windows.
 
 ## Next implementation priorities
-1. Add combat feedback and a minimal game-over/retry flow.
-2. Add focused automated tests for deterministic combat math and state transitions.
+1. Add the first active skill and define the resource/cooldown interface.
+2. Add focused tests for combat state transitions and player defeat/retry behavior.
 3. Integrate save/load only after the runtime state model is stable.
 4. Begin the Chapter 1 vertical slice after the core loop is validated.

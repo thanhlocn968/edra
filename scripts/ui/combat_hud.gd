@@ -1,0 +1,114 @@
+extends CanvasLayer
+
+var _player_label: Label
+var _player_bar: ProgressBar
+var _enemy_label: Label
+var _enemy_bar: ProgressBar
+var _state_label: Label
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_build_hud()
+
+func _process(_delta: float) -> void:
+	_update_hud()
+
+func _build_hud() -> void:
+	var panel := PanelContainer.new()
+	panel.position = Vector2(22.0, 22.0)
+	panel.custom_minimum_size = Vector2(300.0, 0.0)
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.035, 0.025, 0.04, 0.92)
+	panel_style.border_color = Color(0.42, 0.30, 0.25, 0.95)
+	panel_style.set_border_width_all(1)
+	panel_style.set_corner_radius_all(5)
+	panel_style.content_margin_left = 14.0
+	panel_style.content_margin_right = 14.0
+	panel_style.content_margin_top = 10.0
+	panel_style.content_margin_bottom = 10.0
+	panel.add_theme_stylebox_override("panel", panel_style)
+	add_child(panel)
+
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 5)
+	panel.add_child(column)
+
+	_player_label = _make_label("KAEL VARYN  |  100 / 100")
+	column.add_child(_player_label)
+	_player_bar = _make_bar(Color(0.20, 0.68, 0.40))
+	column.add_child(_player_bar)
+
+	var divider := HSeparator.new()
+	column.add_child(divider)
+
+	_enemy_label = _make_label("ASHEN HUSK  |  NO TARGET")
+	column.add_child(_enemy_label)
+	_enemy_bar = _make_bar(Color(0.78, 0.20, 0.22))
+	column.add_child(_enemy_bar)
+
+	_state_label = _make_label("ASHEN WASTES  •  COMBAT ACTIVE")
+	_state_label.add_theme_font_size_override("font_size", 11)
+	_state_label.add_theme_color_override("font_color", Color(0.72, 0.64, 0.56))
+	column.add_child(_state_label)
+
+	var controls := _make_label("A / D or ← / →  MOVE     SPACE  JUMP")
+	controls.add_theme_font_size_override("font_size", 10)
+	controls.add_theme_color_override("font_color", Color(0.60, 0.57, 0.56))
+	column.add_child(controls)
+
+func _make_label(initial_text: String) -> Label:
+	var label := Label.new()
+	label.text = initial_text
+	label.add_theme_color_override("font_color", Color(0.91, 0.86, 0.78))
+	label.add_theme_font_size_override("font_size", 13)
+	return label
+
+func _make_bar(fill_color: Color) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = Vector2(270.0, 13.0)
+	bar.min_value = 0.0
+	bar.max_value = 100.0
+	bar.value = 100.0
+	bar.show_percentage = false
+	var background := StyleBoxFlat.new()
+	background.bg_color = Color(0.12, 0.10, 0.12)
+	background.set_corner_radius_all(2)
+	bar.add_theme_stylebox_override("background", background)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = fill_color
+	fill.set_corner_radius_all(2)
+	bar.add_theme_stylebox_override("fill", fill)
+	return bar
+
+func _update_hud() -> void:
+	var players: Array[Node] = get_tree().get_nodes_in_group("player")
+	if not players.is_empty() and is_instance_valid(players[0]):
+		var player: Node = players[0]
+		var player_health: int = int(player.get("health"))
+		var player_max: int = maxi(1, int(player.get("max_health")))
+		_player_label.text = "KAEL VARYN  |  %d / %d" % [player_health, player_max]
+		_player_bar.max_value = player_max
+		_player_bar.value = player_health
+		if player.has_method("is_defeated") and bool(player.call("is_defeated")):
+			_state_label.text = "FALLEN  •  THE ASHEN WASTES REMAIN"
+		else:
+			_state_label.text = "ASHEN WASTES  •  COMBAT ACTIVE"
+	else:
+		_player_label.text = "KAEL VARYN  |  UNAVAILABLE"
+		_player_bar.value = 0.0
+
+	var enemies: Array[Node] = get_tree().get_nodes_in_group("enemies")
+	var target: Node
+	for enemy in enemies:
+		if is_instance_valid(enemy) and not bool(enemy.call("is_defeated")):
+			target = enemy
+			break
+	if is_instance_valid(target):
+		var enemy_health: int = int(target.get("health"))
+		var enemy_max: int = maxi(1, int(target.get("max_health")))
+		_enemy_label.text = "ASHEN HUSK  |  %d / %d" % [enemy_health, enemy_max]
+		_enemy_bar.max_value = enemy_max
+		_enemy_bar.value = enemy_health
+	else:
+		_enemy_label.text = "ASHEN HUSK  |  DEFEATED"
+		_enemy_bar.value = 0.0

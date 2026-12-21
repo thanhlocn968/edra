@@ -16,6 +16,7 @@ var health: int
 var _player: Node2D
 var _defeated: bool = false
 var _attack_cooldown: float = 0.0
+var _hit_flash_remaining: float = 0.0
 
 func _ready() -> void:
 	health = maxi(1, max_health)
@@ -26,6 +27,10 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _defeated:
 		return
+	if _hit_flash_remaining > 0.0:
+		_hit_flash_remaining = maxf(0.0, _hit_flash_remaining - delta)
+		if _hit_flash_remaining == 0.0:
+			modulate = Color.WHITE
 	_attack_cooldown = maxf(0.0, _attack_cooldown - delta)
 	if not is_instance_valid(_player):
 		_find_player()
@@ -63,6 +68,9 @@ func receive_damage(amount: int) -> int:
 	var damage: int = CombatRules.calculate_damage(amount, defense)
 	var applied: int = mini(health, damage)
 	health -= applied
+	if applied > 0:
+		_hit_flash_remaining = 0.12
+		modulate = Color(1.0, 0.48, 0.48)
 	queue_redraw()
 	if health <= 0:
 		_defeated = true
