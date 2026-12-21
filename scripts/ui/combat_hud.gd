@@ -114,7 +114,10 @@ func _update_hud() -> void:
 
 		var defense_status: Dictionary = player.call("get_defense_status")
 		if bool(defense_status.get("dodging", false)):
-			_defense_label.text = "DODGING  |  INVULNERABILITY WINDOW"
+			if bool(defense_status.get("invulnerable", false)):
+				_defense_label.text = "DODGING  |  INVULNERABLE"
+			else:
+				_defense_label.text = "DODGING"
 		elif bool(defense_status.get("guarding", false)):
 			_defense_label.text = "GUARDING  |  60% DAMAGE REDUCTION"
 		else:
