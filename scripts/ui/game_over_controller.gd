@@ -16,7 +16,7 @@ func _connect_player_defeat_signal() -> void:
 		return
 	var player: Node = players[0]
 	if player.has_signal("defeated"):
-		player.connect("defeated", show_game_over)
+		player.connect("defeated", Callable(self, "show_game_over"))
 
 func show_game_over() -> void:
 	overlay.show()
