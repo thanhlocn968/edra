@@ -4,12 +4,14 @@ A 2D side-scrolling Gothic dark-fantasy RPG built with Godot 4.8 Standard and GD
 
 ## Current milestone
 
-**Milestone 2 — Core combat loop (greybox prototype)**
+**Milestone 2 — Core combat loop and HUD (greybox prototype)**
 - Godot 4.8 project configuration and main scene.
 - Kael can move, jump, acquire the nearest enemy and attack automatically.
 - Kael has health, defense and a defeat state; defeat pauses the encounter and offers a retry.
 - Ashen Husk detects and pursues Kael, attacks at melee range, has health/defense and is removed when defeated.
 - Combat damage uses the shared deterministic `CombatRules` helper.
+- A persistent combat HUD displays Kael's and the current enemy's health.
+- Kael and Ashen Husk briefly flash when taking non-lethal damage.
 - World simulation follows Freeze World: no simulation advances while the game is closed.
 
 ## Run
@@ -34,9 +36,9 @@ Controls: **A/D** or **Left/Right** to move; **Space** to jump (Godot's default 
 
 After Godot has imported the project, run this from the repository root:
 
-\`\`\`sh
+```sh
 godot --headless --path . --script res://tests/test_combat_rules.gd
-\`\`\`
+```
 
 The current harness checks deterministic damage, defense mitigation, zero/negative attack power, health bounds and defeated-state damage rejection. It has been added but not executed in this environment.
 
@@ -44,4 +46,4 @@ The current harness checks deterministic damage, defense mitigation, zero/negati
 
 This is still a greybox prototype. The source has been updated for the first complete player/enemy exchange, but Godot 4.8 parsing, physics behavior, collision tuning and Windows runtime validation have **not** yet been performed. Do not treat a GitHub commit as proof that the project runs.
 
-Not implemented yet: skills, hit reactions/animation, loot, XP, leveling, inventory, boss logic, final pixel art, and integrated save/load. The player defeat state currently stops Kael; a proper game-over/recovery flow is a later milestone.
+Not implemented yet: active skills, full hit/attack animations, loot, XP, leveling, inventory, boss logic, final pixel art, and integrated save/load. The combat HUD and game-over/retry flow are greybox UI and still require Godot runtime validation.
