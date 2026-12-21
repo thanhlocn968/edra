@@ -27,7 +27,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if _is_defeated:
-		velocity = Vector2.ZERO
+		velocity.x = 0.0
+		if not is_on_floor():
+			velocity.y += gravity * delta
+		move_and_slide()
 		return
 
 	_attack_cooldown = maxf(0.0, _attack_cooldown - delta)
