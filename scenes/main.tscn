@@ -1,8 +1,9 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/kael.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/ashen_husk.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_over.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/combat_hud.tscn" id="4"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(1200, 40)
@@ -31,6 +32,8 @@ position = Vector2(-120, 0)
 position = Vector2(110, 0)
 
 [node name="GameOverUI" parent="." instance=ExtResource("3")]
+
+[node name="CombatHUD" parent="." instance=ExtResource("4")]
 
 [node name="WorldLabel" type="Label" parent="."]
 offset_left = -610.0
