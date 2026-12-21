@@ -13,6 +13,13 @@ func _run_tests() -> void:
 	failures += _expect_equal("zero attack deals zero damage", CombatRules.calculate_damage(0, 0), 0)
 	failures += _expect_equal("negative attack deals zero damage", CombatRules.calculate_damage(-5, 0), 0)
 
+	var skill := load("res://resources/skills/heavy_strike.tres") as CombatSkillDefinition
+	failures += _expect_equal("Heavy Strike resource loads", skill != null, true)
+	if skill != null:
+		failures += _expect_equal("Heavy Strike damage multiplier", skill.damage_multiplier, 2.0)
+		failures += _expect_equal("Heavy Strike cooldown", skill.cooldown_seconds, 5.0)
+		failures += _expect_equal("Heavy Strike range bonus", skill.range_bonus, 10.0)
+
 	var state := CombatantState.new()
 	state.setup(20, 8, 2)
 	failures += _expect_equal("setup initializes health", state.health, 20)
