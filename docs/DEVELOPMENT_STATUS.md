@@ -18,7 +18,8 @@
 - [x] Ashen Husk has health, a visible health bar and defeat handling.
 - [ ] Verify scripts parse and scenes import in Godot 4.8.
 - [ ] Verify movement, jump, collisions, damage exchange and target reacquisition in a Windows run.
-- [ ] Add automated tests for damage, defense, health bounds and defeat behavior.
+- [x] Add a headless test harness for deterministic damage, defense mitigation, zero/negative power, health bounds and defeated-state damage rejection.
+- [ ] Execute the headless test harness in Godot 4.8.
 
 ## Current limitations
 - All character visuals are temporary geometric greyboxes.
