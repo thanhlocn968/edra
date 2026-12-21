@@ -28,7 +28,17 @@ Controls: **A/D** or **Left/Right** to move; **Space** to jump (Godot's default 
 - `scripts/player/` — player controller.
 - `scripts/enemies/` — enemy behavior.
 - `docs/` — architecture and development notes.
-- `tests/` — future automated tests and test fixtures.
+- `tests/` — headless combat-rule test harness.
+
+## Automated combat math checks
+
+After Godot has imported the project, run this from the repository root:
+
+\`\`\`sh
+godot --headless --path . --script res://tests/test_combat_rules.gd
+\`\`\`
+
+The current harness checks deterministic damage, defense mitigation, zero/negative attack power, health bounds and defeated-state damage rejection. It has been added but not executed in this environment.
 
 ## Validation status and limitations
 
