@@ -5,6 +5,7 @@ var _player_bar: ProgressBar
 var _enemy_label: Label
 var _enemy_bar: ProgressBar
 var _state_label: Label
+var _skill_label: Label
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -51,7 +52,11 @@ func _build_hud() -> void:
 	_state_label.add_theme_color_override("font_color", Color(0.72, 0.64, 0.56))
 	column.add_child(_state_label)
 
-	var controls := _make_label("A / D or ← / →  MOVE     SPACE  JUMP")
+	_skill_label = _make_label("Q  HEAVY STRIKE  |  READY")
+	_skill_label.add_theme_color_override("font_color", Color(0.82, 0.68, 0.46))
+	column.add_child(_skill_label)
+
+	var controls := _make_label("A / D MOVE     SPACE JUMP     Q SKILL")
 	controls.add_theme_font_size_override("font_size", 10)
 	controls.add_theme_color_override("font_color", Color(0.60, 0.57, 0.56))
 	column.add_child(controls)
@@ -93,9 +98,18 @@ func _update_hud() -> void:
 			_state_label.text = "FALLEN  •  THE ASHEN WASTES REMAIN"
 		else:
 			_state_label.text = "ASHEN WASTES  •  COMBAT ACTIVE"
+		var skill_status: Dictionary = player.call("get_primary_skill_status")
+		var skill_name: String = str(skill_status.get("name", "SKILL"))
+		var skill_ready: bool = bool(skill_status.get("ready", false))
+		var skill_cooldown: float = float(skill_status.get("cooldown", 0.0))
+		if skill_ready:
+			_skill_label.text = "Q  %s  |  READY" % skill_name
+		else:
+			_skill_label.text = "Q  %s  |  %.1fs" % [skill_name, skill_cooldown]
 	else:
 		_player_label.text = "KAEL VARYN  |  UNAVAILABLE"
 		_player_bar.value = 0.0
+		_skill_label.text = "Q  SKILL  |  UNAVAILABLE"
 
 	var enemies: Array[Node] = get_tree().get_nodes_in_group("enemies")
 	var target: Node

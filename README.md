@@ -10,7 +10,8 @@ A 2D side-scrolling Gothic dark-fantasy RPG built with Godot 4.8 Standard and GD
 - Kael has health, defense and a defeat state; defeat pauses the encounter and offers a retry.
 - Ashen Husk detects and pursues Kael, attacks at melee range, has health/defense and is removed when defeated.
 - Combat damage uses the shared deterministic `CombatRules` helper.
-- A persistent combat HUD displays Kael's and the current enemy's health.
+- A persistent combat HUD displays Kael's and the current enemy's health and Heavy Strike cooldown.
+- Heavy Strike is a data-driven active skill resource, triggered with Q.
 - Kael and Ashen Husk briefly flash when taking non-lethal damage.
 - World simulation follows Freeze World: no simulation advances while the game is closed.
 
@@ -20,7 +21,7 @@ A 2D side-scrolling Gothic dark-fantasy RPG built with Godot 4.8 Standard and GD
 2. Import this repository by selecting the `project.godot` file.
 3. Press **F5** to run the configured main scene.
 
-Controls: **A/D** or **Left/Right** to move; **Space** to jump (Godot's default `ui_accept` action). If no movement input is held, Kael automatically approaches and attacks the nearest enemy.
+Controls: **A/D** or **Left/Right** to move; **Space** to jump; **Q** to use Heavy Strike when an enemy is within skill range. Heavy Strike deals 2× base attack damage and has a 5-second cooldown. If no movement input is held, Kael automatically approaches and attacks the nearest enemy.
 
 ## Project structure
 
@@ -46,4 +47,4 @@ The current harness checks deterministic damage, defense mitigation, zero/negati
 
 This is still a greybox prototype. The source has been updated for the first complete player/enemy exchange, but Godot 4.8 parsing, physics behavior, collision tuning and Windows runtime validation have **not** yet been performed. Do not treat a GitHub commit as proof that the project runs.
 
-Not implemented yet: active skills, full hit/attack animations, loot, XP, leveling, inventory, boss logic, final pixel art, and integrated save/load. The combat HUD and game-over/retry flow are greybox UI and still require Godot runtime validation.
+Not implemented yet: additional skills, full hit/attack animations, loot, XP, leveling, inventory, boss logic, final pixel art, and integrated save/load. The combat HUD and game-over/retry flow are greybox UI and still require Godot runtime validation.

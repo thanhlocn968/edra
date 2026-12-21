@@ -20,6 +20,9 @@
 - [x] Ashen Husk has health, a visible health bar and defeat handling.
 - [x] Add a persistent HUD for player and current enemy health.
 - [x] Add brief damage flash feedback for non-lethal hits.
+- [x] Add a reusable CombatSkillDefinition resource.
+- [x] Add Heavy Strike: Q input, 2× base attack damage, +10 range and 5-second cooldown.
+- [x] Display Heavy Strike readiness and cooldown in the HUD.
 - [ ] Verify scripts parse and scenes import in Godot 4.8.
 - [ ] Verify movement, jump, collisions, damage exchange and target reacquisition in a Windows run.
 - [x] Add a headless test harness for deterministic damage, defense mitigation, zero/negative power, health bounds and defeated-state damage rejection.
@@ -28,13 +31,13 @@
 ## Current limitations
 - All character visuals are temporary geometric greyboxes.
 - Game-over/retry and HUD are greybox UI; visual polish and runtime verification remain pending.
-- No active skills, full hit/attack animations, loot, XP, leveling, inventory or boss systems yet.
+- Only one prototype active skill exists; a full skill tree, resource costs, full hit/attack animations, loot, XP, leveling, inventory and boss systems are not implemented.
 - SaveManager is not integrated into the live gameplay loop.
 - The game follows Freeze World: no world simulation advances while the application is closed.
 - No claim of successful runtime testing until validated in Godot 4.8 on Windows.
 
 ## Next implementation priorities
-1. Add the first active skill and define the resource/cooldown interface.
+1. Add a focused skill resource/cooldown test and input remapping support.
 2. Add focused tests for combat state transitions and player defeat/retry behavior.
 3. Integrate save/load only after the runtime state model is stable.
 4. Begin the Chapter 1 vertical slice after the core loop is validated.
