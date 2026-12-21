@@ -69,6 +69,9 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y += gravity * delta
 
+	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
+		velocity.y = jump_velocity
+
 	var manual_direction: float = Input.get_axis("ui_left", "ui_right")
 	if not is_zero_approx(manual_direction):
 		_facing_direction = signf(manual_direction)
