@@ -4,28 +4,34 @@ A 2D side-scrolling Gothic dark-fantasy RPG built with Godot 4.8 Standard and GD
 
 ## Current milestone
 
-**Project Foundation (in progress)**
-- Godot 4.8 project boot scene.
-- Minimal playable Kael greybox with keyboard movement.
-- Initial architecture and save-system boundary.
-- Offline-first; no server or account dependency.
+**Milestone 2 — Core combat loop (greybox prototype)**
+- Godot 4.8 project configuration and main scene.
+- Kael can move, jump, acquire the nearest enemy and attack automatically.
+- Kael has health, defense and a defeat state.
+- Ashen Husk detects and pursues Kael, attacks at melee range, has health/defense and is removed when defeated.
+- Combat damage uses the shared deterministic `CombatRules` helper.
+- World simulation follows Freeze World: no simulation advances while the game is closed.
 
 ## Run
 
 1. Open Godot 4.8 Standard.
 2. Import this repository by selecting the `project.godot` file.
-3. Press **F6** to run the current main scene, or **F5** after the main scene is configured.
+3. Press **F5** to run the configured main scene.
 
-Controls: **A/D** or **Left/Right** to move; **Space** to jump (Godot's default `ui_accept` action).
+Controls: **A/D** or **Left/Right** to move; **Space** to jump (Godot's default `ui_accept` action). If no movement input is held, Kael automatically approaches and attacks the nearest enemy.
 
 ## Project structure
 
 - `scenes/` — Godot scenes.
 - `scripts/core/` — application state and save services.
+- `scripts/combat/` — deterministic combat rules and combat state.
 - `scripts/player/` — player controller.
+- `scripts/enemies/` — enemy behavior.
 - `docs/` — architecture and development notes.
 - `tests/` — future automated tests and test fixtures.
 
-## Status and limitations
+## Validation status and limitations
 
-This is an early greybox foundation. Visuals are placeholders, combat, progression, inventory, offline farming, and final art are not implemented yet. Runtime validation must be performed in Godot 4.8; a GitHub commit alone is not proof that the project runs.
+This is still a greybox prototype. The source has been updated for the first complete player/enemy exchange, but Godot 4.8 parsing, physics behavior, collision tuning and Windows runtime validation have **not** yet been performed. Do not treat a GitHub commit as proof that the project runs.
+
+Not implemented yet: skills, hit reactions/animation, loot, XP, leveling, inventory, boss logic, final pixel art, and integrated save/load. The player defeat state currently stops Kael; a proper game-over/recovery flow is a later milestone.

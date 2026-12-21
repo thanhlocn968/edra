@@ -9,10 +9,13 @@ signal defeated(enemy: EnemyController)
 @export var move_speed: float = 70.0
 @export var gravity: float = 1100.0
 @export var detection_range: float = 520.0
+@export var attack_range: float = 38.0
+@export var attack_interval: float = 1.25
 
 var health: int
 var _player: Node2D
 var _defeated: bool = false
+var _attack_cooldown: float = 0.0
 
 func _ready() -> void:
 	health = maxi(1, max_health)
@@ -23,31 +26,53 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _defeated:
 		return
+	_attack_cooldown = maxf(0.0, _attack_cooldown - delta)
 	if not is_instance_valid(_player):
 		_find_player()
 	if not is_on_floor():
 		velocity.y += gravity * delta
-	if is_instance_valid(_player):
+
+	if is_instance_valid(_player) and not _player_is_defeated():
 		var offset: Vector2 = _player.global_position - global_position
 		if offset.length() <= detection_range:
-			velocity.x = signf(offset.x) * move_speed
+			if absf(offset.x) > attack_range * 0.85:
+				velocity.x = signf(offset.x) * move_speed
+			else:
+				velocity.x = 0.0
+				_try_attack()
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 4.0)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 4.0)
 	move_and_slide()
 
+func _try_attack() -> void:
+	if _attack_cooldown > 0.0 or not is_instance_valid(_player):
+		return
+	if not _player.has_method("receive_damage"):
+		return
+	_player.call("receive_damage", attack_power)
+	_attack_cooldown = maxf(0.1, attack_interval)
+
+func _player_is_defeated() -> bool:
+	return _player.has_method("is_defeated") and bool(_player.call("is_defeated"))
+
 func receive_damage(amount: int) -> int:
 	if _defeated:
 		return 0
-	var applied: int = mini(health, maxi(0, amount))
+	var damage: int = CombatRules.calculate_damage(amount, defense)
+	var applied: int = mini(health, damage)
 	health -= applied
 	queue_redraw()
 	if health <= 0:
 		_defeated = true
+		velocity = Vector2.ZERO
 		defeated.emit(self)
 		queue_free()
 	return applied
+
+func is_defeated() -> bool:
+	return _defeated
 
 func get_health_ratio() -> float:
 	return float(health) / float(maxi(1, max_health))
