@@ -7,21 +7,29 @@
 - [ ] Runtime validation in Godot 4.8 on Windows.
 - [ ] Save replacement and backup recovery tests on Windows.
 
-## Milestone 2 — Core auto-combat prototype
+## Milestone 2 — Core combat loop (greybox)
 - [x] Separate mutable CombatantState from deterministic CombatRules.
-- [x] Enemy prototype with health, defense, pursuit and defeat handling.
-- [x] Kael scans for the nearest enemy, approaches and attacks automatically.
-- [x] Manual left/right movement remains available for testing.
+- [x] Kael scans for the nearest living enemy, approaches and attacks automatically.
+- [x] Manual left/right movement and jump remain available.
+- [x] Kael has health, defense, a visible health bar and a defeated state.
+- [x] Ashen Husk detects and pursues Kael.
+- [x] Ashen Husk attacks at melee range on a cooldown.
+- [x] Damage is reduced by the defender's defense through shared combat math.
+- [x] Ashen Husk has health, a visible health bar and defeat handling.
 - [ ] Verify scripts parse and scenes import in Godot 4.8.
-- [ ] Verify combat, collision and target reacquisition in a Windows run.
+- [ ] Verify movement, jump, collisions, damage exchange and target reacquisition in a Windows run.
+- [ ] Add automated tests for damage, defense, health bounds and defeat behavior.
 
 ## Current limitations
 - All character visuals are temporary geometric greyboxes.
-- No enemy attack, player damage, skills, drops, XP or progression yet.
-- Combat math is deterministic but not yet connected to offline simulation.
-- No claim of successful runtime testing until validated in Godot.
+- Kael defeat currently stops the player; no game-over, checkpoint or recovery flow exists yet.
+- No skills, hit reactions, loot, XP, leveling, inventory or boss systems yet.
+- SaveManager is not integrated into the live gameplay loop.
+- The game follows Freeze World: no world simulation advances while the application is closed.
+- No claim of successful runtime testing until validated in Godot 4.8 on Windows.
 
-## Follow-up correction branch
-- [x] Add jump handling using the default `ui_accept` action.
-- [x] Align architecture notes with the approved Freeze World rule (no simulation while closed).
-- [ ] Validate jump and movement in Godot 4.8 on Windows.
+## Next implementation priorities
+1. Add combat feedback and a minimal game-over/retry flow.
+2. Add focused automated tests for deterministic combat math and state transitions.
+3. Integrate save/load only after the runtime state model is stable.
+4. Begin the Chapter 1 vertical slice after the core loop is validated.
