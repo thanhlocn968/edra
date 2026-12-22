@@ -39,7 +39,7 @@ The authoring validator additionally checks:
 - Story-fact references used by dialogue and world events.
 - World-event IDs, trigger types, target types and target references.
 
-The authoring validator checks that fact IDs exist and that a speaker knows every fact required by their lines. Runtime story facts are stored per player in save schema v11. NPC dialogue nodes are blocked until their required facts exist and reveal their authored facts when displayed; inspectable world targets can reveal facts as well. This does not yet execute the separate world-event registry or provide a full narrative simulation.
+The authoring validator checks that fact IDs exist and that a speaker knows every fact required by their lines. Runtime story facts are stored per player in save schema v12, alongside one-shot triggered world event IDs. NPC dialogue nodes are blocked until their required facts exist and reveal their authored facts when displayed; inspectable world targets can reveal facts as well. WorldEventService now executes authored `interact` events for NPCs and inspectable world targets, checks required facts, reveals authored facts and persists each event ID exactly once. Other trigger types and a full narrative simulation remain future work.
 
 ## Authoring rules
 
@@ -56,7 +56,7 @@ The authoring validator checks that fact IDs exist and that a speaker knows ever
 
 ## Save compatibility
 
-Save schema v11 adds a deduplicated `story_fact_ids` list. Existing v1–v10 saves migrate with an empty fact registry; quest, inventory, equipment, relationship, faction, world-state and NPC dialogue data remain preserved by their existing migration paths.
+Save schema v12 adds deduplicated `story_fact_ids` and `world_event_ids` lists. Existing v1–v11 saves migrate with an empty triggered-event list; v1–v10 saves also start with an empty fact registry. Existing quest, inventory, equipment, relationship, faction, world-state and NPC dialogue data remain preserved by their migration paths.
 
 ## CI
 
