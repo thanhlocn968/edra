@@ -30,6 +30,19 @@ func _run_tests() -> void:
 	failures += _expect("Runtime manifest references and quest graph validate", RuntimeValidator.validate_manifest(proposal).is_empty(), true)
 	failures += _expect("Authoring metadata and knowledge continuity validate", AuthoringValidator.validate_authoring_package(proposal).is_empty(), true)
 
+	var catalog_vi := ContentLoader.build_quest_catalog(proposal, "vi")
+	var catalog_en := ContentLoader.build_quest_catalog(proposal, "en")
+	failures += _expect("Vietnamese quest catalog builds", catalog_vi != null and catalog_vi.get_quests().size(), 5)
+	failures += _expect("English quest catalog builds", catalog_en != null and catalog_en.get_quests().size(), 5)
+	if catalog_vi != null and catalog_en != null:
+		var vi_first := catalog_vi.get_quest(&"ch01_ashes_that_remember")
+		var en_first := catalog_en.get_quest(&"ch01_ashes_that_remember")
+		failures += _expect("Vietnamese quest title resolves", vi_first.display_name, "Tro Tàn Còn Ghi Nhớ")
+		failures += _expect("English quest title resolves", en_first.display_name, "Ashes That Remember")
+		failures += _expect("Vietnamese quest summary resolves", vi_first.description, "Khảo sát cột mốc hư hại và ghi nhận những gì Kael có thể xác minh.")
+		failures += _expect("Vietnamese objective title resolves", vi_first.objectives[0].title, "Khảo sát cột mốc hư hại")
+		failures += _expect("English objective description resolves", en_first.objectives[0].description, "Look closely at the broken inscription.")
+
 	var quest_ids: Array[String] = []
 	for quest in proposal.get("quests", []):
 		quest_ids.append(str(quest.get("quest_id", "")))
@@ -54,6 +67,10 @@ func _run_tests() -> void:
 	if decision != null and decision.choices.size() == 3:
 		failures += _expect("Localized choice preserves relationship consequence", decision.choices[0].relationship_changes.get("ch01.pilgrim", 0), 8)
 		failures += _expect("Localized choice preserves world disposition", decision.choices[0].world_state_changes.get("ch01.fragment.disposition", ""), "disclosed")
+
+	var missing_objective_translation: Dictionary = proposal.duplicate(true)
+	missing_objective_translation["localization"]["vi"].erase("ch01.objective.waymarker.title")
+	failures += _expect("Missing objective translation is reported", _contains(AuthoringValidator.validate_authoring_package(missing_objective_translation), "ch01.objective.waymarker.title"), true)
 
 	var missing_translation: Dictionary = proposal.duplicate(true)
 	missing_translation["localization"]["vi"].erase("ch01.dialogue.scout.first_contact")
