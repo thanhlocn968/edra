@@ -1,0 +1,81 @@
+name: Godot Validation
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+      - "ci/**"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  godot-headless:
+    name: Godot 4.8 import and logic tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Godot 4.8 Standard
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: false
+
+      - name: Verify Godot version
+        run: godot --version
+
+      - name: Import project and register global scripts
+        run: godot --headless --editor --path . --quit
+
+      - name: Run combat, character, equipment and inventory tests
+        run: godot --headless --path . --script res://tests/test_combat_rules.gd
+
+      - name: Run item catalog and loot pickup tests
+        run: godot --headless --path . --script res://tests/test_loot_system.gd
+
+      - name: Run quest objective, reward and progression tests
+        run: godot --headless --path . --script res://tests/test_quest_rewards.gd
+
+      - name: Run quest journal and objective HUD tests
+        run: godot --headless --path . --script res://tests/test_quest_ui.gd
+
+      - name: Run NPC quest interaction tests
+        run: godot --headless --path . --script res://tests/test_npc_quest_interaction.gd
+
+      - name: Run pre-acceptance NPC dialogue tests
+        run: godot --headless --path . --script res://tests/test_npc_preacceptance_dialogue.gd
+
+      - name: Run quest dialogue branching tests
+        run: godot --headless --path . --script res://tests/test_quest_branching.gd
+
+      - name: Run NPC relationship and save migration tests
+        run: godot --headless --path . --script res://tests/test_npc_relationships.gd
+
+      - name: Run independent faction influence tests
+        run: godot --headless --path . --script res://tests/test_faction_influence.gd
+
+      - name: Run persistent world consequence tests
+        run: godot --headless --path . --script res://tests/test_world_state_consequences.gd
+
+      - name: Run quest world interaction tests
+        run: godot --headless --path . --script res://tests/test_quest_world_interaction.gd
+
+      - name: Run multi-quest catalog tests
+        run: godot --headless --path . --script res://tests/test_quest_catalog.gd
+
+      - name: Run Chapter 01 content validation tests
+        run: godot --headless --path . --script res://tests/test_chapter_content_validation.gd
+
+      - name: Run Chapter 01 authoring package tests
+        run: godot --headless --path . --script res://tests/test_chapter_content_authoring.gd
+
+      - name: Run Chapter 01 proposed story content tests
+        run: godot --headless --path . --script res://tests/test_chapter_01_proposed_content.gd

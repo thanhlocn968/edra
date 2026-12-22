@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/quests/objectives/inspect_damaged_waymarker.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+quest_id = &"ashen_wastes_waymarker_inspection"
+display_name = "The Broken Marker (Prototype)"
+description = "A damaged waymarker stands half-buried in ash. Inspect its surface and report what you find."
+objectives = Array[ExtResource("2")]([ExtResource("2")])
+prerequisite_quest_ids = Array[StringName]([&"ashen_wastes_first_hunt"])
+reward_item_id = &"ashen_shard"
+reward_item_quantity = 2
+experience_reward = 15
