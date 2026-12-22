@@ -1,0 +1,70 @@
+name: Chapter 01 Windows Preview Build
+
+on:
+  pull_request:
+    paths:
+      - "project.godot"
+      - "export_presets.cfg"
+      - "scenes/**"
+      - "scripts/**"
+      - "resources/**"
+      - "data/**"
+      - ".github/workflows/chapter01-preview-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-preview:
+    name: Export Chapter 01 Proposal Preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Godot 4.8 with export templates
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: true
+
+      - name: Verify Godot version and Windows template
+        run: |
+          godot --version
+          test -d "$HOME/.local/share/godot/export_templates/4.8.stable"
+
+      - name: Import project resources
+        run: godot --headless --editor --path . --quit
+
+      - name: Select opt-in Chapter 01 preview as build entry point
+        run: |
+          sed -i 's#^run/main_scene=.*#run/main_scene="res://scenes/chapter_01_proposal_preview.tscn"#' project.godot
+          grep '^run/main_scene=' project.godot
+
+      - name: Export Windows preview executable
+        run: |
+          mkdir -p build/preview
+          godot --headless --path . --export-release "Windows Desktop" build/preview/Elyndra-Ch01-Preview.exe
+
+      - name: Write preview build notice
+        run: |
+          cat > build/preview/README.txt <<'EOF'
+          ELYNDRA — THE LAST ECLIPSE
+          Chapter 01 Proposal Preview — Windows x86_64
+
+          This is an opt-in preview build of proposed Chapter 01 content.
+          It is not the production game release and does not establish story canon.
+          The preview uses its own save, backup and temporary save paths.
+          EOF
+
+      - name: Upload Windows preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Elyndra-Chapter01-Windows-Preview
+          path: build/preview/
+          if-no-files-found: error
+          retention-days: 14
