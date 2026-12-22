@@ -31,6 +31,24 @@ func _run_tests() -> void:
 			"target_id": "scout",
 			"required_fact_ids": [],
 			"revealed_fact_ids": ["fact_scout_met"]
+		},
+		{
+			"event_id": "event_husk_defeated",
+			"content_status": "PROPOSED",
+			"trigger_type": "defeat_enemy",
+			"target_type": "enemy",
+			"target_id": "ashen_husk",
+			"required_fact_ids": ["fact_gate"],
+			"revealed_fact_ids": ["fact_husk_ended"]
+		},
+		{
+			"event_id": "event_first_quest_claimed",
+			"content_status": "PROPOSED",
+			"trigger_type": "quest_completed",
+			"target_type": "quest",
+			"target_id": "quest_first_trace",
+			"required_fact_ids": [],
+			"revealed_fact_ids": ["fact_quest_claimed"]
 		}
 	]
 
@@ -44,6 +62,10 @@ func _run_tests() -> void:
 
 	failures += _expect("NPC-target event triggers", WorldEventService.process_event(player, &"interact", &"npc", &"scout", events), 1)
 	failures += _expect("NPC event reveals meeting fact", StoryFactService.has_fact(player, &"fact_scout_met"), true)
+	failures += _expect("Enemy defeat event triggers", WorldEventService.process_event(player, &"defeat_enemy", &"enemy", &"ashen_husk", events), 1)
+	failures += _expect("Enemy defeat event reveals aftermath fact", StoryFactService.has_fact(player, &"fact_husk_ended"), true)
+	failures += _expect("Quest completion event triggers", WorldEventService.process_event(player, &"quest_completed", &"quest", &"quest_first_trace", events), 1)
+	failures += _expect("Quest completion event reveals its fact", StoryFactService.has_fact(player, &"fact_quest_claimed"), true)
 
 	var snapshot := player.create_game_state()
 	var serialized := snapshot.to_dictionary()
@@ -54,6 +76,8 @@ func _run_tests() -> void:
 	failures += _expect("Restored player accepts world event snapshot", restored_player.restore_game_state(restored_state), true)
 	failures += _expect("Triggered event survives save/load", WorldEventService.has_triggered(restored_player, &"event_marker_reveals_name"), true)
 	failures += _expect("Triggered NPC event survives save/load", WorldEventService.has_triggered(restored_player, &"event_scout_met"), true)
+	failures += _expect("Triggered enemy event survives save/load", WorldEventService.has_triggered(restored_player, &"event_husk_defeated"), true)
+	failures += _expect("Triggered quest completion survives save/load", WorldEventService.has_triggered(restored_player, &"event_first_quest_claimed"), true)
 
 	var legacy_v11 := GameState.from_dictionary({"schema_version": 11, "player_health": 70, "story_fact_ids": ["fact_old"]})
 	failures += _expect("Schema v11 migrates to schema v12", legacy_v11 != null and legacy_v11.schema_version == 12, true)
