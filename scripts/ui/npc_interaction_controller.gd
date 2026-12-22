@@ -96,9 +96,9 @@ func _build_ui() -> void:
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.offset_left = -230.0
-	panel.offset_top = -155.0
-	panel.offset_right = 230.0
-	panel.offset_bottom = 155.0
+	panel.offset_top = -215.0
+	panel.offset_right = 250.0
+	panel.offset_bottom = 215.0
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.045, 0.035, 0.05, 0.99)
 	style.border_color = Color(0.48, 0.34, 0.27, 1.0)
