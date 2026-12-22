@@ -5,8 +5,9 @@ class_name QuestDialogueNodeDefinition
 @export_multiline var speaker_text: String = ""
 @export var choices: Array[QuestDialogueChoiceDefinition] = []
 
+## Empty choices are allowed for terminal dialogue nodes.
 func is_valid() -> bool:
-	if node_id.is_empty() or speaker_text.strip_edges().is_empty() or choices.is_empty():
+	if node_id.is_empty() or speaker_text.strip_edges().is_empty():
 		return false
 	var seen: Dictionary = {}
 	for choice in choices:
