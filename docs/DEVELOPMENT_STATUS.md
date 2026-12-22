@@ -16,13 +16,17 @@
 - [x] Retry reloads the current scene and restores the encounter.
 - [x] Ashen Husk detects and pursues Kael.
 - [x] Ashen Husk attacks at melee range on a cooldown.
+- [x] Ashen Husk has health, a visible health bar and defeat handling.
 - [x] Shared deterministic damage and defense calculations.
 - [x] Add a persistent HUD for player and current enemy health.
 - [x] Add brief damage flash feedback for non-lethal hits.
 - [x] Add a reusable CombatSkillDefinition resource.
 - [x] Add Heavy Strike: Q input, 2× base attack damage, +10 range and 5-second cooldown.
+- [x] Display Heavy Strike readiness and cooldown in the HUD.
 - [x] Add Shift dodge with a short movement burst, brief invulnerability and 1-second cooldown.
 - [x] Add hold-C guard with 60% damage reduction and a minimum damage floor.
+- [x] Display dodge and guard state in the HUD.
+- [x] Add deterministic headless test cases for guard damage calculations.
 - [x] Add deterministic tests for combat damage and guard calculations.
 - [x] Add reusable CharacterStatBlock, EquipmentDefinition and EquipmentLoadout resources.
 - [x] Add CharacterBuildRules to combine base statistics with one item per equipment slot.
@@ -31,7 +35,7 @@
 - [x] Add runtime equip/unequip methods that replace an existing item in the same slot.
 - [x] Preserve the current health percentage when maximum health changes from equipment.
 - [x] Display derived attack, defense and range in the combat HUD.
-- [x] Add headless test cases for derived stats, slot replacement and armor removal.
+- [x] Add headless test cases for derived stats, slot replacement, armor removal and health-ratio preservation.
 - [ ] Verify scripts parse and resources import in Godot 4.8.
 - [ ] Verify equipment changes, combat stat effects and health preservation in a Windows run.
 - [ ] Execute the expanded headless test harness in Godot 4.8.
