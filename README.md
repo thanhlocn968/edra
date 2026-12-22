@@ -69,7 +69,10 @@ Equipment has data definitions and runtime equip/unequip methods, but there is n
 - ItemDefinition and ItemCatalog provide stable, data-driven item identity, categories, stack limits and descriptions.
 - Ashen Husk enemies can drop 1–3 Ashen Shards with a configurable 75% default drop chance.
 - Loot pickups are collected on contact and add owned items to Kael's inventory; a full/invalid stack leaves the pickup in the world.
-- Godot CI runs separate headless item-catalog, loot-pickup and quest-reward test suites.
-- QuestDefinition and QuestRewardService provide data-driven, one-time item and XP rewards; the First Hunt prototype grants five Ashen Shards and 40 XP.
-- Kael tracks level and current XP progress (100 × current level per next level) and persists claimed quest IDs.
-- Save schema v4 stores claimed quest rewards while retaining migration support for v1–v3.
+- Godot CI runs separate headless combat, loot, quest objective and reward test suites.
+- QuestDefinition supports data-driven objective resources; QuestProgressService tracks event type, target, required count and current count.
+- Quest objectives advance from enemy defeats and successful item pickups; progress is capped at each objective requirement and ignores further events after completion.
+- First Hunt is a provisional technical example: defeat one Ashen Husk, then claim five Ashen Shards and 40 XP. Its objective and narrative are not locked canon.
+- Quest rewards are blocked until all defined objectives are complete and remain one-time claims.
+- Kael tracks level, current XP progress (100 × current level per next level), claimed quest IDs and active/completed/rewarded quest progress.
+- Save schema v5 persists quest objective progress and migrates v1–v4 saves forward.

@@ -26,6 +26,8 @@ func _on_body_entered(body: Node2D) -> void:
 	if accepted <= 0:
 		return
 	_collected = true
+	if body.has_method("record_quest_event"):
+		body.call("record_quest_event", &"collect_item", item_id, accepted)
 	queue_free()
 
 func _draw() -> void:
