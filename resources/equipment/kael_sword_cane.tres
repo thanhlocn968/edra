@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EquipmentDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/equipment/equipment_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+item_id = &"kael_sword_cane"
+display_name = "Kael's Sword-Cane"
+slot = 0
+attack_power_bonus = 3
+attack_range_bonus = 2.0
