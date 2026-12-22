@@ -37,7 +37,7 @@ func _run_tests() -> void:
 		journal.call("_open_journal")
 		var overlay := journal.get("_overlay") as Control
 		failures += _expect("Journal opens", overlay.visible, true)
-		failures += _expect("Journal pauses world", get_tree().paused, true)
+		failures += _expect("Journal pauses world", paused, true)
 		journal.call("_close_journal")
 		failures += _expect("Journal closes", overlay.visible, false)
 		failures += _expect("Journal restores pause state", get_tree().paused, false)
