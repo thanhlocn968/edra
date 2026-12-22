@@ -168,11 +168,7 @@ func _open_dialogue(giver: QuestGiver) -> void:
 		# still react to a subsequent talk; objective counters remain capped.
 		if player.has_method("record_quest_event"):
 			player.call("record_quest_event", &"interact", meeting_target)
-	if not giver.pre_acceptance_dialogue.is_empty():
-		if not NPCDialogueProgressService.validate_nodes(giver.pre_acceptance_dialogue):
-			push_error("Invalid pre-acceptance dialogue for NPC: " + String(giver.npc_id))
-			return
-		NPCDialogueProgressService.begin(player, giver.npc_id, giver.pre_acceptance_dialogue)
+	_ensure_pre_acceptance_dialogue(player)
 	_was_tree_paused = get_tree().paused
 	get_tree().paused = true
 	_is_open = true
@@ -345,7 +341,25 @@ func _on_quest_selected(quest: QuestDefinition) -> void:
 	if not _active_giver.get_quests().has(quest):
 		return
 	_selected_quest = quest
+	var player := _find_player()
+	if player != null:
+		_ensure_pre_acceptance_dialogue(player)
 	_refresh_dialogue()
+
+func _ensure_pre_acceptance_dialogue(player: Node) -> void:
+	if player == null or not is_instance_valid(_active_giver) or _selected_quest == null:
+		return
+	if _active_giver.pre_acceptance_dialogue.is_empty():
+		return
+	var progress: Dictionary = player.get("quest_progress")
+	var raw_state: Variant = progress.get(String(_selected_quest.quest_id), {})
+	var status := String(raw_state.get("status", "available")) if raw_state is Dictionary else "available"
+	if status != "available" or not QuestProgressService.can_start_quest(player, _selected_quest):
+		return
+	if not NPCDialogueProgressService.validate_nodes(_active_giver.pre_acceptance_dialogue):
+		push_error("Invalid pre-acceptance dialogue for NPC: " + String(_active_giver.npc_id))
+		return
+	NPCDialogueProgressService.begin(player, _active_giver.npc_id, _active_giver.pre_acceptance_dialogue)
 
 func _on_accept_pressed() -> void:
 	var player := _find_player()
