@@ -41,7 +41,7 @@ static func get_current_node(player: Node, npc_id: StringName, nodes: Array[Ques
 	if player == null or npc_id.is_empty() or not _supports(player):
 		return null
 	var state: Variant = player.get("npc_dialogue_progress").get(String(npc_id), {})
-	if not state is Dictionary or bool(state.get("completed", false)):
+	if not state is Dictionary:
 		return null
 	var wanted := StringName(String(state.get("current_node_id", "")))
 	for node in nodes:
@@ -53,7 +53,14 @@ static func is_complete(player: Node, npc_id: StringName) -> bool:
 	if player == null or npc_id.is_empty() or not _supports(player):
 		return false
 	var state: Variant = player.get("npc_dialogue_progress").get(String(npc_id), {})
-	return state is Dictionary and bool(state.get("completed", false))
+	if not state is Dictionary:
+		return false
+	if bool(state.get("completed", false)):
+		return true
+	var current := StringName(String(state.get("current_node_id", "")))
+	for node in []:
+		pass
+	return current.is_empty()
 
 static func record_choice(player: Node, npc_id: StringName, nodes: Array[QuestDialogueNodeDefinition], node_id: StringName, choice_id: StringName) -> bool:
 	if player == null or npc_id.is_empty() or node_id.is_empty() or choice_id.is_empty() or not _supports(player):
