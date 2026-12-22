@@ -39,7 +39,7 @@ The authoring validator additionally checks:
 - Story-fact references used by dialogue and world events.
 - World-event IDs, trigger types, target types and target references.
 
-A fact registry and per-NPC knowledge list provide a basis for future continuity checks. This stage validates that fact IDs exist; it does not infer character knowledge, decide whether a reveal is dramatically appropriate, or approve story canon. A technically valid record is not automatically narratively approved.
+The authoring validator checks that fact IDs exist and that a speaker knows every fact required by their lines. Runtime story facts are stored per player in save schema v11. NPC dialogue nodes are blocked until their required facts exist and reveal their authored facts when displayed; inspectable world targets can reveal facts as well. This does not yet execute the separate world-event registry or provide a full narrative simulation.
 
 ## Authoring rules
 
@@ -52,8 +52,12 @@ A fact registry and per-NPC knowledge list provide a basis for future continuity
 
 ## Runtime boundary
 
-`ChapterContentLoader.build_quest_catalog(manifest, locale)` converts validated quest data into existing runtime Resources. `build_npc_dialogue(npc_entry, localization, locale)` resolves NPC `text_key` and choice `text_key`, quest `display_name_key` / `narrative_summary_key`, and objective `title_key` / `description_key` into the existing Resource fields while preserving stable IDs and consequence dictionaries. Locale resolution uses the requested locale, then English, then an explicit fallback/key for diagnostics. This loader is a conversion utility; it does not activate proposal files or approve story canon. The authoring validator is a pre-production quality gate only. World-event records, NPC profiles, and story-fact metadata are not yet runtime-executed by this package. The Chapter 01 proposal remains outside the production manifest and is only loaded by its headless validation/preview test.
+`ChapterContentLoader.build_quest_catalog(manifest, locale)` converts validated quest data into existing runtime Resources. `build_npc_dialogue(npc_entry, localization, locale)` resolves NPC `text_key` and choice `text_key`, quest `display_name_key` / `narrative_summary_key`, and objective `title_key` / `description_key` into the existing Resource fields while preserving stable IDs and consequence dictionaries. Locale resolution uses the requested locale, then English, then an explicit fallback/key for diagnostics. This loader is a conversion utility; it does not activate proposal files or approve story canon. The authoring validator is a pre-production quality gate only. World-event records and broader NPC knowledge metadata remain authoring records; the story-fact service currently executes dialogue requirements/revelations and inspectable-target revelations. The Chapter 01 proposal remains outside the production manifest and is loaded only by its opt-in preview scene and headless validation tests.
+
+## Save compatibility
+
+Save schema v11 adds a deduplicated `story_fact_ids` list. Existing v1–v10 saves migrate with an empty fact registry; quest, inventory, equipment, relationship, faction, world-state and NPC dialogue data remain preserved by their existing migration paths.
 
 ## CI
 
-Godot 4.8 imports the project and runs both `tests/test_chapter_content_validation.gd` and `tests/test_chapter_content_authoring.gd`.
+Godot 4.8 imports the project and runs runtime, authoring, preview, story-fact and save-migration tests.

@@ -2,7 +2,7 @@ extends RefCounted
 class_name GameState
 
 ## Versioned runtime snapshot. Static item definitions remain in Godot Resources.
-const CURRENT_SCHEMA_VERSION: int = 10
+const CURRENT_SCHEMA_VERSION: int = 11
 const OLDEST_SUPPORTED_SCHEMA_VERSION: int = 1
 
 var schema_version: int = CURRENT_SCHEMA_VERSION
@@ -19,6 +19,7 @@ var npc_relationship_scores: Dictionary = {}
 var faction_influence_scores: Dictionary = {}
 var world_state_flags: Dictionary = {}
 var npc_dialogue_progress: Dictionary = {}
+var story_fact_ids: Array[String] = []
 ## False for legacy v1/v2 saves, which did not store a character loadout snapshot.
 var has_equipment_snapshot: bool = true
 
@@ -36,7 +37,8 @@ func to_dictionary() -> Dictionary:
 		"npc_relationship_scores": npc_relationship_scores.duplicate(true),
 		"faction_influence_scores": faction_influence_scores.duplicate(true),
 		"world_state_flags": world_state_flags.duplicate(true),
-		"npc_dialogue_progress": npc_dialogue_progress.duplicate(true)
+		"npc_dialogue_progress": npc_dialogue_progress.duplicate(true),
+		"story_fact_ids": story_fact_ids.duplicate()
 	}
 
 static func from_dictionary(data: Dictionary) -> GameState:
@@ -118,4 +120,11 @@ static func from_dictionary(data: Dictionary) -> GameState:
 		var raw_npc_dialogue: Variant = data.get("npc_dialogue_progress", {})
 		if raw_npc_dialogue is Dictionary:
 			state.npc_dialogue_progress = raw_npc_dialogue.duplicate(true)
+	if saved_schema >= 11:
+		var raw_story_facts: Variant = data.get("story_fact_ids", [])
+		if raw_story_facts is Array:
+			for raw_fact_id in raw_story_facts:
+				var fact_id := str(raw_fact_id).strip_edges()
+				if not fact_id.is_empty() and not state.story_fact_ids.has(fact_id):
+					state.story_fact_ids.append(fact_id)
 	return state

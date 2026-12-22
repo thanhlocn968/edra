@@ -249,7 +249,7 @@ func _refresh_dialogue() -> void:
 			if not QuestProgressService.can_start_quest(player, quest):
 				dialogue.text = "This request is not available yet. Complete the earlier work first."
 			elif has_intro:
-				dialogue.text = intro_node.speaker_text if intro_node != null else "The conversation has reached its end. You may now decide whether to accept the request."
+				dialogue.text = intro_node.speaker_text if intro_node != null else ("The conversation has reached its end. You may now decide whether to accept the request." if intro_complete else "Something is still missing. Examine the surrounding traces before continuing.")
 			else:
 				dialogue.text = _active_giver.greeting + "\n\n" + quest.description
 		"active":

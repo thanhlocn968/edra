@@ -126,8 +126,8 @@ func _configure_pilgrim() -> void:
 
 func _configure_world_targets() -> void:
 	var targets := [
-		{"id": &"ch01.echo_site", "name": "Echo Beneath the Cinders", "position": Vector2(245.0, 0.0)},
-		{"id": &"ch01.inscription_trace_a", "name": "Inscription Trace I", "position": Vector2(330.0, 0.0)},
+		{"id": &"ch01.echo_site", "name": "Echo Beneath the Cinders", "position": Vector2(245.0, 0.0), "facts": [&"fact_echo_contains_a_broken_voice", &"fact_fragment_is_memory_bearing"]},
+		{"id": &"ch01.inscription_trace_a", "name": "Inscription Trace I", "position": Vector2(330.0, 0.0), "facts": [&"fact_inscription_name_is_missing"]},
 		{"id": &"ch01.inscription_trace_b", "name": "Inscription Trace II", "position": Vector2(395.0, 0.0)},
 		{"id": &"ch01.inscription_trace_c", "name": "Inscription Trace III", "position": Vector2(455.0, 0.0)},
 		{"id": &"ch01.memory_fragment", "name": "Memory-bearing Fragment", "position": Vector2(570.0, 0.0)}
@@ -139,6 +139,10 @@ func _configure_world_targets() -> void:
 		target.display_name = str(entry["name"])
 		target.interaction_radius = 58.0
 		target.one_time_per_player = true
+		var reveal_ids: Array[StringName] = []
+		for raw_fact_id in entry.get("facts", []):
+			reveal_ids.append(StringName(str(raw_fact_id)))
+		target.reveal_story_fact_ids = reveal_ids
 		target.position = entry["position"]
 		_world.add_child(target)
 

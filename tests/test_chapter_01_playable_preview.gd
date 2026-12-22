@@ -33,6 +33,11 @@ func _run_tests() -> void:
 	failures += _expect("Pilgrim receives two proposed quests", pilgrim.get_quests().size() if pilgrim != null else 0, 2)
 	failures += _expect("Scout first-contact dialogue is connected", scout.pre_acceptance_dialogue.size() if scout != null else 0, 5)
 	failures += _expect("Pilgrim first-contact dialogue is connected", pilgrim.pre_acceptance_dialogue.size() if pilgrim != null else 0, 2)
+	if player != null and scout != null and pilgrim != null:
+		failures += _expect("Pilgrim conversation is blocked before inscription evidence", NPCDialogueProgressService.begin(player, pilgrim.npc_id, pilgrim.pre_acceptance_dialogue), false)
+		failures += _expect("Scout conversation can begin without prior facts", NPCDialogueProgressService.begin(player, scout.npc_id, scout.pre_acceptance_dialogue), true)
+		NPCDialogueProgressService.get_current_node(player, scout.npc_id, scout.pre_acceptance_dialogue)
+		failures += _expect("Scout dialogue reveals Ashen Husk fact", StoryFactService.has_fact(player, &"fact_ashen_husk_hunts_near_marker"), true)
 
 	var journal := world.get_node_or_null("QuestJournal") as QuestJournal
 	failures += _expect("Quest Journal receives all five proposal quests", journal._catalog.get_quests().size() if journal != null and journal._catalog != null else 0, 5)
@@ -71,11 +76,24 @@ func _run_tests() -> void:
 
 		failures += _expect("Quest 3 starts after the hunt", QuestProgressService.start_quest(player, q3), true)
 		failures += _expect("Echo site advances Quest 3", (target_ids["ch01.echo_site"] as QuestWorldInteractable).interact(player), true)
+		failures += _expect("Echo site reveals broken voice fact", StoryFactService.has_fact(player, &"fact_echo_contains_a_broken_voice"), true)
+		failures += _expect("Echo site reveals memory-bearing fragment fact", StoryFactService.has_fact(player, &"fact_fragment_is_memory_bearing"), true)
 		failures += _expect("Quest 3 reward can be claimed", QuestRewardService.grant_reward(player, q3), true)
 
 		failures += _expect("Quest 4 starts after the echo", QuestProgressService.start_quest(player, q4), true)
 		for target_id in ["ch01.inscription_trace_a", "ch01.inscription_trace_b", "ch01.inscription_trace_c"]:
 			failures += _expect("Quest 4 trace advances: " + target_id, (target_ids[target_id] as QuestWorldInteractable).interact(player), true)
+			if target_id == "ch01.inscription_trace_a":
+				failures += _expect("First inscription trace reveals missing name fact", StoryFactService.has_fact(player, &"fact_inscription_name_is_missing"), true)
+				failures += _expect("Pilgrim conversation unlocks after inscription evidence", NPCDialogueProgressService.begin(player, pilgrim.npc_id, pilgrim.pre_acceptance_dialogue), true)
+				var first_pilgrim_node := NPCDialogueProgressService.get_current_node(player, pilgrim.npc_id, pilgrim.pre_acceptance_dialogue)
+				failures += _expect("Pilgrim first line reveals record-seeking fact", StoryFactService.has_fact(player, &"fact_pilgrim_seeks_a_record"), true)
+				if first_pilgrim_node != null:
+					failures += _expect("Pilgrim asks about the record", NPCDialogueProgressService.record_choice(player, pilgrim.npc_id, pilgrim.pre_acceptance_dialogue, first_pilgrim_node.node_id, &"pilgrim_ask_record"), true)
+					var reply_node := NPCDialogueProgressService.get_current_node(player, pilgrim.npc_id, pilgrim.pre_acceptance_dialogue)
+					if reply_node != null:
+						failures += _expect("Pilgrim record reply is now available", reply_node.node_id, &"pilgrim_record_reply")
+						failures += _expect("Pilgrim first-contact conversation completes", NPCDialogueProgressService.record_choice(player, pilgrim.npc_id, pilgrim.pre_acceptance_dialogue, reply_node.node_id, &"pilgrim_record_end"), true)
 		var interaction_controller := world.get_node_or_null("NPCInteractionController") as NPCInteractionController
 		player.global_position = pilgrim.global_position
 		if interaction_controller != null:
@@ -85,6 +103,7 @@ func _run_tests() -> void:
 		failures += _expect("Quest 4 reward can be claimed", QuestRewardService.grant_reward(player, q4), true)
 
 		failures += _expect("Quest 5 starts after the inscription", QuestProgressService.start_quest(player, q5), true)
+		failures += _expect("Quest 5 decision is available after echo fact was discovered", QuestProgressService.get_current_dialogue_node(player, q5) != null, true)
 		var decision := q5.dialogue_nodes[0] if not q5.dialogue_nodes.is_empty() else null
 		failures += _expect("Quest 5 exposes three-way decision", decision != null and decision.choices.size() == 3, true)
 		if decision != null:

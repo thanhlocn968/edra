@@ -53,6 +53,8 @@ func _run_tests() -> void:
 	var scout_dialogue_vi := ContentLoader.build_npc_dialogue(scout, proposal.get("localization", {}), "vi")
 	failures += _expect("Vietnamese Scout dialogue builds as typed resources", scout_dialogue_vi.size(), 5)
 	if not scout_dialogue_vi.is_empty():
+		failures += _expect("Scout first contact reveals Ashen Husk fact", scout_dialogue_vi[0].revealed_fact_ids.has(&"fact_ashen_husk_hunts_near_marker"), true)
+	if not scout_dialogue_vi.is_empty():
 		failures += _expect("Vietnamese speaker line resolves from localization key", scout_dialogue_vi[0].speaker_text, "Dừng lại. Tro bụi mang âm thanh đi xa hơn ngươi tưởng.")
 		failures += _expect("Vietnamese choice label resolves from localization key", scout_dialogue_vi[0].choices[0].display_text, "Ta tự lo được.")
 
@@ -64,6 +66,10 @@ func _run_tests() -> void:
 	var pilgrim_dialogue := ContentLoader.build_npc_dialogue(pilgrim, proposal.get("localization", {}), "vi")
 	var decision := _find_dialogue_node(pilgrim_dialogue, "witness_burden_decision")
 	failures += _expect("Pilgrim decision node loads", decision != null, true)
+	if decision != null:
+		failures += _expect("Pilgrim decision requires memory fragment fact", decision.required_fact_ids.has(&"fact_fragment_is_memory_bearing"), true)
+	var pilgrim_first := pilgrim_dialogue[0] if not pilgrim_dialogue.is_empty() else null
+	failures += _expect("Pilgrim first contact requires missing inscription fact", pilgrim_first != null and pilgrim_first.required_fact_ids.has(&"fact_inscription_name_is_missing"), true)
 	if decision != null and decision.choices.size() == 3:
 		failures += _expect("Localized choice preserves relationship consequence", decision.choices[0].relationship_changes.get("ch01.pilgrim", 0), 8)
 		failures += _expect("Localized choice preserves world disposition", decision.choices[0].world_state_changes.get("ch01.fragment.disposition", ""), "disclosed")

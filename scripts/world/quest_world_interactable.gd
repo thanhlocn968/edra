@@ -8,6 +8,7 @@ class_name QuestWorldInteractable
 @export_group("World Consequences")
 @export var required_world_flags: Dictionary = {}
 @export var world_state_changes_on_interact: Dictionary = {}
+@export var reveal_story_fact_ids: Array[StringName] = []
 
 
 func _ready() -> void:
@@ -30,6 +31,7 @@ func interact(player: Node) -> bool:
 		if not player.has_method("mark_world_object_interacted") or not bool(player.call("mark_world_object_interacted", target_id)):
 			return false
 	player.call("record_quest_event", &"interact", target_id)
+	StoryFactService.reveal_facts(player, reveal_story_fact_ids)
 	WorldStateService.apply_changes(player, world_state_changes_on_interact)
 	queue_redraw()
 	return true

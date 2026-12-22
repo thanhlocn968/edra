@@ -3,6 +3,8 @@ class_name QuestDialogueNodeDefinition
 
 @export var node_id: StringName
 @export_multiline var speaker_text: String = ""
+@export var required_fact_ids: Array[StringName] = []
+@export var revealed_fact_ids: Array[StringName] = []
 @export var choices: Array[QuestDialogueChoiceDefinition] = []
 
 ## Empty choices are allowed for terminal dialogue nodes.
