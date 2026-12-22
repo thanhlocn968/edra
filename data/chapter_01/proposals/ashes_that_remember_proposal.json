@@ -48,6 +48,11 @@
       "target_id": "ch01.inscription_trace_c",
       "kind": "inspectable",
       "content_status": "PROPOSED"
+    },
+    {
+      "target_id": "ch01.memory_fragment",
+      "kind": "inspectable",
+      "content_status": "PROPOSED"
     }
   ],
   "npcs": [
@@ -384,7 +389,7 @@
         {
           "objective_id": "meet_pilgrim",
           "event_type": "interact",
-          "target_id": "ch01.pilgrim",
+          "target_id": "npc:ch01.pilgrim",
           "title": "Speak with the Pilgrim",
           "description": "Compare observations without accepting an unproven explanation.",
           "required_count": 1
@@ -408,11 +413,11 @@
       "reward_item_quantity": 0,
       "objectives": [
         {
-          "objective_id": "speak_witness",
+          "objective_id": "inspect_memory_fragment",
           "event_type": "interact",
-          "target_id": "ch01.pilgrim",
-          "title": "Face the witness's question",
-          "description": "Hear both interpretations before choosing what to disclose.",
+          "target_id": "ch01.memory_fragment",
+          "title": "Examine the memory-bearing fragment",
+          "description": "Inspect the fragment after hearing the Pilgrim's question.",
           "required_count": 1
         }
       ]
