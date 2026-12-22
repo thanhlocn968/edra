@@ -43,3 +43,6 @@ jobs:
 
       - name: Run quest objective, reward and progression tests
         run: godot --headless --path . --script res://tests/test_quest_rewards.gd
+
+      - name: Run quest journal and objective HUD tests
+        run: godot --headless --path . --script res://tests/test_quest_ui.gd
