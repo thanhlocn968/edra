@@ -38,4 +38,6 @@ static func grant_reward(player: Node, quest: QuestDefinition) -> bool:
 			player.call("remove_inventory_item", item_id, quantity)
 		return false
 	player.call("mark_quest_claimed", quest.quest_id)
+	if player.has_method("notify_quest_rewarded"):
+		player.call("notify_quest_rewarded", quest.quest_id)
 	return true
