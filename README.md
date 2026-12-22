@@ -91,3 +91,11 @@ Equipment has data definitions and runtime equip/unequip methods, but there is n
 - The NPC dialogue accepts the First Hunt quest, shows current objective progress, and allows reward turn-in after completion.
 - Dialogue pauses world simulation; press **E** or **Esc** to close.
 - The NPC name, dialogue and placement are temporary greybox content, not locked story canon. Final NPC identity, voice and Chapter 1 dialogue will be authored during narrative review.
+
+
+## Dialogue branching foundation
+- Quest resources can define dialogue nodes and multiple player choices without hardcoding story text into the NPC controller.
+- Each choice can route to another node and write JSON-safe consequence flags (boolean, number or string values).
+- The selected node/choice history, current dialogue node and consequence flags are stored inside the existing quest progress save data (schema v5).
+- A node can be terminal with no further choices. Broken or duplicate node IDs and missing branch destinations are rejected when accepting the quest.
+- The First Hunt currently has no authored branch choices; this is reusable infrastructure awaiting Chapter 1 narrative approval.
