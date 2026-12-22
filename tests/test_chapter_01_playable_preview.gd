@@ -65,6 +65,8 @@ func _run_tests() -> void:
 		failures += _expect("Quest 1 starts", QuestProgressService.start_quest(player, q1), true)
 		failures += _expect("Waymarker interaction advances Quest 1", (target_ids["ch01.damaged_waymarker"] as QuestWorldInteractable).interact(player), true)
 		failures += _expect("Quest 1 reward can be claimed", QuestRewardService.grant_reward(player, q1), true)
+		failures += _expect("Quest-completion world event is recorded after reward claim", WorldEventService.has_triggered(player, &"ch01_event_waymarker_claimed"), true)
+		failures += _expect("Quest-completion event reveals damaged inscription fact", StoryFactService.has_fact(player, &"fact_waymarker_inscription_is_damaged"), true)
 
 		failures += _expect("Quest 2 unlocks after Quest 1 reward", QuestProgressService.can_start_quest(player, q2), true)
 		for enemy in get_nodes_in_group("enemies"):
@@ -77,9 +79,15 @@ func _run_tests() -> void:
 			enemy.queue_free()
 		player.record_quest_event(&"defeat_enemy", &"ashen_husk")
 		failures += _expect("Ashen Husk event completes Quest 2", QuestProgressService.is_quest_complete(player, q2), true)
+		failures += _expect("Ashen Husk world event is recorded", WorldEventService.has_triggered(player, &"ch01_event_husk_defeated"), true)
+		failures += _expect("Ashen Husk world event reveals post-hunt fact", StoryFactService.has_fact(player, &"fact_husk_threat_ended"), true)
 		failures += _expect("Quest 2 reward can be claimed", QuestRewardService.grant_reward(player, q2), true)
 
 		failures += _expect("Quest 3 starts after the hunt", QuestProgressService.start_quest(player, q3), true)
+		var after_hunt_dialogue := QuestProgressService.get_current_dialogue_node(player, q3)
+		failures += _expect("Post-hunt Scout dialogue unlocks after enemy defeat event", after_hunt_dialogue != null and after_hunt_dialogue.node_id == &"scout_after_hunt", true)
+		if after_hunt_dialogue != null:
+			failures += _expect("Post-hunt Scout dialogue choice records", QuestProgressService.record_dialogue_choice(player, q3, after_hunt_dialogue.node_id, &"scout_after_hunt_end", &"ch01.scout"), true)
 		failures += _expect("Echo site advances Quest 3", (target_ids["ch01.echo_site"] as QuestWorldInteractable).interact(player), true)
 		failures += _expect("Echo site reveals broken voice fact", StoryFactService.has_fact(player, &"fact_echo_contains_a_broken_voice"), true)
 		failures += _expect("Echo site reveals memory-bearing fragment fact", StoryFactService.has_fact(player, &"fact_fragment_is_memory_bearing"), true)
