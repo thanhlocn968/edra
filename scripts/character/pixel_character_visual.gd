@@ -15,6 +15,8 @@ const STATE_PRIORITY := {
 	&"attack_windup": 65,
 	&"attack": 70,
 	&"greet": 70,
+	&"examine": 70,
+	&"present_record": 75,
 	&"dialogue": 30,
 	&"dodge": 80,
 	&"hit": 90,
@@ -58,6 +60,19 @@ func set_locomotion_state(is_moving: bool, guarding: bool = false) -> void:
 	if _action_locked:
 		return
 	_play_state(_locomotion_state)
+
+## Set a character-specific looping presentation state such as dialogue.
+## The state is remembered even when art is not assigned yet, preserving safe fallback behavior.
+func set_loop_state(state: StringName) -> bool:
+	if not _is_loop_state(state):
+		return false
+	_locomotion_state = state
+	if not _action_locked:
+		_play_state(state)
+	return true
+
+func get_loop_state() -> StringName:
+	return _locomotion_state
 
 func request_action(state: StringName) -> bool:
 	if not STATE_PRIORITY.has(state) or _is_loop_state(state):
