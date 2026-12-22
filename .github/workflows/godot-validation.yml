@@ -76,3 +76,6 @@ jobs:
 
       - name: Run Chapter 01 authoring package tests
         run: godot --headless --path . --script res://tests/test_chapter_content_authoring.gd
+
+      - name: Run Chapter 01 proposed story content tests
+        run: godot --headless --path . --script res://tests/test_chapter_01_proposed_content.gd
