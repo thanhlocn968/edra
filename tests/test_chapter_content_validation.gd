@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Validator = preload("res://scripts/narrative/chapter_content_validator.gd")
+const ContentLoader = preload("res://scripts/narrative/chapter_content_loader.gd")
 
 func _initialize() -> void:
 	call_deferred("_run_tests")
@@ -51,6 +52,21 @@ func _run_tests() -> void:
 	var duplicate: Dictionary = manifest.duplicate(true)
 	duplicate["npcs"].append({"npc_id": "scout", "quest_ids": [], "dialogue_nodes": []})
 	failures += _expect("Duplicate stable IDs are detected", _contains_error(Validator.validate_manifest(duplicate), "duplicate npc_id"), true)
+
+
+	var catalog := ContentLoader.build_quest_catalog(manifest)
+	failures += _expect("Validated manifest builds runtime quest catalog", catalog is QuestCatalog, true)
+	if catalog is QuestCatalog:
+		failures += _expect("Runtime catalog contains both quests", catalog.quests.size(), 2)
+		failures += _expect("Runtime quest ID remains stable", String(catalog.quests[0].quest_id), "quest_a")
+		failures += _expect("Runtime objective target remains stable", String(catalog.quests[0].objectives[0].target_id), "scout")
+	var npc_dialogue := ContentLoader.build_npc_dialogue(manifest["npcs"][0])
+	failures += _expect("NPC dialogue converts to typed runtime resources", npc_dialogue.size(), 2)
+	if npc_dialogue.size() == 2:
+		failures += _expect("NPC dialogue choice maps relationship delta", npc_dialogue[0].choices[0].relationship_changes.get("scout", 0), 1)
+		failures += _expect("NPC dialogue choice maps faction delta", npc_dialogue[0].choices[0].faction_influence_changes.get("faction_a", 0), 1)
+		failures += _expect("NPC dialogue choice maps world-state flag", npc_dialogue[0].choices[0].world_state_changes.get("flag_a", false), true)
+	failures += _expect("Invalid manifest is rejected by runtime loader", ContentLoader.build_quest_catalog(broken) == null, true)
 
 	var template: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/chapter_01/content_manifest.json"))
 	failures += _expect("Chapter 01 authoring manifest parses", template is Dictionary, true)
