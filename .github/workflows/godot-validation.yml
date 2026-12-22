@@ -59,6 +59,9 @@ jobs:
       - name: Run independent faction influence tests
         run: godot --headless --path . --script res://tests/test_faction_influence.gd
 
+      - name: Run persistent world consequence tests
+        run: godot --headless --path . --script res://tests/test_world_state_consequences.gd
+
       - name: Run quest world interaction tests
         run: godot --headless --path . --script res://tests/test_quest_world_interaction.gd
 
