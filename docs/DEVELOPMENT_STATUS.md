@@ -27,6 +27,7 @@
 - [x] Enemy defeat and successful loot collection emit objective events to Kael.
 - [x] Quest rewards are gated until every defined objective is complete.
 - [x] Save schema v5 stores active/completed/rewarded objective progress and migrates v1–v4.
+- [x] Save schema v6 stores one-time world inspection IDs and migrates v1–v5.
 - [x] Headless tests cover objective matching, multiple counters, completion gating, reward idempotency and save restoration.
 - [x] Quest Journal with accept/claim actions and pause-safe open/close behavior.
 - [x] Compact active-objective HUD with live objective counters and completion state.
@@ -57,7 +58,7 @@
 - Character visuals and combat feedback remain greybox; final PixelLab pixel art is not integrated.
 - Quest Journal, objective HUD, proximity-based NPC quest giver, dialogue hand-in and reusable dialogue branching are implemented as greybox systems. A full quest catalog and final NPC/story content remain future work.
 - The dialogue branch framework is implemented, but First Hunt has no authored choices yet; narrative consequences and faction/relationship integrations await story review.
-- World inspectable props currently enforce one-time use only for the current scene instance. Persistent per-player inspection history is not implemented; use unique target IDs for one-count clues.
+- World inspectable props store one-time interaction IDs per player in save schema v6. Use unique stable target IDs for one-count investigation clues.
 - Chapter 01 route, NPC role briefs, dialogue samples and quest sequence are documented as a proposal in docs/narrative/CHAPTER_01_ASHES_THAT_REMEMBER.md. Nothing new in that document is locked canon.
 - Companion arcs, bosses, crafting and advanced world simulation remain future milestones.
 - Windows graphical runtime, collision tuning, animation quality and save recovery still require validation.
@@ -65,6 +66,6 @@
 
 ## Next implementation priorities
 1. Review and approve/revise the Chapter 01 narrative proposal before locking dialogue or NPC identities.
-2. Add persistent per-player world inspection history and quest sequence Resources for the approved route.
+2. Create quest sequence Resources for the approved route and connect their prerequisites to NPC placement.
 3. Connect discrete consequence flags to relationship, faction and world-state services.
 4. Validate the integrated vertical slice in a Windows Godot 4.8 build.
