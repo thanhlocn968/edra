@@ -31,6 +31,8 @@
 - [x] Headless tests cover objective matching, multiple counters, completion gating, reward idempotency and save restoration.
 - [x] Data-driven QuestCatalog Resource groups multiple QuestDefinition resources by stable IDs.
 - [x] Quest Journal lists catalog quests with objective counters, prerequisite locks, and per-quest accept/claim actions.
+- [x] Quest Journal filters catalog entries by all, available, active, ready-to-claim, claimed and locked states.
+- [x] Headless tests cover locked and claimed journal filters.
 - [x] NPC quest giver presents multiple catalog requests and supports selection without losing legacy single-quest compatibility.
 - [x] Quest acceptance rejects duplicate claims even when migrated save data has no progress entry.
 - [x] Headless tests cover catalog lookup, journal listing, NPC quest selection and sequential quest turn-in.

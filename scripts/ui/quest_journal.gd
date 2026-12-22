@@ -9,6 +9,7 @@ var _overlay: Control
 var _panel: PanelContainer
 var _content: VBoxContainer
 var _status_label: Label
+var _active_filter: StringName = &"all"
 var _is_open: bool = false
 var _was_tree_paused: bool = false
 
@@ -143,11 +144,38 @@ func _refresh() -> void:
 			claimed_count += 1
 
 	_add_body_label("ACTIVE %d    READY TO CLAIM %d    CLAIMED %d" % [active_count, completed_count, claimed_count], Color(0.72, 0.68, 0.64), 10)
+	var filters := HBoxContainer.new()
+	filters.add_theme_constant_override("separation", 5)
+	_content.add_child(filters)
+	var filter_options: Array[Dictionary] = [
+		{"id": &"all", "label": "ALL"},
+		{"id": &"available", "label": "AVAILABLE"},
+		{"id": &"active", "label": "ACTIVE"},
+		{"id": &"ready", "label": "READY"},
+		{"id": &"completed", "label": "CLAIMED"},
+		{"id": &"locked", "label": "LOCKED"}
+	]
+	for option in filter_options:
+		var filter_button := Button.new()
+		filter_button.text = String(option["label"])
+		filter_button.toggle_mode = true
+		filter_button.button_pressed = _active_filter == StringName(option["id"])
+		filter_button.focus_mode = Control.FOCUS_NONE
+		filter_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		filter_button.pressed.connect(_on_filter_pressed.bind(StringName(option["id"])))
+		filters.add_child(filter_button)
 	_content.add_child(HSeparator.new())
 
+	var visible_count := 0
 	for quest in _catalog.get_quests():
+		var quest_status := _get_quest_status(player, quest, progress)
+		if not _matches_filter(quest_status):
+			continue
 		_add_quest_entry(player, quest, progress)
 		_content.add_child(HSeparator.new())
+		visible_count += 1
+	if visible_count == 0:
+		_add_body_label("NO QUESTS IN THIS CATEGORY", Color(0.68, 0.62, 0.56), 12)
 
 	_status_label = Label.new()
 	_status_label.text = "JOURNAL UPDATED"
@@ -158,10 +186,8 @@ func _refresh() -> void:
 func _add_quest_entry(player: Node, quest: QuestDefinition, progress: Dictionary) -> void:
 	var state: Variant = progress.get(String(quest.quest_id), {})
 	var has_progress: bool = state is Dictionary and not state.is_empty()
-	var status: String = String(state.get("status", "")) if has_progress else ("rewarded" if player.has_claimed_quest(quest.quest_id) else "available")
-	var unlocked: bool = status != "available" or QuestProgressService.can_start_quest(player, quest)
-	if status == "available" and not unlocked:
-		status = "locked"
+	var status: String = _get_quest_status(player, quest, progress)
+	var unlocked: bool = status != "locked"
 
 	var title := Label.new()
 	title.text = quest.display_name.to_upper() + "  [" + status.to_upper() + "]"
@@ -223,6 +249,33 @@ func _add_quest_entry(player: Node, quest: QuestDefinition, progress: Dictionary
 			action.text = "UNAVAILABLE"
 			action.disabled = true
 	_content.add_child(action)
+
+func _get_quest_status(player: Node, quest: QuestDefinition, progress: Dictionary) -> String:
+	var state: Variant = progress.get(String(quest.quest_id), {})
+	if state is Dictionary and not state.is_empty():
+		return String(state.get("status", "available"))
+	if player.has_claimed_quest(quest.quest_id):
+		return "rewarded"
+	return "available" if QuestProgressService.can_start_quest(player, quest) else "locked"
+
+func _matches_filter(status: String) -> bool:
+	match _active_filter:
+		&"available":
+			return status == "available"
+		&"active":
+			return status == "active"
+		&"ready":
+			return status == "completed"
+		&"completed":
+			return status == "rewarded"
+		&"locked":
+			return status == "locked"
+		_:
+			return true
+
+func _on_filter_pressed(filter_id: StringName) -> void:
+	_active_filter = filter_id
+	_refresh()
 
 func _on_accept_pressed(quest: QuestDefinition) -> void:
 	var player := _find_player()
