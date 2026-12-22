@@ -43,6 +43,10 @@ func _run_tests() -> void:
 	duplicate_choice["npcs"][0]["dialogue_nodes"][0]["choices"].append(duplicate_choice["npcs"][0]["dialogue_nodes"][0]["choices"][0].duplicate(true))
 	failures += _expect("Duplicate dialogue choice IDs are reported", _contains(AuthoringValidator.validate_authoring_package(duplicate_choice), "duplicate ID"), true)
 
+	var malformed_locale: Dictionary = proposal.duplicate(true)
+	malformed_locale["localization"]["en"] = "not-a-locale-object"
+	failures += _expect("Malformed locale catalog is reported without crashing", _contains(AuthoringValidator.validate_authoring_package(malformed_locale), "locale catalog en"), true)
+
 	if failures == 0:
 		print("Chapter 01 proposed story content tests passed.")
 	else:
