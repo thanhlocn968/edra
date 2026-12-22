@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/quest_giver.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/quests/ashen_wastes_first_hunt.tres" id="2"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interaction"]
+radius = 72.0
+
+[node name="QuestGiver" type="Area2D"]
+script = ExtResource("1")
+npc_name = "Wasteland Scout (Prototype)"
+greeting = "The Ashen Wastes are not kind to the unprepared. Prove you can survive an Ashen Husk."
+active_quest_line = "The Ashen Husk is still out there. Finish the hunt, then return."
+completed_quest_line = "You survived the encounter. Take these supplies; you may need them."
+quest = ExtResource("2")
+
+[node name="InteractionRange" type="CollisionShape2D" parent="."]
+position = Vector2(0, -18)
+shape = SubResource("CircleShape2D_interaction")
