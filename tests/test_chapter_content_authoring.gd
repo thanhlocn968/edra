@@ -70,7 +70,10 @@ func _run_tests() -> void:
 			"revealed_fact_ids": ["fact_erased_history"]
 		}]
 	}
-	failures += _expect("Valid authoring package passes", AuthoringValidator.validate_authoring_package(package).is_empty(), true)
+	var valid_errors := AuthoringValidator.validate_authoring_package(package)
+	if not valid_errors.is_empty():
+		print("Valid fixture errors: ", valid_errors)
+	failures += _expect("Valid authoring package passes", valid_errors.is_empty(), true)
 
 	var broken: Dictionary = package.duplicate(true)
 	broken["npcs"][0]["appearance_ref"] = ""
