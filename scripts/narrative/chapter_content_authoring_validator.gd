@@ -17,7 +17,7 @@ static func validate_authoring_package(manifest: Dictionary) -> Array[String]:
 	var fact_ids: Dictionary = {}
 	var event_ids: Dictionary = {}
 	var npc_knowledge: Dictionary = {}
-	var world_target_ids := _string_registry(manifest.get("world_targets", []))
+	var world_target_ids := _object_registry(manifest.get("world_targets", []), "target_id")
 	var enemy_target_ids := _string_registry(manifest.get("enemy_targets", []))
 	var item_target_ids := _string_registry(manifest.get("item_targets", []))
 	for fact_id in manifest.get("story_fact_ids", []):
@@ -132,6 +132,13 @@ static func _string_registry(values: Array) -> Dictionary:
 	var registry: Dictionary = {}
 	for value in values:
 		registry[str(value)] = true
+	return registry
+
+static func _object_registry(values: Array, id_key: String) -> Dictionary:
+	var registry: Dictionary = {}
+	for value in values:
+		if value is Dictionary:
+			registry[str(value.get(id_key, ""))] = true
 	return registry
 
 static func _validate_string_id_list(values: Variant, label: String, registry: Dictionary, errors: Array[String], check_registry: bool = true) -> void:
