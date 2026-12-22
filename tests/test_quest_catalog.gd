@@ -44,6 +44,16 @@ func _run_tests() -> void:
 			found_second = found_second or child.text.contains(second.display_name.to_upper())
 	failures += _expect("Journal renders First Hunt entry", found_first, true)
 	failures += _expect("Journal renders follow-up quest entry", found_second, true)
+	journal.call("_on_filter_pressed", &"locked")
+	var locked_first := false
+	var locked_second := false
+	for child in journal_content.get_children():
+		if child is Label:
+			locked_first = locked_first or child.text.contains(first.display_name.to_upper())
+			locked_second = locked_second or child.text.contains(second.display_name.to_upper())
+	failures += _expect("Locked filter hides available quests", locked_first, false)
+	failures += _expect("Locked filter shows prerequisite-locked quest", locked_second, true)
+	journal.call("_on_filter_pressed", &"all")
 	journal.call("_close_journal")
 
 	failures += _expect("First Hunt can be accepted", QuestProgressService.start_quest(player, first), true)
@@ -56,6 +66,17 @@ func _run_tests() -> void:
 	failures += _expect("Waymarker reward can be claimed", QuestRewardService.grant_reward(player, second), true)
 	failures += _expect("Second quest is marked claimed", player.has_claimed_quest(second.quest_id), true)
 	failures += _expect("Claimed quest cannot be accepted a second time", QuestProgressService.can_start_quest(player, second), false)
+	journal.call("_open_journal")
+	journal.call("_on_filter_pressed", &"completed")
+	var completed_second := false
+	var completed_first := false
+	for child in journal_content.get_children():
+		if child is Label:
+			completed_second = completed_second or child.text.contains(second.display_name.to_upper())
+			completed_first = completed_first or child.text.contains(first.display_name.to_upper())
+	failures += _expect("Claimed filter shows rewarded quest", completed_second, true)
+	failures += _expect("Claimed filter hides unclaimed quest", completed_first, false)
+	journal.call("_close_journal")
 
 	player.queue_free()
 	journal.queue_free()
