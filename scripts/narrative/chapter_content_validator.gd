@@ -106,7 +106,7 @@ static func _target_exists(event_type: String, target_id: String, npc_ids: Dicti
 		"collect_item":
 			return item_ids.has(target_id)
 		"interact":
-			return world_ids.has(target_id) or npc_ids.has(target_id)
+			return world_ids.has(target_id) or npc_ids.has(target_id) or (target_id.begins_with("npc:") and npc_ids.has(target_id.trim_prefix("npc:")) )
 	return false
 
 static func _validate_dialogue_graph(nodes: Array, owner: String, npc_ids: Dictionary, faction_ids: Dictionary, world_flag_ids: Dictionary, errors: Array[String]) -> void:

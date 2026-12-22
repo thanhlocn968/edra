@@ -54,11 +54,11 @@ Build a reusable modular kit before painting a complete level:
 - Vertical structure: broken waymarker base, eroded wall, leaning post, low ruin fragments.
 - Background layers: distant ruined silhouettes, ash haze, sparse dead vegetation.
 - Foreground blockers: stones, dry roots and low debris that do not obscure the player silhouette.
-- Three inscription-trace props and one echo-site focal prop as separate inspectable objects.
+- Three inscription-trace props, one echo-site focal prop and one memory-bearing fragment as separate inspectable objects.
 
 **Readability rule:** Interactive objects need a distinct silhouette and a restrained Echo Ember cue; do not use the same cue on decorative props.
 
-## Asset brief D — Ashen Husk
+## Asset brief D — Memory-bearing fragment\n\nA small, inspectable shard-like object found near the Pilgrim's rest point. It must read as a physical remnant, not a glowing magical artifact or a known cosmological relic. Use Cold Stone and Tarnished Iron with a restrained Echo Ember seam. Keep the silhouette distinct at 32×32 or 64×64 and export a separate subtle interaction highlight. Do not add runes, writing or faction symbols.\n\n## Asset brief E — Ashen Husk
 
 Reuse the already established enemy identity and combat silhouette. This brief requests consistency passes only:
 - Idle / stalk / approach / attack wind-up / attack / hit / defeat states.

@@ -79,3 +79,6 @@ jobs:
 
       - name: Run Chapter 01 proposed story content tests
         run: godot --headless --path . --script res://tests/test_chapter_01_proposed_content.gd
+
+      - name: Run Chapter 01 playable proposal preview tests
+        run: godot --headless --path . --script res://tests/test_chapter_01_playable_preview.gd

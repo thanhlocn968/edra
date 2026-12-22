@@ -1,0 +1,39 @@
+# Chapter 01 — Playable Proposal Preview
+
+**Status:** Opt-in preview of PROPOSED content. Not canon and not the production main scene.
+
+## Launch
+
+Open `res://scenes/chapter_01_proposal_preview.tscn` in Godot 4.8 and run the scene (F6). The project's configured main scene remains `res://scenes/main.tscn`.
+
+The preview bootstraps only when the proposal JSON has `content_status = PROPOSED_NOT_RUNTIME` and passes `ChapterContentValidator`. If validation fails, it reports an error and refuses to bind the content.
+
+## What is connected
+
+- Existing Kael, Ashen Husk combat prototype, HUD, inventory, save manager and interaction controller.
+- Scout with the three proposed Scout quests and the five-node first-contact conversation.
+- Pilgrim with the two proposed Pilgrim quests, first-contact conversation and the final three-way witness decision on the fifth quest.
+- Five proposed inspectable targets plus the damaged waymarker and memory-bearing fragment.
+- The Quest Journal is supplied the five-quest preview catalog.
+- Vietnamese is selected when the operating-system locale is Vietnamese; otherwise English is used.
+- If the Ashen Husk is defeated before the First Hunt quest becomes active, the preview restores one encounter when that quest is accepted. This prevents an early prototype kill from soft-locking the proposed chain.
+
+## Controls
+
+- A / D or Left / Right: move.
+- Space: jump.
+- E: talk / inspect.
+- J: quest journal.
+- I: inventory.
+- Q: heavy strike.
+- Shift: dodge.
+- Hold C: guard.
+
+## Known limitations
+
+- NPC and environment visuals are greybox silhouettes. The PixelLab handoff remains a separate art-production brief.
+- This is a scene-level preview, not an approved Chapter 01 production integration.
+- NPC knowledge boundaries and world-event fact revelation remain authoring metadata; this preview does not yet run a complete story-fact simulation.
+- The prototype enemy remains the existing Ashen Husk implementation.
+- No final story canon is approved by launching this preview.
+- The preview scene does not replace the main scene and should not be merged into production without narrative and gameplay review.

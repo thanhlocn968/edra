@@ -140,7 +140,7 @@ static func record_dialogue_choice(player: Node, quest: QuestDefinition, node_id
 		if affected_npc_id.is_empty():
 			continue
 		var delta_value: Variant = selected.relationship_changes[raw_npc_id]
-		if delta_value is int:
+		if delta_value is int or delta_value is float:
 			NPCRelationshipService.adjust_score(player, affected_npc_id, int(delta_value))
 	for raw_faction_id in selected.faction_influence_changes.keys():
 		var faction_id := StringName(String(raw_faction_id).strip_edges())

@@ -15,7 +15,7 @@ static func build_quest_catalog(manifest: Dictionary, locale: String = "en") -> 
 		var quest := QuestDefinition.new()
 		quest.quest_id = StringName(str(raw_quest.get("quest_id", "")))
 		quest.display_name = str(raw_quest.get("display_name", ""))
-		quest.description = str(raw_quest.get("description", ""))
+		quest.description = _resolve_text(raw_quest.get("narrative_summary_key", ""), localization, locale, str(raw_quest.get("description", "")))
 		quest.prerequisite_quest_ids.clear()
 		for prerequisite in raw_quest.get("prerequisite_quest_ids", []):
 			quest.prerequisite_quest_ids.append(StringName(str(prerequisite)))
