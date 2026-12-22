@@ -3,6 +3,7 @@ class_name EnemyController
 
 signal defeated(enemy: EnemyController)
 
+@export var quest_target_id: StringName = &"ashen_husk"
 @export var max_health: int = 35
 @export var attack_power: int = 4
 @export var defense: int = 1
@@ -80,9 +81,20 @@ func receive_damage(amount: int) -> int:
 		_defeated = true
 		velocity = Vector2.ZERO
 		defeated.emit(self)
+		_notify_quest_defeat()
 		_spawn_loot()
 		queue_free()
 	return applied
+
+
+func _notify_quest_defeat() -> void:
+	var player: Node = _player
+	if not is_instance_valid(player):
+		var players: Array[Node] = get_tree().get_nodes_in_group("player")
+		if not players.is_empty():
+			player = players[0]
+	if is_instance_valid(player) and player.has_method("record_quest_event"):
+		player.call("record_quest_event", &"defeat_enemy", quest_target_id, 1)
 
 func _spawn_loot() -> void:
 	if loot_drop_chance <= 0.0 or randf() > loot_drop_chance:
