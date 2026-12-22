@@ -7,9 +7,13 @@ class_name PixelCharacterVisual
 const STATE_PRIORITY := {
 	&"idle": 10,
 	&"walk": 20,
+	&"stalk": 20,
+	&"approach": 20,
 	&"guard": 60,
 	&"cane_attack": 70,
 	&"heavy_strike": 70,
+	&"attack_windup": 65,
+	&"attack": 70,
 	&"dodge": 80,
 	&"hit": 90,
 	&"defeat": 100
@@ -90,7 +94,7 @@ func _refresh_visual() -> void:
 		_play_state(&"idle")
 
 func _is_loop_state(state: StringName) -> bool:
-	return state == &"idle" or state == &"walk" or state == &"guard"
+	return state == &"idle" or state == &"walk" or state == &"guard" or state == &"stalk" or state == &"approach"
 
 func _priority(state: StringName) -> int:
 	return int(STATE_PRIORITY.get(state, 0))
