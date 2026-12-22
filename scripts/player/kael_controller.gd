@@ -23,6 +23,7 @@ var inventory: InventoryState = InventoryState.new()
 var player_level: int = 1
 var experience: int = 0
 var claimed_quest_ids: Array[String] = []
+var quest_progress: Dictionary = {}
 
 @export_group("Dodge & Guard")
 @export var dodge_speed: float = 430.0
@@ -206,6 +207,7 @@ func create_game_state() -> GameState:
 	state.player_level = player_level
 	state.experience = experience
 	state.claimed_quest_ids = claimed_quest_ids.duplicate()
+	state.quest_progress = quest_progress.duplicate(true)
 	state.inventory = InventoryState.from_dictionary(get_inventory_save_data())
 	state.equipped_item_ids = get_equipped_item_ids()
 	return state
@@ -220,6 +222,7 @@ func restore_game_state(state: GameState) -> bool:
 	player_level = maxi(1, state.player_level)
 	experience = maxi(0, state.experience)
 	claimed_quest_ids.clear()
+	quest_progress = state.quest_progress.duplicate(true)
 	for quest_id in state.claimed_quest_ids:
 		if not quest_id.is_empty() and not claimed_quest_ids.has(quest_id):
 			claimed_quest_ids.append(quest_id)
@@ -303,6 +306,9 @@ func add_experience(amount: int) -> int:
 		player_level += 1
 		levels_gained += 1
 	return levels_gained
+
+func record_quest_event(event_type: StringName, target_id: StringName, amount: int = 1) -> int:
+	return QuestProgressService.record_event(self, event_type, target_id, amount)
 
 func has_claimed_quest(quest_id: StringName) -> bool:
 	return claimed_quest_ids.has(String(quest_id))
