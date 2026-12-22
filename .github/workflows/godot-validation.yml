@@ -1,0 +1,39 @@
+name: Godot Validation
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+      - "ci/**"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  godot-headless:
+    name: Godot 4.8 import and logic tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Godot 4.8 Standard
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: false
+
+      - name: Verify Godot version
+        run: godot --version
+
+      - name: Import project and register global scripts
+        run: godot --headless --editor --path . --quit
+
+      - name: Run combat, character, equipment and inventory tests
+        run: godot --headless --path . --script res://tests/test_combat_rules.gd
