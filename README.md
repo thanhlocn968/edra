@@ -128,3 +128,12 @@ Crafting, rarity, durability, random affixes, stamina costs, boss logic, full an
 - The Quest Journal can filter the catalog by **All**, **Available**, **Active**, **Ready to Claim**, **Claimed** and **Locked**.
 - Filter state is a presentation preference for the current journal session; it does not alter quest progress or save data.
 - The list remains scrollable as more quest definitions are added.
+
+
+## NPC relationship prototype
+- NPCs use stable `npc_id` values; relationship scores are stored per NPC on the player and persist in GameState save schema v7.
+- `NPCRelationshipService` clamps scores to -100..100 and exposes five configurable-by-threshold dispositions: hostile, wary, neutral, cordial and trusted.
+- Dialogue choices may declare integer `relationship_changes` keyed by NPC ID. The special key `speaker` applies to the NPC currently speaking.
+- A choice is recorded once per dialogue node, so its relationship changes cannot be farmed by replaying the same choice.
+- Legacy save schemas v1-v6 migrate with empty relationship data and preserve their existing quest/world progress.
+- The Wasteland Scout relationship is a greybox system example only. No NPC personality, dialogue, or Chapter 01 relationship arc is locked canon.
