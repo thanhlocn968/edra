@@ -52,7 +52,7 @@ func _run_tests() -> void:
 	duplicate["npcs"].append({"npc_id": "scout", "quest_ids": [], "dialogue_nodes": []})
 	failures += _expect("Duplicate stable IDs are detected", _contains_error(Validator.validate_manifest(duplicate), "duplicate npc_id"), true)
 
-	var template := JSON.parse_string(FileAccess.get_file_as_string("res://data/chapter_01/content_manifest.json"))
+	var template: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/chapter_01/content_manifest.json"))
 	failures += _expect("Chapter 01 authoring manifest parses", template is Dictionary, true)
 	if template is Dictionary:
 		failures += _expect("Empty Chapter 01 template is valid before content authoring", Validator.validate_manifest(template).is_empty(), true)
