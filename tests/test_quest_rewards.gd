@@ -30,6 +30,11 @@ func _run_tests() -> void:
 		failures += _expect("Duplicate does not grant extra shards", player.inventory.get_quantity(&"ashen_shard"), initial_shards + 5)
 		failures += _expect("Duplicate does not grant extra XP", player.experience, initial_xp + 40)
 
+		var gained_levels: int = player.add_experience(60)
+		failures += _expect("100 total XP reaches level two", player.player_level, 2)
+		failures += _expect("XP overflow is retained", player.experience, 0)
+		failures += _expect("XP gain reports one level", gained_levels, 1)
+
 		var snapshot: GameState = player.create_game_state()
 		failures += _expect("Claimed quest is included in save", snapshot.claimed_quest_ids.has(String(quest.quest_id)), true)
 		var restored := player_scene.instantiate() as KaelController
@@ -38,6 +43,20 @@ func _run_tests() -> void:
 		failures += _expect("Claimed quest survives restore", restored.has_claimed_quest(quest.quest_id), true)
 		failures += _expect("XP survives restore", restored.experience, player.experience)
 		failures += _expect("Level survives restore", restored.player_level, player.player_level)
+		failures += _expect("Current XP progress survives restore", restored.experience, player.experience)
+
+		var legacy_v3 := GameState.from_dictionary({
+			"schema_version": 3,
+			"player_level": 2,
+			"experience": 15,
+			"player_health": 80,
+			"inventory": {},
+			"equipped_item_ids": {}
+		})
+		failures += _expect("Legacy schema v3 migrates", legacy_v3 != null, true)
+		if legacy_v3 != null:
+			failures += _expect("Legacy v3 defaults claimed quests to empty", legacy_v3.claimed_quest_ids.size(), 0)
+			failures += _expect("Legacy v3 level is preserved", legacy_v3.player_level, 2)
 		failures += _expect("Restored player cannot claim same reward", QuestRewardService.grant_reward(restored, quest), false)
 		player.queue_free()
 		restored.queue_free()
