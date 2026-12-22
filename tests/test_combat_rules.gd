@@ -66,8 +66,121 @@ func _run_tests() -> void:
 
 	failures += _expect_equal("future save schema is rejected", GameState.from_dictionary({"schema_version": 999}) == null, true)
 
+	var legacy_v2 := GameState.from_dictionary({
+		"schema_version": 2,
+		"player_level": 5,
+		"experience": 210,
+		"inventory": {"item_quantities": {"ashen_shard": 8}, "stack_limits": {"ashen_shard": 99}}
+	})
+	failures += _expect_equal("schema v2 save migrates to v3", legacy_v2 != null, true)
+	if legacy_v2 != null:
+		failures += _expect_equal("schema v2 migration preserves inventory", legacy_v2.inventory.get_quantity(&"ashen_shard"), 8)
+		failures += _expect_equal("schema v2 migration marks loadout as legacy", legacy_v2.has_equipment_snapshot, false)
+
+	var sword_definition := EquipmentCatalog.load_item(&"kael_sword_cane")
+	var coat_definition := EquipmentCatalog.load_item(&"victorian_trench_coat")
+	failures += _expect_equal("equipment catalog resolves sword-cane", sword_definition != null, true)
+	failures += _expect_equal("equipment catalog resolves trench coat", coat_definition != null, true)
+	failures += _expect_equal("equipment catalog rejects unknown IDs", EquipmentCatalog.load_item(&"unknown_relic") == null, true)
+	failures += _expect_equal("equipment catalog maps armor slot", EquipmentCatalog.expected_slot_for_key("armor"), EquipmentDefinition.Slot.ARMOR)
+
+	var save_roundtrip := GameState.new()
+	save_roundtrip.player_level = 6
+	save_roundtrip.experience = 455
+	save_roundtrip.player_health = 73
+	save_roundtrip.inventory.add_item(&"ashen_shard", 14, 99)
+	save_roundtrip.equipped_item_ids = {"weapon": "kael_sword_cane", "armor": "victorian_trench_coat"}
+	var loaded_roundtrip := GameState.from_dictionary(save_roundtrip.to_dictionary())
+	failures += _expect_equal("schema v3 state round-trips", loaded_roundtrip != null, true)
+	if loaded_roundtrip != null:
+		failures += _expect_equal("schema v3 preserves health", loaded_roundtrip.player_health, 73)
+		failures += _expect_equal("schema v3 preserves weapon ID", loaded_roundtrip.equipped_item_ids.get("weapon", ""), "kael_sword_cane")
+		failures += _expect_equal("schema v3 preserves armor ID", loaded_roundtrip.equipped_item_ids.get("armor", ""), "victorian_trench_coat")
+		failures += _expect_equal("schema v3 preserves inventory quantity", loaded_roundtrip.inventory.get_quantity(&"ashen_shard"), 14)
+
+	var save_manager := SaveManager.new()
+	save_manager.save_path = "user://elyndra_ci_roundtrip_save.json"
+	save_manager.backup_path = "user://elyndra_ci_roundtrip_backup.json"
+	save_manager.temp_path = "user://elyndra_ci_roundtrip_temp.json"
+	var first_save := GameState.new()
+	first_save.player_level = 3
+	first_save.experience = 90
+	first_save.player_health = 61
+	first_save.inventory.add_item(&"ashen_shard", 7, 99)
+	failures += _expect_equal("SaveManager writes a valid save", save_manager.save_state(first_save), true)
+	var disk_state := save_manager.load_state()
+	failures += _expect_equal("SaveManager reads its saved state", disk_state != null, true)
+	if disk_state != null:
+		failures += _expect_equal("disk save preserves player health", disk_state.player_health, 61)
+		failures += _expect_equal("disk save preserves inventory", disk_state.inventory.get_quantity(&"ashen_shard"), 7)
+
+	var second_save := GameState.new()
+	second_save.player_level = 4
+	second_save.player_health = 42
+	second_save.inventory.add_item(&"ashen_shard", 2, 99)
+	failures += _expect_equal("SaveManager replaces an existing save", save_manager.save_state(second_save), true)
+	var corrupt_file := FileAccess.open(save_manager.save_path, FileAccess.WRITE)
+	if corrupt_file != null:
+		corrupt_file.store_string("{corrupt-json")
+		corrupt_file.close()
+	var recovered_state := save_manager.load_state()
+	failures += _expect_equal("SaveManager falls back to a valid backup", recovered_state != null, true)
+	if recovered_state != null:
+		failures += _expect_equal("backup restores the previous save", recovered_state.player_health, 61)
+		failures += _expect_equal("backup retains previous inventory", recovered_state.inventory.get_quantity(&"ashen_shard"), 7)
+
+	var kael_scene_for_save := load("res://scenes/player/kael.tscn") as PackedScene
+	var kael_for_save := kael_scene_for_save.instantiate() as KaelController if kael_scene_for_save != null else null
+	failures += _expect_equal("Kael scene instantiates for live save test", kael_for_save != null, true)
+	if kael_for_save != null:
+		get_root().add_child(kael_for_save)
+		kael_for_save.inventory.add_item(&"ashen_shard", 30, 99)
+		kael_for_save.health = 68
+		var player_snapshot: GameState = kael_for_save.create_game_state()
+		failures += _expect_equal("player snapshot stores current health", player_snapshot.player_health, 68)
+		failures += _expect_equal("player snapshot stores current weapon", player_snapshot.equipped_item_ids.get("weapon", ""), "kael_sword_cane")
+		kael_for_save.inventory.remove_item(&"ashen_shard", 20)
+		kael_for_save.unequip_slot(EquipmentDefinition.Slot.WEAPON)
+		kael_for_save.health = 10
+		failures += _expect_equal("player snapshot restores live state", kael_for_save.restore_game_state(player_snapshot), true)
+		failures += _expect_equal("live restore restores health", kael_for_save.health, 68)
+		failures += _expect_equal("live restore restores inventory quantity", kael_for_save.inventory.get_quantity(&"ashen_shard"), 30)
+		var restored_weapon_id: StringName = kael_for_save.starting_equipment.weapon.item_id if kael_for_save.starting_equipment.weapon != null else &""
+		failures += _expect_equal("live restore resolves and equips sword-cane", restored_weapon_id, &"kael_sword_cane")
+		failures += _expect_equal("live restore recalculates sword-cane attack", kael_for_save.attack_power, 15)
+
+		var live_save_manager := SaveManager.new()
+		live_save_manager.save_path = "user://elyndra_ci_live_player_save.json"
+		live_save_manager.backup_path = "user://elyndra_ci_live_player_backup.json"
+		live_save_manager.temp_path = "user://elyndra_ci_live_player_temp.json"
+		failures += _expect_equal("SaveManager saves live player snapshot", live_save_manager.save_player(kael_for_save), true)
+		kael_for_save.health = 9
+		kael_for_save.inventory.remove_item(&"ashen_shard", 12)
+		failures += _expect_equal("SaveManager restores live player snapshot", live_save_manager.load_player(kael_for_save), true)
+		failures += _expect_equal("live SaveManager restores player health", kael_for_save.health, 68)
+		failures += _expect_equal("live SaveManager restores inventory ownership", kael_for_save.inventory.get_quantity(&"ashen_shard"), 30)
+		for cleanup_path in [live_save_manager.save_path, live_save_manager.backup_path, live_save_manager.temp_path]:
+			if FileAccess.file_exists(cleanup_path):
+				DirAccess.remove_absolute(ProjectSettings.globalize_path(cleanup_path))
+		live_save_manager.free()
+
+		var malicious_snapshot := GameState.new()
+		malicious_snapshot.inventory.add_item(&"ashen_shard", 5, 99)
+		malicious_snapshot.equipped_item_ids = {"weapon": "victorian_trench_coat", "armor": "unknown_relic"}
+		failures += _expect_equal("restore rejects invalid or wrong-slot equipment IDs", kael_for_save.restore_game_state(malicious_snapshot), true)
+		failures += _expect_equal("wrong-slot gear is not equipped as a weapon", kael_for_save.starting_equipment.weapon == null, true)
+		failures += _expect_equal("unknown gear is not equipped", kael_for_save.starting_equipment.armor == null, true)
+		kael_for_save.queue_free()
+
+	for cleanup_path in [save_manager.save_path, save_manager.backup_path, save_manager.temp_path]:
+		if FileAccess.file_exists(cleanup_path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(cleanup_path))
+
 	var inventory_scene := load("res://scenes/ui/inventory_panel.tscn") as PackedScene
 	failures += _expect_equal("inventory panel scene loads", inventory_scene != null, true)
+
+	var main_scene := load("res://scenes/main.tscn") as PackedScene
+	failures += _expect_equal("main scene loads with SaveManager connected", main_scene != null, true)
 
 	var kael_scene := load("res://scenes/player/kael.tscn") as PackedScene
 	failures += _expect_equal("Kael scene loads for inventory ownership checks", kael_scene != null, true)

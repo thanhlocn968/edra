@@ -17,7 +17,9 @@ A 2D side-scrolling Gothic dark-fantasy RPG built with Godot 4.8 Standard and GD
 - InventoryState tracks item ownership and stack quantities independently of equipment slots.
 - Equipped items remain owned; a new item must be owned before it can be equipped.
 - The inventory ledger supports add/remove, stack limits, quantity queries and dictionary serialization.
-- Save schema v2 stores inventory data and migrates v1 saves without discarding player level or experience.
+- Save schema v3 stores current HP, owned inventory and equipped item IDs; v1/v2 saves migrate while retaining their existing player progress.
+- Save and Load buttons in the inventory panel operate on local user:// JSON saves; the previous save is retained as a backup.
+- If the primary save is invalid, loading attempts to recover from the backup.
 - Press I to open the inventory; the panel pauses the encounter and displays owned items, stack counts and equipment bonuses.
 - Equip and Unequip actions operate on owned equipment and refresh Kael's derived statistics.
 - A persistent combat HUD displays health, attack, defense, range, Heavy Strike cooldown and defense state.

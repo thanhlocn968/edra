@@ -188,6 +188,57 @@ func restore_inventory_save_data(data: Dictionary) -> void:
 	inventory = InventoryState.from_dictionary(data)
 	_seed_starting_inventory()
 
+func get_equipped_item_ids() -> Dictionary:
+	var result: Dictionary = {}
+	if starting_equipment == null:
+		return result
+	for item in starting_equipment.get_equipped_items():
+		if item != null and not item.item_id.is_empty():
+			result[EquipmentCatalog.slot_key_for_item(item)] = String(item.item_id)
+	return result
+
+func create_game_state() -> GameState:
+	var state := GameState.new()
+	state.player_health = health
+	state.inventory = InventoryState.from_dictionary(get_inventory_save_data())
+	state.equipped_item_ids = get_equipped_item_ids()
+	return state
+
+## Restores owned items first, then resolves only known equipment IDs from Resources.
+## Unknown, malformed, wrong-slot or unowned equipment IDs are ignored safely.
+func restore_game_state(state: GameState) -> bool:
+	if state == null:
+		return false
+
+	inventory = InventoryState.from_dictionary(state.inventory.to_dictionary())
+	if state.has_equipment_snapshot:
+		var restored_loadout := EquipmentLoadout.new()
+		for raw_slot in state.equipped_item_ids.keys():
+			var slot_key: String = String(raw_slot)
+			var expected_slot: int = EquipmentCatalog.expected_slot_for_key(slot_key)
+			if expected_slot < 0:
+				continue
+			var item_id := StringName(String(state.equipped_item_ids[raw_slot]))
+			var item: EquipmentDefinition = EquipmentCatalog.load_item(item_id)
+			if item == null or item.slot != expected_slot or not inventory.has_item(item_id):
+				continue
+			restored_loadout.set_item(item)
+		starting_equipment = restored_loadout
+	else:
+		# Legacy saves did not store equipment. Restore the approved starting kit.
+		var default_loadout := load("res://resources/equipment/kael_starting_loadout.tres") as EquipmentLoadout
+		starting_equipment = default_loadout.duplicate(true) as EquipmentLoadout if default_loadout != null else EquipmentLoadout.new()
+		_seed_starting_inventory()
+
+	recalculate_derived_stats(false)
+	health = clampi(state.player_health, 0, max_health)
+	_is_defeated = health <= 0
+	if _is_defeated:
+		velocity = Vector2.ZERO
+		defeated.emit()
+	queue_redraw()
+	return true
+
 ## Rebuild current combat values from the base stat resource and equipped items.
 ## Health percentage is preserved when equipment is changed during play.
 func recalculate_derived_stats(preserve_health_ratio: bool = true) -> void:
