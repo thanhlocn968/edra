@@ -83,6 +83,50 @@ func _run_tests() -> void:
 		failures += _expect("All objectives complete the quest", QuestProgressService.is_quest_complete(tracker_player, multi_quest), true)
 		tracker_player.queue_free()
 
+	# Quest-chain acceptance requires every prerequisite reward to be claimed.
+	var chain_player := player_scene.instantiate() as KaelController
+	root.add_child(chain_player)
+	var predecessor := QuestDefinition.new()
+	predecessor.quest_id = &"test_chapter01_predecessor"
+	var predecessor_objective := QuestObjectiveDefinition.new()
+	predecessor_objective.objective_id = &"predecessor_task"
+	predecessor_objective.event_type = &"interact"
+	predecessor_objective.target_id = &"test_waymarker"
+	predecessor_objective.required_count = 1
+	predecessor.objectives = [predecessor_objective]
+	var successor := QuestDefinition.new()
+	successor.quest_id = &"test_chapter01_successor"
+	var successor_objective := QuestObjectiveDefinition.new()
+	successor_objective.objective_id = &"successor_task"
+	successor_objective.event_type = &"interact"
+	successor_objective.target_id = &"test_archive"
+	successor_objective.required_count = 1
+	successor.objectives = [successor_objective]
+	successor.prerequisite_quest_ids = [&"test_chapter01_predecessor"]
+
+	failures += _expect("Quest without prerequisites can start", QuestProgressService.can_start_quest(chain_player, predecessor), true)
+	failures += _expect("Successor is locked before predecessor is claimed", QuestProgressService.can_start_quest(chain_player, successor), false)
+	failures += _expect("Locked successor cannot be accepted", QuestProgressService.start_quest(chain_player, successor), false)
+	failures += _expect("Predecessor can be accepted", QuestProgressService.start_quest(chain_player, predecessor), true)
+	failures += _expect("Predecessor event completes quest", chain_player.record_quest_event(&"interact", &"test_waymarker"), 1)
+	failures += _expect("Completed predecessor is still locked until turn-in", QuestProgressService.can_start_quest(chain_player, successor), false)
+	failures += _expect("Predecessor reward can be claimed", QuestRewardService.grant_reward(chain_player, predecessor), true)
+	failures += _expect("Successor unlocks after predecessor reward claim", QuestProgressService.can_start_quest(chain_player, successor), true)
+	failures += _expect("Successor can now be accepted", QuestProgressService.start_quest(chain_player, successor), true)
+	var chain_snapshot: GameState = chain_player.create_game_state()
+	var restored_chain_player := player_scene.instantiate() as KaelController
+	root.add_child(restored_chain_player)
+	failures += _expect("Quest chain save restores", restored_chain_player.restore_game_state(chain_snapshot), true)
+	failures += _expect("Claimed prerequisite survives save/load", restored_chain_player.has_claimed_quest(&"test_chapter01_predecessor"), true)
+	failures += _expect("Accepted successor survives save/load", restored_chain_player.quest_progress.has("test_chapter01_successor"), true)
+	var invalid_chain := QuestDefinition.new()
+	invalid_chain.quest_id = &"invalid_self_prerequisite"
+	invalid_chain.objectives = [successor_objective]
+	invalid_chain.prerequisite_quest_ids = [&"invalid_self_prerequisite"]
+	failures += _expect("Self-dependent quest definition is rejected", QuestProgressService.can_start_quest(restored_chain_player, invalid_chain), false)
+	chain_player.queue_free()
+	restored_chain_player.queue_free()
+
 	var legacy_v4 := GameState.from_dictionary({
 		"schema_version": 4,
 		"player_level": 2,
