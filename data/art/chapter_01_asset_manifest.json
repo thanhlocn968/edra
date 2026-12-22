@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Chapter 01 PixelLab handoff manifest. Planned entries are specifications, not generated assets.",
+  "description": "Chapter 01 PixelLab handoff manifest. Planned entries are specifications, not generated assets. Animation strips are horizontal, one 64x64 cell per frame unless explicitly noted.",
   "assets": [
     {
       "id": "ENV_ASH_TILESET_01",
@@ -20,7 +20,10 @@
       "width": 256,
       "height": 64,
       "alpha_required": true,
-      "frame_size": [64, 64],
+      "frame_size": [
+        64,
+        64
+      ],
       "frame_count": 4,
       "fps": 6
     },
@@ -32,7 +35,10 @@
       "width": 256,
       "height": 64,
       "alpha_required": true,
-      "frame_size": [64, 64],
+      "frame_size": [
+        64,
+        64
+      ],
       "frame_count": 4,
       "fps": 6
     },
@@ -44,7 +50,10 @@
       "width": 256,
       "height": 64,
       "alpha_required": true,
-      "frame_size": [64, 64],
+      "frame_size": [
+        64,
+        64
+      ],
       "frame_count": 4,
       "fps": 7
     },
@@ -74,9 +83,462 @@
       "width": 128,
       "height": 32,
       "alpha_required": true,
-      "frame_size": [32, 32],
+      "frame_size": [
+        32,
+        32
+      ],
       "frame_count": 4,
       "fps": 10
+    },
+    {
+      "id": "CHR_KAEL_IDLE",
+      "path": "assets/chapter_01/characters/CHR_KAEL_IDLE.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 256,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 4,
+      "fps": 6,
+      "character_id": "kael_varyn",
+      "animation": "idle",
+      "loop": true
+    },
+    {
+      "id": "CHR_KAEL_WALK",
+      "path": "assets/chapter_01/characters/CHR_KAEL_WALK.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 384,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 6,
+      "fps": 9,
+      "character_id": "kael_varyn",
+      "animation": "walk",
+      "loop": true
+    },
+    {
+      "id": "CHR_KAEL_CANE_ATTACK",
+      "path": "assets/chapter_01/characters/CHR_KAEL_CANE_ATTACK.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 320,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 5,
+      "fps": 12,
+      "character_id": "kael_varyn",
+      "animation": "cane_attack",
+      "loop": false
+    },
+    {
+      "id": "CHR_KAEL_HEAVY_STRIKE",
+      "path": "assets/chapter_01/characters/CHR_KAEL_HEAVY_STRIKE.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 384,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 6,
+      "fps": 10,
+      "character_id": "kael_varyn",
+      "animation": "heavy_strike",
+      "loop": false
+    },
+    {
+      "id": "CHR_KAEL_DODGE",
+      "path": "assets/chapter_01/characters/CHR_KAEL_DODGE.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 256,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 4,
+      "fps": 14,
+      "character_id": "kael_varyn",
+      "animation": "dodge",
+      "loop": false
+    },
+    {
+      "id": "CHR_KAEL_GUARD",
+      "path": "assets/chapter_01/characters/CHR_KAEL_GUARD.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 128,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 2,
+      "fps": 6,
+      "character_id": "kael_varyn",
+      "animation": "guard",
+      "loop": true
+    },
+    {
+      "id": "CHR_KAEL_HIT",
+      "path": "assets/chapter_01/characters/CHR_KAEL_HIT.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 128,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 2,
+      "fps": 12,
+      "character_id": "kael_varyn",
+      "animation": "hit",
+      "loop": false
+    },
+    {
+      "id": "CHR_KAEL_DEFEAT",
+      "path": "assets/chapter_01/characters/CHR_KAEL_DEFEAT.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 384,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 6,
+      "fps": 8,
+      "character_id": "kael_varyn",
+      "animation": "defeat",
+      "loop": false
+    },
+    {
+      "id": "CHR_SCOUT_WALK",
+      "path": "assets/chapter_01/characters/CHR_SCOUT_WALK.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 384,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 6,
+      "fps": 8,
+      "character_id": "ch01.scout",
+      "animation": "walk",
+      "loop": true
+    },
+    {
+      "id": "CHR_SCOUT_GREET",
+      "path": "assets/chapter_01/characters/CHR_SCOUT_GREET.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 256,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 4,
+      "fps": 7,
+      "character_id": "ch01.scout",
+      "animation": "greet",
+      "loop": false
+    },
+    {
+      "id": "CHR_SCOUT_POINT",
+      "path": "assets/chapter_01/characters/CHR_SCOUT_POINT.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 256,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 4,
+      "fps": 7,
+      "character_id": "ch01.scout",
+      "animation": "point",
+      "loop": false
+    },
+    {
+      "id": "CHR_PILGRIM_WALK",
+      "path": "assets/chapter_01/characters/CHR_PILGRIM_WALK.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 384,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 6,
+      "fps": 8,
+      "character_id": "ch01.pilgrim",
+      "animation": "walk",
+      "loop": true
+    },
+    {
+      "id": "CHR_PILGRIM_EXAMINE",
+      "path": "assets/chapter_01/characters/CHR_PILGRIM_EXAMINE.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 256,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 4,
+      "fps": 7,
+      "character_id": "ch01.pilgrim",
+      "animation": "examine",
+      "loop": false
+    },
+    {
+      "id": "CHR_PILGRIM_PRESENT_RECORD",
+      "path": "assets/chapter_01/characters/CHR_PILGRIM_PRESENT_RECORD.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 256,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 4,
+      "fps": 7,
+      "character_id": "ch01.pilgrim",
+      "animation": "present_record",
+      "loop": false
+    },
+    {
+      "id": "CHR_PILGRIM_DIALOGUE",
+      "path": "assets/chapter_01/characters/CHR_PILGRIM_DIALOGUE.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 192,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 3,
+      "fps": 6,
+      "character_id": "ch01.pilgrim",
+      "animation": "dialogue",
+      "loop": true
+    },
+    {
+      "id": "ENM_ASH_HUSK_STALK",
+      "path": "assets/chapter_01/enemies/ENM_ASH_HUSK_STALK.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 384,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 6,
+      "fps": 7,
+      "character_id": "ashen_husk",
+      "animation": "stalk",
+      "loop": true
+    },
+    {
+      "id": "ENM_ASH_HUSK_APPROACH",
+      "path": "assets/chapter_01/enemies/ENM_ASH_HUSK_APPROACH.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 384,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 6,
+      "fps": 9,
+      "character_id": "ashen_husk",
+      "animation": "approach",
+      "loop": true
+    },
+    {
+      "id": "ENM_ASH_HUSK_ATTACK_WINDUP",
+      "path": "assets/chapter_01/enemies/ENM_ASH_HUSK_ATTACK_WINDUP.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 192,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 3,
+      "fps": 8,
+      "character_id": "ashen_husk",
+      "animation": "attack_windup",
+      "loop": false
+    },
+    {
+      "id": "ENM_ASH_HUSK_ATTACK",
+      "path": "assets/chapter_01/enemies/ENM_ASH_HUSK_ATTACK.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 192,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 3,
+      "fps": 12,
+      "character_id": "ashen_husk",
+      "animation": "attack",
+      "loop": false
+    },
+    {
+      "id": "ENM_ASH_HUSK_HIT",
+      "path": "assets/chapter_01/enemies/ENM_ASH_HUSK_HIT.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 128,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 2,
+      "fps": 10,
+      "character_id": "ashen_husk",
+      "animation": "hit",
+      "loop": false
+    },
+    {
+      "id": "ENM_ASH_HUSK_DEFEAT",
+      "path": "assets/chapter_01/enemies/ENM_ASH_HUSK_DEFEAT.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 320,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 5,
+      "fps": 8,
+      "character_id": "ashen_husk",
+      "animation": "defeat",
+      "loop": false
+    },
+    {
+      "id": "PRP_INSCRIPTION_TRACE_A",
+      "path": "assets/chapter_01/props/PRP_INSCRIPTION_TRACE_A.png",
+      "kind": "sprite",
+      "status": "planned",
+      "width": 64,
+      "height": 64,
+      "alpha_required": true
+    },
+    {
+      "id": "PRP_INSCRIPTION_TRACE_B",
+      "path": "assets/chapter_01/props/PRP_INSCRIPTION_TRACE_B.png",
+      "kind": "sprite",
+      "status": "planned",
+      "width": 64,
+      "height": 64,
+      "alpha_required": true
+    },
+    {
+      "id": "PRP_INSCRIPTION_TRACE_C",
+      "path": "assets/chapter_01/props/PRP_INSCRIPTION_TRACE_C.png",
+      "kind": "sprite",
+      "status": "planned",
+      "width": 64,
+      "height": 64,
+      "alpha_required": true
+    },
+    {
+      "id": "PRP_MEMORY_FRAGMENT",
+      "path": "assets/chapter_01/props/PRP_MEMORY_FRAGMENT.png",
+      "kind": "sprite",
+      "status": "planned",
+      "width": 32,
+      "height": 32,
+      "alpha_required": true
+    },
+    {
+      "id": "VFX_ECHO_DUST",
+      "path": "assets/chapter_01/vfx/VFX_ECHO_DUST.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 256,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 4,
+      "fps": 10,
+      "character_id": "vfx",
+      "animation": "echo_dust",
+      "loop": false
+    },
+    {
+      "id": "VFX_MEMORY_GLINT",
+      "path": "assets/chapter_01/vfx/VFX_MEMORY_GLINT.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 256,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [
+        64,
+        64
+      ],
+      "frame_count": 4,
+      "fps": 10,
+      "character_id": "vfx",
+      "animation": "memory_glint",
+      "loop": false
     }
   ]
 }
