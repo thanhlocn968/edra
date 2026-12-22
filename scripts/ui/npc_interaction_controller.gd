@@ -168,6 +168,11 @@ func _open_dialogue(giver: QuestGiver) -> void:
 		# still react to a subsequent talk; objective counters remain capped.
 		if player.has_method("record_quest_event"):
 			player.call("record_quest_event", &"interact", meeting_target)
+	if not giver.pre_acceptance_dialogue.is_empty():
+		if not NPCDialogueProgressService.validate_nodes(giver.pre_acceptance_dialogue):
+			push_error("Invalid pre-acceptance dialogue for NPC: " + String(giver.npc_id))
+			return
+		NPCDialogueProgressService.begin(player, giver.npc_id, giver.pre_acceptance_dialogue)
 	_was_tree_paused = get_tree().paused
 	get_tree().paused = true
 	_is_open = true
@@ -198,6 +203,9 @@ func _refresh_dialogue() -> void:
 	var state: Variant = all_progress.get(String(quest.quest_id), {})
 	var status: String = String(state.get("status", "available")) if state is Dictionary else ("rewarded" if player.has_claimed_quest(quest.quest_id) else "available")
 	var active_node: QuestDialogueNodeDefinition = QuestProgressService.get_current_dialogue_node(player, quest) if status == "active" else null
+	var has_intro: bool = status == "available" and not _active_giver.pre_acceptance_dialogue.is_empty()
+	var intro_node: QuestDialogueNodeDefinition = NPCDialogueProgressService.get_current_node(player, _active_giver.npc_id, _active_giver.pre_acceptance_dialogue) if has_intro else null
+	var intro_complete: bool = not has_intro or NPCDialogueProgressService.is_complete(player, _active_giver.npc_id)
 
 	var heading := Label.new()
 	heading.text = _active_giver.npc_name.to_upper()
@@ -242,9 +250,12 @@ func _refresh_dialogue() -> void:
 	dialogue.custom_minimum_size = Vector2(400.0, 58.0)
 	match status:
 		"available":
-			dialogue.text = _active_giver.greeting + "\n\n" + quest.description
 			if not QuestProgressService.can_start_quest(player, quest):
 				dialogue.text = "This request is not available yet. Complete the earlier work first."
+			elif has_intro:
+				dialogue.text = intro_node.speaker_text if intro_node != null else "The conversation has reached its end. You may now decide whether to accept the request."
+			else:
+				dialogue.text = _active_giver.greeting + "\n\n" + quest.description
 		"active":
 			dialogue.text = active_node.speaker_text if active_node != null else _active_giver.active_quest_line
 		"completed":
@@ -252,6 +263,17 @@ func _refresh_dialogue() -> void:
 		"rewarded":
 			dialogue.text = "The task is complete. There is nothing more to claim."
 	_dialog_content.add_child(dialogue)
+
+	if status == "available" and has_intro and intro_node != null:
+		for choice in intro_node.choices:
+			if choice == null:
+				continue
+			var intro_choice_button := Button.new()
+			intro_choice_button.text = choice.display_text
+			intro_choice_button.focus_mode = Control.FOCUS_NONE
+			intro_choice_button.disabled = intro_complete
+			intro_choice_button.pressed.connect(_on_pre_acceptance_choice_pressed.bind(intro_node.node_id, choice.choice_id))
+			_dialog_content.add_child(intro_choice_button)
 
 	if status == "active" and active_node != null:
 		for choice in active_node.choices:
@@ -284,8 +306,8 @@ func _refresh_dialogue() -> void:
 	action_button.focus_mode = Control.FOCUS_NONE
 	match status:
 		"available":
-			var can_accept: bool = QuestProgressService.can_start_quest(player, quest)
-			action_button.text = "ACCEPT QUEST" if can_accept else "PREVIOUS QUEST REQUIRED"
+			var can_accept: bool = QuestProgressService.can_start_quest(player, quest) and intro_complete
+			action_button.text = "ACCEPT QUEST" if can_accept else ("FINISH CONVERSATION" if QuestProgressService.can_start_quest(player, quest) and has_intro else "PREVIOUS QUEST REQUIRED")
 			action_button.disabled = not can_accept
 			action_button.pressed.connect(_on_accept_pressed)
 		"active":
@@ -298,6 +320,18 @@ func _refresh_dialogue() -> void:
 			action_button.text = "COMPLETED"
 			action_button.disabled = true
 	actions.add_child(action_button)
+
+	if status == "available" and has_intro:
+		var later_button := Button.new()
+		later_button.text = "LATER"
+		later_button.focus_mode = Control.FOCUS_NONE
+		later_button.pressed.connect(_on_later_pressed)
+		actions.add_child(later_button)
+		var leave_button := Button.new()
+		leave_button.text = "LEAVE"
+		leave_button.focus_mode = Control.FOCUS_NONE
+		leave_button.pressed.connect(_close_dialogue)
+		actions.add_child(leave_button)
 
 	var close_button := Button.new()
 	close_button.text = "CLOSE  [E / ESC]"
@@ -319,6 +353,17 @@ func _on_accept_pressed() -> void:
 		return
 	QuestProgressService.start_quest(player, _selected_quest)
 	_refresh_dialogue()
+
+func _on_pre_acceptance_choice_pressed(node_id: StringName, choice_id: StringName) -> void:
+	var player := _find_player()
+	if player == null or not is_instance_valid(_active_giver):
+		return
+	NPCDialogueProgressService.record_choice(player, _active_giver.npc_id, _active_giver.pre_acceptance_dialogue, node_id, choice_id)
+	_refresh_dialogue()
+
+func _on_later_pressed() -> void:
+	# Deferring a request never accepts it or changes its quest state.
+	_close_dialogue()
 
 func _on_dialogue_choice_pressed(node_id: StringName, choice_id: StringName) -> void:
 	var player := _find_player()
