@@ -67,6 +67,10 @@ static func validate_authoring_package(manifest: Dictionary) -> Array[String]:
 		_validate_status(quest, "Quest %s" % quest_id, errors)
 		if not ["main", "side"].has(str(quest.get("quest_type", ""))):
 			errors.append("Quest %s quest_type must be main or side" % quest_id)
+		if str(quest.get("display_name_key", "")).is_empty():
+			errors.append("Quest %s is missing display_name_key" % quest_id)
+		else:
+			_validate_localization_key(str(quest.get("display_name_key", "")), "Quest %s display_name_key" % quest_id, localization, required_locales, errors)
 		if str(quest.get("narrative_summary_key", "")).is_empty():
 			errors.append("Quest %s is missing narrative_summary_key" % quest_id)
 		else:
@@ -76,6 +80,14 @@ static func validate_authoring_package(manifest: Dictionary) -> Array[String]:
 			if not npc_ref.is_empty() and not npc_ids.has(npc_ref):
 				errors.append("Quest %s references missing %s %s" % [quest_id, field, npc_ref])
 		_validate_dialogue(quest.get("dialogue_nodes", []), "Quest %s" % quest_id, "", npc_ids, fact_ids, npc_knowledge, localization, required_locales, errors)
+		for objective in quest.get("objectives", []):
+			if not objective is Dictionary:
+				continue
+			for field in ["title_key", "description_key"]:
+				if str(objective.get(field, "")).is_empty():
+					errors.append("Quest %s objective %s is missing %s" % [quest_id, str(objective.get("objective_id", "")), field])
+				else:
+					_validate_localization_key(str(objective.get(field, "")), "Quest %s objective %s %s" % [quest_id, str(objective.get("objective_id", "")), field], localization, required_locales, errors)
 
 	for event in manifest.get("world_events", []):
 		if not event is Dictionary:

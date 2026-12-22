@@ -290,9 +290,12 @@
           "target_id": "ch01.damaged_waymarker",
           "title": "Examine the damaged waymarker",
           "description": "Look closely at the broken inscription.",
-          "required_count": 1
+          "required_count": 1,
+          "title_key": "ch01.objective.waymarker.title",
+          "description_key": "ch01.objective.waymarker.description"
         }
-      ]
+      ],
+      "display_name_key": "ch01.quest.waymarker.title"
     },
     {
       "quest_id": "ashen_wastes_first_hunt",
@@ -316,9 +319,12 @@
           "target_id": "ashen_husk",
           "title": "Defeat the Ashen Husk",
           "description": "Survive the encounter and return to the Scout.",
-          "required_count": 1
+          "required_count": 1,
+          "title_key": "ch01.objective.husk.title",
+          "description_key": "ch01.objective.husk.description"
         }
-      ]
+      ],
+      "display_name_key": "ch01.quest.first_hunt.title"
     },
     {
       "quest_id": "ch01_voice_beneath_cinders",
@@ -342,9 +348,12 @@
           "target_id": "ch01.echo_site",
           "title": "Investigate the echo site",
           "description": "Listen to the fragment without assuming it is a complete memory.",
-          "required_count": 1
+          "required_count": 1,
+          "title_key": "ch01.objective.echo.title",
+          "description_key": "ch01.objective.echo.description"
         }
-      ]
+      ],
+      "display_name_key": "ch01.quest.echo.title"
     },
     {
       "quest_id": "ch01_missing_inscription",
@@ -368,7 +377,9 @@
           "target_id": "ch01.inscription_trace_a",
           "title": "Inspect the first trace",
           "description": "Look for marks beneath the ash.",
-          "required_count": 1
+          "required_count": 1,
+          "title_key": "ch01.objective.trace_a.title",
+          "description_key": "ch01.objective.trace_a.description"
         },
         {
           "objective_id": "trace_b",
@@ -376,7 +387,9 @@
           "target_id": "ch01.inscription_trace_b",
           "title": "Inspect the second trace",
           "description": "Compare the broken stonework.",
-          "required_count": 1
+          "required_count": 1,
+          "title_key": "ch01.objective.trace_b.title",
+          "description_key": "ch01.objective.trace_b.description"
         },
         {
           "objective_id": "trace_c",
@@ -384,7 +397,9 @@
           "target_id": "ch01.inscription_trace_c",
           "title": "Inspect the third trace",
           "description": "Find what is absent, not only what remains.",
-          "required_count": 1
+          "required_count": 1,
+          "title_key": "ch01.objective.trace_c.title",
+          "description_key": "ch01.objective.trace_c.description"
         },
         {
           "objective_id": "meet_pilgrim",
@@ -392,9 +407,12 @@
           "target_id": "npc:ch01.pilgrim",
           "title": "Speak with the Pilgrim",
           "description": "Compare observations without accepting an unproven explanation.",
-          "required_count": 1
+          "required_count": 1,
+          "title_key": "ch01.objective.pilgrim.title",
+          "description_key": "ch01.objective.pilgrim.description"
         }
-      ]
+      ],
+      "display_name_key": "ch01.quest.inscription.title"
     },
     {
       "quest_id": "ch01_witness_burden",
@@ -418,9 +436,12 @@
           "target_id": "ch01.memory_fragment",
           "title": "Examine the memory-bearing fragment",
           "description": "Inspect the fragment after hearing the Pilgrim's question.",
-          "required_count": 1
+          "required_count": 1,
+          "title_key": "ch01.objective.fragment.title",
+          "description_key": "ch01.objective.fragment.description"
         }
-      ]
+      ],
+      "display_name_key": "ch01.quest.witness.title"
     }
   ],
   "world_events": [
@@ -487,7 +508,28 @@
       "ch01.quest.first_hunt.summary": "Đánh bại Ashen Husk đang đe dọa tuyến đường rồi trở về báo tin.",
       "ch01.quest.echo.summary": "Trở lại cột mốc và điều tra tiếng vọng xuất hiện sau cuộc săn.",
       "ch01.quest.inscription.summary": "Đối chiếu ba dấu tích quanh cột mốc và gặp Người hành hương.",
-      "ch01.quest.witness.summary": "Quyết định cách xử lý mảnh ký ức và chịu trách nhiệm về lựa chọn."
+      "ch01.quest.witness.summary": "Quyết định cách xử lý mảnh ký ức và chịu trách nhiệm về lựa chọn.",
+      "ch01.quest.waymarker.title": "Tro Tàn Còn Ghi Nhớ",
+      "ch01.quest.first_hunt.title": "Cuộc Săn Đầu Tiên",
+      "ch01.quest.echo.title": "Giọng Nói Dưới Tro Tàn",
+      "ch01.quest.inscription.title": "Dòng Khắc Bị Mất",
+      "ch01.quest.witness.title": "Gánh Nặng Nhân Chứng",
+      "ch01.objective.waymarker.title": "Khảo sát cột mốc hư hại",
+      "ch01.objective.waymarker.description": "Quan sát kỹ dòng khắc đã vỡ.",
+      "ch01.objective.husk.title": "Đánh bại Ashen Husk",
+      "ch01.objective.husk.description": "Sống sót qua cuộc chạm trán rồi trở về gặp Scout.",
+      "ch01.objective.echo.title": "Điều tra nơi vọng âm",
+      "ch01.objective.echo.description": "Lắng nghe mảnh âm thanh, đừng vội xem nó là ký ức trọn vẹn.",
+      "ch01.objective.trace_a.title": "Kiểm tra dấu tích thứ nhất",
+      "ch01.objective.trace_a.description": "Tìm những vết khắc nằm dưới lớp tro.",
+      "ch01.objective.trace_b.title": "Kiểm tra dấu tích thứ hai",
+      "ch01.objective.trace_b.description": "Đối chiếu những mảnh đá bị vỡ.",
+      "ch01.objective.trace_c.title": "Kiểm tra dấu tích thứ ba",
+      "ch01.objective.trace_c.description": "Tìm điều đã biến mất, không chỉ những gì còn sót lại.",
+      "ch01.objective.pilgrim.title": "Nói chuyện với Người hành hương",
+      "ch01.objective.pilgrim.description": "Đối chiếu quan sát mà không vội chấp nhận lời giải thích chưa được chứng minh.",
+      "ch01.objective.fragment.title": "Khảo sát mảnh ký ức",
+      "ch01.objective.fragment.description": "Kiểm tra mảnh vỡ sau khi nghe câu hỏi của Người hành hương."
     },
     "en": {
       "ch01.title": "Ashes That Remember",
@@ -515,7 +557,28 @@
       "ch01.quest.first_hunt.summary": "Defeat the Ashen Husk threatening the route, then report back.",
       "ch01.quest.echo.summary": "Return to the marker and investigate the echo heard after the hunt.",
       "ch01.quest.inscription.summary": "Compare three traces around the marker and meet the Pilgrim.",
-      "ch01.quest.witness.summary": "Decide what to do with the memory fragment and accept responsibility."
+      "ch01.quest.witness.summary": "Decide what to do with the memory fragment and accept responsibility.",
+      "ch01.quest.waymarker.title": "Ashes That Remember",
+      "ch01.quest.first_hunt.title": "First Hunt",
+      "ch01.quest.echo.title": "A Voice Beneath the Cinders",
+      "ch01.quest.inscription.title": "The Missing Inscription",
+      "ch01.quest.witness.title": "The Witness's Burden",
+      "ch01.objective.waymarker.title": "Examine the damaged waymarker",
+      "ch01.objective.waymarker.description": "Look closely at the broken inscription.",
+      "ch01.objective.husk.title": "Defeat the Ashen Husk",
+      "ch01.objective.husk.description": "Survive the encounter and return to the Scout.",
+      "ch01.objective.echo.title": "Investigate the echo site",
+      "ch01.objective.echo.description": "Listen to the fragment without assuming it is a complete memory.",
+      "ch01.objective.trace_a.title": "Inspect the first trace",
+      "ch01.objective.trace_a.description": "Look for marks beneath the ash.",
+      "ch01.objective.trace_b.title": "Inspect the second trace",
+      "ch01.objective.trace_b.description": "Compare the broken stonework.",
+      "ch01.objective.trace_c.title": "Inspect the third trace",
+      "ch01.objective.trace_c.description": "Find what is absent, not only what remains.",
+      "ch01.objective.pilgrim.title": "Speak with the Pilgrim",
+      "ch01.objective.pilgrim.description": "Compare observations without accepting an unproven explanation.",
+      "ch01.objective.fragment.title": "Examine the memory-bearing fragment",
+      "ch01.objective.fragment.description": "Inspect the fragment after hearing the Pilgrim's question."
     }
   },
   "required_locales": [

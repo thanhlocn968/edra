@@ -14,7 +14,7 @@ This is the first complete structured content draft for the Chapter 01 vertical 
 - Story-fact registry and per-NPC knowledge boundaries.
 - World-target registry for the damaged waymarker, echo site and three inscription traces.
 - Three proposed world-event records.
-- Vietnamese and English localization source strings, with CI-enforced coverage for every NPC role/motivation, quest summary, dialogue line and choice key.
+- Vietnamese and English localization source strings, with CI-enforced coverage for NPC role/motivation, quest titles/summaries, objective titles/descriptions, dialogue lines and choice labels.
 
 ## Proposed chapter route
 
