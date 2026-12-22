@@ -144,6 +144,7 @@ func _refresh_dialogue() -> void:
 	var all_progress: Dictionary = player.get("quest_progress")
 	var state: Variant = all_progress.get(String(quest.quest_id), {})
 	var status: String = String(state.get("status", "available")) if state is Dictionary else "available"
+	var active_node: QuestDialogueNodeDefinition = QuestProgressService.get_current_dialogue_node(player, quest) if status == "active" else null
 
 	var heading := Label.new()
 	heading.text = _active_giver.npc_name.to_upper()
@@ -164,12 +165,22 @@ func _refresh_dialogue() -> void:
 		"available":
 			dialogue.text = _active_giver.greeting + "\n\n" + quest.description
 		"active":
-			dialogue.text = _active_giver.active_quest_line
+			dialogue.text = active_node.speaker_text if active_node != null else _active_giver.active_quest_line
 		"completed":
 			dialogue.text = _active_giver.completed_quest_line
 		"rewarded":
 			dialogue.text = "The task is complete. There is nothing more to claim."
 	_dialog_content.add_child(dialogue)
+
+	if status == "active" and active_node != null:
+		for choice in active_node.choices:
+			if choice == null:
+				continue
+			var choice_button := Button.new()
+			choice_button.text = choice.display_text
+			choice_button.focus_mode = Control.FOCUS_NONE
+			choice_button.pressed.connect(_on_dialogue_choice_pressed.bind(active_node.node_id, choice.choice_id))
+			_dialog_content.add_child(choice_button)
 
 	if status == "active" and state is Dictionary:
 		var objectives: Variant = state.get("objectives", {})
@@ -195,7 +206,7 @@ func _refresh_dialogue() -> void:
 			action_button.text = "ACCEPT QUEST"
 			action_button.pressed.connect(_on_accept_pressed)
 		"active":
-			action_button.text = "QUEST IN PROGRESS"
+			action_button.text = "CHOOSE AN OPTION" if active_node != null else "QUEST IN PROGRESS"
 			action_button.disabled = true
 		"completed":
 			action_button.text = "TURN IN  /  CLAIM REWARD"
@@ -216,6 +227,13 @@ func _on_accept_pressed() -> void:
 	if player == null or not is_instance_valid(_active_giver):
 		return
 	QuestProgressService.start_quest(player, _active_giver.quest)
+	_refresh_dialogue()
+
+func _on_dialogue_choice_pressed(node_id: StringName, choice_id: StringName) -> void:
+	var player := _find_player()
+	if player == null or not is_instance_valid(_active_giver):
+		return
+	QuestProgressService.record_dialogue_choice(player, _active_giver.quest, node_id, choice_id)
 	_refresh_dialogue()
 
 func _on_turn_in_pressed() -> void:
