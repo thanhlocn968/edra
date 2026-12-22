@@ -205,7 +205,7 @@ func _refresh_dialogue() -> void:
 	var active_node: QuestDialogueNodeDefinition = QuestProgressService.get_current_dialogue_node(player, quest) if status == "active" else null
 	var has_intro: bool = status == "available" and not _active_giver.pre_acceptance_dialogue.is_empty()
 	var intro_node: QuestDialogueNodeDefinition = NPCDialogueProgressService.get_current_node(player, _active_giver.npc_id, _active_giver.pre_acceptance_dialogue) if has_intro else null
-	var intro_complete: bool = not has_intro or NPCDialogueProgressService.is_complete(player, _active_giver.npc_id)
+	var intro_complete: bool = not has_intro or NPCDialogueProgressService.is_complete(player, _active_giver.npc_id, _active_giver.pre_acceptance_dialogue)
 
 	var heading := Label.new()
 	heading.text = _active_giver.npc_name.to_upper()
