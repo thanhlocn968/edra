@@ -31,7 +31,10 @@
 - [x] Quest Journal with accept/claim actions and pause-safe open/close behavior.
 - [x] Compact active-objective HUD with live objective counters and completion state.
 - [x] Headless UI tests for journal open/close, pause restoration, tracker visibility and reward flow.
-- [ ] NPC quest acceptance/turn-in dialogue and branching choices.
+- [x] Proximity-based NPC quest interaction with E prompt, quest acceptance and reward turn-in.
+- [x] NPC dialogue pauses the world and displays objective progress.
+- [x] Headless tests cover proximity detection, acceptance, objective completion, reward turn-in and pause restoration.
+- [ ] Dialogue choices, quest branches and narrative consequences.
 - [ ] Runtime validation in a Windows Godot 4.8 graphical build.
 
 ## Quest prototype scope note
@@ -49,7 +52,7 @@
 - Freeze World remains in effect: no simulation advances while the application is closed.
 
 ## Next implementation priorities
-1. Add NPC quest acceptance and turn-in interaction, then branch/choice support.
+1. Add dialogue choices, quest branches and consequence flags.
 2. Build the Chapter 1 narrative quest chain after the story route is reviewed.
 3. Add quest prerequisites, faction/relationship consequences and branching outcomes.
 4. Validate the integrated vertical slice in a Windows Godot 4.8 build.
