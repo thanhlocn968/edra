@@ -13,7 +13,7 @@ static func start_quest(player: Node, quest: QuestDefinition) -> bool:
 		return false
 	var progress: Dictionary = player.get("quest_progress")
 	var key: String = String(quest.quest_id)
-	if progress.has(key) or quest.objectives.is_empty():
+	if progress.has(key) or quest.objectives.is_empty() or not _dialogue_nodes_valid(quest):
 		return false
 
 	var objectives: Dictionary = {}
@@ -155,6 +155,18 @@ static func get_consequence_flag(player: Node, quest_id: StringName, flag_id: St
 	if not flags is Dictionary:
 		return default_value
 	return flags.get(String(flag_id), default_value)
+
+static func _dialogue_nodes_valid(quest: QuestDefinition) -> bool:
+	var node_ids: Dictionary = {}
+	for node in quest.dialogue_nodes:
+		if node == null or not node.is_valid() or node_ids.has(String(node.node_id)):
+			return false
+		node_ids[String(node.node_id)] = true
+	for node in quest.dialogue_nodes:
+		for choice in node.choices:
+			if not choice.next_node_id.is_empty() and not node_ids.has(String(choice.next_node_id)):
+				return false
+	return true
 
 static func _find_dialogue_node(quest: QuestDefinition, node_id: StringName) -> QuestDialogueNodeDefinition:
 	if quest == null or node_id.is_empty():
