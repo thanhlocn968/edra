@@ -50,7 +50,7 @@ After Godot has imported the project, run this from the repository root:
 godot --headless --path . --script res://tests/test_combat_rules.gd
 ```
 
-The harness checks combat damage, guard reduction, health bounds, Heavy Strike resource values and deterministic character-stat aggregation from Kael's base-stat and equipment resources. It also checks that replacing an item does not stack the old item's bonus and that unequipping armor removes its modifiers. It has been added but not executed in this environment.
+The harness checks combat damage, guard reduction, health bounds, Heavy Strike resource values and deterministic character-stat aggregation from Kael's base-stat and equipment resources. It also checks that replacing an item does not stack the old item's bonus, unequipping armor removes its modifiers, and changing maximum health preserves the current health percentage. It has been added but not executed in this environment.
 
 ## Validation status and limitations
 
