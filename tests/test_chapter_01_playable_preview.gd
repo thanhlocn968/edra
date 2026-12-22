@@ -57,7 +57,14 @@ func _run_tests() -> void:
 		failures += _expect("Quest 1 reward can be claimed", QuestRewardService.grant_reward(player, q1), true)
 
 		failures += _expect("Quest 2 unlocks after Quest 1 reward", QuestProgressService.can_start_quest(player, q2), true)
+		for enemy in get_nodes_in_group("enemies"):
+			enemy.queue_free()
+		await process_frame
 		failures += _expect("Quest 2 starts", QuestProgressService.start_quest(player, q2), true)
+		await process_frame
+		failures += _expect("Preview restores Ashen Husk if it was defeated before the hunt", get_nodes_in_group("enemies").size(), 1)
+		for enemy in get_nodes_in_group("enemies"):
+			enemy.queue_free()
 		player.record_quest_event(&"defeat_enemy", &"ashen_husk")
 		failures += _expect("Ashen Husk event completes Quest 2", QuestProgressService.is_quest_complete(player, q2), true)
 		failures += _expect("Quest 2 reward can be claimed", QuestRewardService.grant_reward(player, q2), true)
@@ -69,8 +76,12 @@ func _run_tests() -> void:
 		failures += _expect("Quest 4 starts after the echo", QuestProgressService.start_quest(player, q4), true)
 		for target_id in ["ch01.inscription_trace_a", "ch01.inscription_trace_b", "ch01.inscription_trace_c"]:
 			failures += _expect("Quest 4 trace advances: " + target_id, (target_ids[target_id] as QuestWorldInteractable).interact(player), true)
-		player.record_quest_event(&"interact", &"npc:ch01.pilgrim")
-		failures += _expect("Pilgrim meeting event completes Quest 4", QuestProgressService.is_quest_complete(player, q4), true)
+		var interaction_controller := world.get_node_or_null("NPCInteractionController") as NPCInteractionController
+		player.global_position = pilgrim.global_position
+		if interaction_controller != null:
+			interaction_controller.call("_open_dialogue", pilgrim)
+			interaction_controller.call("_close_dialogue")
+		failures += _expect("Pilgrim meeting event completes Quest 4 through real NPC interaction", QuestProgressService.is_quest_complete(player, q4), true)
 		failures += _expect("Quest 4 reward can be claimed", QuestRewardService.grant_reward(player, q4), true)
 
 		failures += _expect("Quest 5 starts after the inscription", QuestProgressService.start_quest(player, q5), true)
