@@ -59,6 +59,9 @@ jobs:
       - name: Run NPC relationship and save migration tests
         run: godot --headless --path . --script res://tests/test_npc_relationships.gd
 
+      - name: Run persistent story fact and save migration tests
+        run: godot --headless --path . --script res://tests/test_story_facts.gd
+
       - name: Run independent faction influence tests
         run: godot --headless --path . --script res://tests/test_faction_influence.gd
 
