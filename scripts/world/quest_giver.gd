@@ -14,6 +14,8 @@ signal conversation_started(player: Node, npc_id: StringName)
 @export var pre_acceptance_dialogue: Array[QuestDialogueNodeDefinition] = []
 @export_range(24.0, 160.0, 4.0) var interaction_radius: float = 72.0
 
+@onready var _pixel_visual: PixelCharacterVisual = get_node_or_null("PixelCharacterVisual") as PixelCharacterVisual
+
 func get_quests() -> Array[QuestDefinition]:
 	if quest_catalog != null:
 		var catalog_quests := quest_catalog.get_quests()
@@ -27,6 +29,14 @@ func _ready() -> void:
 	collision_mask = 1
 	monitoring = true
 	queue_redraw()
+	conversation_started.connect(_on_conversation_started)
+
+func _on_conversation_started(player: Node, _conversation_npc_id: StringName) -> void:
+	if _pixel_visual == null:
+		return
+	if player is Node2D:
+		_pixel_visual.set_facing_direction(signf((player as Node2D).global_position.x - global_position.x))
+	_pixel_visual.request_action(&"greet")
 
 func _draw() -> void:
 	# Temporary readable silhouette; final NPC pixel art is supplied by the art pipeline.
