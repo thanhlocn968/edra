@@ -1,21 +1,27 @@
 extends RefCounted
 class_name GameState
 
-## Versioned serializable runtime state. Static game definitions belong in Resources.
-const CURRENT_SCHEMA_VERSION: int = 2
+## Versioned runtime snapshot. Static item definitions remain in Godot Resources.
+const CURRENT_SCHEMA_VERSION: int = 3
 const OLDEST_SUPPORTED_SCHEMA_VERSION: int = 1
 
 var schema_version: int = CURRENT_SCHEMA_VERSION
 var player_level: int = 1
 var experience: int = 0
+var player_health: int = 100
 var inventory: InventoryState = InventoryState.new()
+var equipped_item_ids: Dictionary = {}
+## False for legacy v1/v2 saves, which did not store a character loadout snapshot.
+var has_equipment_snapshot: bool = true
 
 func to_dictionary() -> Dictionary:
 	return {
 		"schema_version": CURRENT_SCHEMA_VERSION,
 		"player_level": player_level,
 		"experience": experience,
-		"inventory": inventory.to_dictionary() if inventory != null else InventoryState.new().to_dictionary()
+		"player_health": player_health,
+		"inventory": inventory.to_dictionary() if inventory != null else InventoryState.new().to_dictionary(),
+		"equipped_item_ids": equipped_item_ids.duplicate(true)
 	}
 
 static func from_dictionary(data: Dictionary) -> GameState:
@@ -29,8 +35,22 @@ static func from_dictionary(data: Dictionary) -> GameState:
 	state.player_level = maxi(1, int(data.get("player_level", 1)))
 	state.experience = maxi(0, int(data.get("experience", 0)))
 
-	# Schema v1 predates inventory ownership. Missing inventory migrates to an empty ledger.
 	var raw_inventory: Variant = data.get("inventory", {})
 	if raw_inventory is Dictionary:
 		state.inventory = InventoryState.from_dictionary(raw_inventory)
+
+	state.has_equipment_snapshot = saved_schema >= 3
+	if state.has_equipment_snapshot:
+		state.player_health = maxi(0, int(data.get("player_health", 100)))
+		var raw_equipped: Variant = data.get("equipped_item_ids", {})
+		if raw_equipped is Dictionary:
+			for raw_slot in raw_equipped.keys():
+				var slot_key: String = String(raw_slot)
+				var item_id: String = String(raw_equipped[raw_slot]).strip_edges()
+				if EquipmentCatalog.expected_slot_for_key(slot_key) >= 0 and not item_id.is_empty():
+					state.equipped_item_ids[slot_key] = item_id
+	else:
+		# v1/v2 saves had no health or equipment snapshot; preserve the scene's starting kit.
+		state.player_health = 100
+		state.equipped_item_ids.clear()
 	return state
