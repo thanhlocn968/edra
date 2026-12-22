@@ -42,6 +42,17 @@ func _run_tests() -> void:
 	failures += _expect("Quest is not accepted when conversation begins", player.quest_progress.has(quest_id), false)
 	failures += _expect("Intro dialogue node is stored", NPCDialogueProgressService.get_current_node(player, giver.npc_id, giver.pre_acceptance_dialogue).node_id, &"before_acceptance")
 
+	var follow_up: QuestDefinition = giver.get_quests()[1]
+	controller.call("_on_quest_selected", follow_up)
+	controller.call("_on_accept_pressed")
+	failures += _expect("Prerequisite-locked quest cannot be accepted through intro dialogue", player.quest_progress.has(String(follow_up.quest_id)), false)
+	controller.call("_on_quest_selected", giver.get_quests()[0])
+
+	controller.call("_close_dialogue")
+	failures += _expect("Leave closes conversation", controller.get("_overlay").visible, false)
+	failures += _expect("Leave does not accept quest", player.quest_progress.has(quest_id), false)
+	controller.call("_open_dialogue", giver)
+	failures += _expect("Leave preserves the unanswered dialogue node", NPCDialogueProgressService.get_current_node(player, giver.npc_id, giver.pre_acceptance_dialogue).node_id, &"before_acceptance")
 	controller.call("_on_later_pressed")
 	failures += _expect("Later closes conversation", controller.get("_overlay").visible, false)
 	failures += _expect("Later does not accept quest", player.quest_progress.has(quest_id), false)
