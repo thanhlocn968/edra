@@ -45,6 +45,9 @@ jobs:
       - name: Import project and register global scripts
         run: godot --headless --editor --path . --quit
 
+      - name: Build approved PixelLab SpriteFrames resources
+        run: godot --headless --path . --script res://tools/import_pixel_animations.gd
+
       - name: Run combat, character, equipment and inventory tests
         run: godot --headless --path . --script res://tests/test_combat_rules.gd
 
