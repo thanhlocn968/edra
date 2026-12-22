@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/quests/objectives/first_hunt_defeat_husk.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+quest_id = &"ashen_wastes_first_hunt"
+display_name = "First Hunt"
+description = "A first step into the Ashen Wastes. Return with proof that the Ashen Husk can be defeated."
+objectives = Array[ExtResource("2")]([ExtResource("2")])
+reward_item_id = &"ashen_shard"
+reward_item_quantity = 5
+experience_reward = 40

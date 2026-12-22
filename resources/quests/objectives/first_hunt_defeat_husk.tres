@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="QuestObjectiveDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_objective_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+objective_id = &"defeat_ashen_husk"
+event_type = &"defeat_enemy"
+target_id = &"ashen_husk"
+title = "Defeat an Ashen Husk"
+description = "Survive an encounter with an Ashen Husk in the Ashen Wastes."
+required_count = 1

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="QuestObjectiveDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_objective_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+objective_id = &"inspect_damaged_waymarker"
+event_type = &"interact"
+target_id = &"damaged_waymarker"
+title = "Inspect the damaged waymarker"
+description = "Examine the broken marker in the Ashen Wastes."
+required_count = 1
