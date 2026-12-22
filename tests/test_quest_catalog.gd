@@ -59,6 +59,17 @@ func _run_tests() -> void:
 	failures += _expect("First Hunt can be accepted", QuestProgressService.start_quest(player, first), true)
 	player.record_quest_event(&"defeat_enemy", &"ashen_husk")
 	failures += _expect("First Hunt reward can be claimed", QuestRewardService.grant_reward(player, first), true)
+	journal.call("_open_journal")
+	journal.call("_on_filter_pressed", &"completed")
+	var completed_first := false
+	var completed_second := false
+	for child in journal_content.get_children():
+		if child is Label:
+			completed_first = completed_first or child.text.contains(first.display_name.to_upper())
+			completed_second = completed_second or child.text.contains(second.display_name.to_upper())
+	failures += _expect("Claimed filter shows rewarded First Hunt", completed_first, true)
+	failures += _expect("Claimed filter hides unclaimed follow-up", completed_second, false)
+	journal.call("_close_journal")
 	failures += _expect("Follow-up unlocks after reward claim", QuestProgressService.can_start_quest(player, second), true)
 	failures += _expect("Follow-up can now be accepted", QuestProgressService.start_quest(player, second), true)
 	failures += _expect("Waymarker interaction advances follow-up objective", player.record_quest_event(&"interact", &"damaged_waymarker"), 1)
@@ -66,17 +77,6 @@ func _run_tests() -> void:
 	failures += _expect("Waymarker reward can be claimed", QuestRewardService.grant_reward(player, second), true)
 	failures += _expect("Second quest is marked claimed", player.has_claimed_quest(second.quest_id), true)
 	failures += _expect("Claimed quest cannot be accepted a second time", QuestProgressService.can_start_quest(player, second), false)
-	journal.call("_open_journal")
-	journal.call("_on_filter_pressed", &"completed")
-	var completed_second := false
-	var completed_first := false
-	for child in journal_content.get_children():
-		if child is Label:
-			completed_second = completed_second or child.text.contains(second.display_name.to_upper())
-			completed_first = completed_first or child.text.contains(first.display_name.to_upper())
-	failures += _expect("Claimed filter shows rewarded quest", completed_second, true)
-	failures += _expect("Claimed filter hides unclaimed quest", completed_first, false)
-	journal.call("_close_journal")
 
 	player.queue_free()
 	journal.queue_free()
