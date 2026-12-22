@@ -131,13 +131,13 @@ static func _validate_dialogue_graph(nodes: Array, owner: String, npc_ids: Dicti
 			var destination := str(choice.get("next_node_id", ""))
 			if not destination.is_empty() and not node_ids.has(destination):
 				errors.append("%s dialogue choice %s points to missing node %s" % [owner, choice.get("choice_id", ""), destination])
-			for npc_id in choice.get("relationship_npc_ids", []):
+			for npc_id in choice.get("relationship_changes", {}).keys():
 				if not npc_ids.has(str(npc_id)):
 					errors.append("%s dialogue choice references missing NPC %s" % [owner, npc_id])
-			for faction_id in choice.get("faction_ids", []):
+			for faction_id in choice.get("faction_influence_changes", {}).keys():
 				if not faction_ids.has(str(faction_id)):
 					errors.append("%s dialogue choice references missing faction %s" % [owner, faction_id])
-			for flag_id in choice.get("world_state_flag_ids", []):
+			for flag_id in choice.get("world_state_changes", {}).keys():
 				if not world_flag_ids.has(str(flag_id)):
 					errors.append("%s dialogue choice references missing world flag %s" % [owner, flag_id])
 
