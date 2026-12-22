@@ -4,7 +4,7 @@ A 2D side-scrolling Gothic dark-fantasy RPG built with Godot 4.8 Standard and GD
 
 ## Current milestone
 
-**Milestone 2 — Core combat loop and HUD (greybox prototype)**
+**Milestone 3 — Combat, progression, quests and narrative foundation (greybox prototype)**
 - Godot 4.8 project configuration and main scene.
 - Kael can move, jump, acquire the nearest enemy and attack automatically.
 - Kael has health, defense and a defeat state; defeat pauses the encounter and offers a retry.
@@ -35,7 +35,7 @@ A 2D side-scrolling Gothic dark-fantasy RPG built with Godot 4.8 Standard and GD
 2. Import this repository by selecting the `project.godot` file.
 3. Press **F5** to run the configured main scene.
 
-Controls: **A/D** or **Left/Right** to move; **Space** to jump; **Q** to use Heavy Strike when an enemy is within skill range; **Shift** to dodge; hold **C** to guard. Heavy Strike deals 2× current attack power and has a 5-second cooldown. If no movement input is held and Kael is not guarding or dodging, he automatically approaches and attacks the nearest enemy.
+Controls: **A/D** or **Left/Right** to move; **Space** to jump; **Q** to use Heavy Strike when an enemy is within skill range; **Shift** to dodge; hold **C** to guard; **J** to open the Quest Journal; **E** to talk to a nearby quest giver. Heavy Strike deals 2× current attack power and has a 5-second cooldown. If no movement input is held and Kael is not guarding or dodging, he automatically approaches and attacks the nearest enemy.
 
 ## Project structure
 
@@ -62,9 +62,9 @@ The combat harness checks combat damage, guard reduction, health bounds, Heavy S
 
 ## Validation status and limitations
 
-This is still a greybox prototype. Godot 4.8 parsing, resource import, physics behavior, collision tuning and Windows runtime validation have **not** yet been performed. Do not treat a GitHub commit as proof that the project runs.
+This is still a greybox prototype. Godot 4.8 parsing, resource import and headless logic suites run in GitHub Actions. Windows graphical runtime validation, collision tuning and save-backup recovery still require local testing. CI success does not prove visual or input behavior in a Windows build.
 
-Equipment has data definitions and runtime equip/unequip methods, but there is no inventory screen, loot drop, crafting, rarity, durability, random affix or equipment-save integration yet. Stamina/resource costs, additional skills, full animations, loot, XP, leveling, boss logic and final pixel art remain future work.
+Crafting, rarity, durability, random affixes, stamina costs, boss logic, full animation sets and final pixel art remain future work.
 
 - ItemDefinition and ItemCatalog provide stable, data-driven item identity, categories, stack limits and descriptions.
 - Ashen Husk enemies can drop 1–3 Ashen Shards with a configurable 75% default drop chance.
@@ -83,7 +83,7 @@ Equipment has data definitions and runtime equip/unequip methods, but there is n
 - The journal can accept the provisional First Hunt quest and claim its reward after all objectives are complete.
 - The compact objective tracker appears in the upper-right while a quest is active or completed-but-unclaimed.
 - The tracker hides after the reward is claimed. Objective progress updates from enemy defeat and successful item pickup events.
-- First Hunt remains a technical example, not locked story canon. NPC quest givers, dialogue, branches and a full multi-quest catalog are future work.
+- First Hunt remains a technical example, not locked story canon. NPC quest givers, dialogue, branch choices and persistent consequence flags are implemented as reusable greybox systems; a full multi-quest catalog and final narrative content remain future work.
 
 
 ## NPC quest interaction prototype
@@ -99,3 +99,10 @@ Equipment has data definitions and runtime equip/unequip methods, but there is n
 - The selected node/choice history, current dialogue node and consequence flags are stored inside the existing quest progress save data (schema v5).
 - A node can be terminal with no further choices. Broken or duplicate node IDs and missing branch destinations are rejected when accepting the quest.
 - The First Hunt currently has no authored branch choices; this is reusable infrastructure awaiting Chapter 1 narrative approval.
+
+
+## Chapter 01 narrative proposal
+- `docs/narrative/CHAPTER_01_ASHES_THAT_REMEMBER.md` contains a proposed 35–55 minute vertical-slice route, story beats, quest chain, NPC role briefs, dialogue samples and branch consequences.
+- The Scout, Pilgrim, Echo Fragment, missing inscription and all new dialogue/outcomes in that document are proposals, not locked canon.
+- Quest definitions now support prerequisite quest IDs. A successor quest remains locked until every prerequisite reward has been claimed; the lock is reflected in the Quest Journal and NPC dialogue.
+- The chapter route is not yet fully playable. Investigation emitters, quest sequence resources, final narrative approval and consequence integration remain future work.
