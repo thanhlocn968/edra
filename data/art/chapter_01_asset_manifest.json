@@ -25,7 +25,10 @@
         64
       ],
       "frame_count": 4,
-      "fps": 6
+      "fps": 6,
+      "character_id": "ch01.scout",
+      "animation": "idle",
+      "loop": true
     },
     {
       "id": "CHR_PILGRIM_IDLE",
@@ -40,7 +43,10 @@
         64
       ],
       "frame_count": 4,
-      "fps": 6
+      "fps": 6,
+      "character_id": "ch01.pilgrim",
+      "animation": "idle",
+      "loop": true
     },
     {
       "id": "ENM_ASH_HUSK_IDLE",
@@ -55,7 +61,10 @@
         64
       ],
       "frame_count": 4,
-      "fps": 7
+      "fps": 7,
+      "character_id": "ashen_husk",
+      "animation": "idle",
+      "loop": true
     },
     {
       "id": "PRP_DAMAGED_WAYMARKER",
@@ -88,7 +97,10 @@
         32
       ],
       "frame_count": 4,
-      "fps": 10
+      "fps": 10,
+      "character_id": "vfx",
+      "animation": "inspect_ember",
+      "loop": false
     },
     {
       "id": "CHR_KAEL_IDLE",
