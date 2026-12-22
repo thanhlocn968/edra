@@ -18,7 +18,8 @@ func _ready() -> void:
 	_build_panel()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(INVENTORY_ACTION) and not event.is_echo():
+	var key_event := event as InputEventKey
+	if event.is_action_pressed(INVENTORY_ACTION) and (key_event == null or not key_event.echo):
 		if _is_open:
 			_close_inventory()
 		else:
