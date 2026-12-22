@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/quest_giver.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/world/pilgrim.gd" id="2"]
+
+[node name="Pilgrim" instance=ExtResource("1")]
+script = ExtResource("2")
+npc_id = &"ch01.pilgrim"
+npc_name = "The Pilgrim"
+greeting = "The inscription is incomplete. I am trying to preserve what remains."
+active_quest_line = "The missing record is still incomplete."
+completed_quest_line = "A choice has been made. Its meaning will outlast this conversation."
+interaction_radius = 72.0
