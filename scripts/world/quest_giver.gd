@@ -1,6 +1,7 @@
 extends Area2D
 class_name QuestGiver
 
+@export var npc_id: StringName = &"wasteland_scout_prototype"
 @export var npc_name: String = "Wasteland Scout (Prototype)"
 @export_multiline var greeting: String = "The Ashen Wastes are not kind to the unprepared."
 @export_multiline var active_quest_line: String = "You have unfinished work. Return when the task is complete."
