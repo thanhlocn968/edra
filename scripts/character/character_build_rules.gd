@@ -34,3 +34,10 @@ static func calculate(base_stats: CharacterStatBlock, equipment: EquipmentLoadou
 	result["attack_range"] = maxf(1.0, float(result["attack_range"]))
 	result["move_speed"] = maxf(1.0, float(result["move_speed"]))
 	return result
+
+## Convert current health to a new maximum while preserving its percentage.
+static func preserve_health_ratio(current_health: int, previous_max_health: int, new_max_health: int) -> int:
+	var safe_previous_max: int = maxi(1, previous_max_health)
+	var safe_new_max: int = maxi(1, new_max_health)
+	var ratio: float = clampf(float(current_health) / float(safe_previous_max), 0.0, 1.0)
+	return clampi(roundi(float(safe_new_max) * ratio), 0, safe_new_max)
