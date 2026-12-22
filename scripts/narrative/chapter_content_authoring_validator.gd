@@ -17,6 +17,14 @@ static func validate_authoring_package(manifest: Dictionary) -> Array[String]:
 	var fact_ids: Dictionary = {}
 	var event_ids: Dictionary = {}
 	var npc_knowledge: Dictionary = {}
+	var localization: Dictionary = manifest.get("localization", {})
+	var required_locales: Array = manifest.get("required_locales", ["vi", "en"])
+	if not localization is Dictionary:
+		errors.append("localization must be an object")
+		localization = {}
+	for locale in required_locales:
+		if not localization.get(str(locale), {}) is Dictionary:
+			errors.append("localization is missing locale catalog %s" % str(locale))
 	var world_target_ids := _object_registry(manifest.get("world_targets", []), "target_id")
 	var enemy_target_ids := _string_registry(manifest.get("enemy_targets", []))
 	var item_target_ids := _string_registry(manifest.get("item_targets", []))
@@ -43,9 +51,11 @@ static func validate_authoring_package(manifest: Dictionary) -> Array[String]:
 		for field in ["role_key", "motivation_key", "appearance_ref"]:
 			if str(npc.get(field, "")).is_empty():
 				errors.append("NPC %s is missing %s" % [npc_id, field])
+			elif field != "appearance_ref":
+				_validate_localization_key(str(npc.get(field, "")), "NPC %s %s" % [npc_id, field], localization, required_locales, errors)
 		_validate_string_id_list(npc.get("known_fact_ids", []), "NPC %s known_fact_ids" % npc_id, fact_ids, errors)
 		_validate_string_id_list(npc.get("relationship_hook_ids", []), "NPC %s relationship_hook_ids" % npc_id, {}, errors, false)
-		_validate_dialogue(npc.get("dialogue_nodes", []), "NPC %s" % npc_id, npc_id, npc_ids, fact_ids, npc_knowledge, errors)
+		_validate_dialogue(npc.get("dialogue_nodes", []), "NPC %s" % npc_id, npc_id, npc_ids, fact_ids, npc_knowledge, localization, required_locales, errors)
 
 	for quest in manifest.get("quests", []):
 		if not quest is Dictionary:
@@ -56,11 +66,13 @@ static func validate_authoring_package(manifest: Dictionary) -> Array[String]:
 			errors.append("Quest %s quest_type must be main or side" % quest_id)
 		if str(quest.get("narrative_summary_key", "")).is_empty():
 			errors.append("Quest %s is missing narrative_summary_key" % quest_id)
+	else:
+		_validate_localization_key(str(quest.get("narrative_summary_key", "")), "Quest %s narrative_summary_key" % quest_id, localization, required_locales, errors)
 		for field in ["giver_npc_id", "turn_in_npc_id"]:
 			var npc_ref := str(quest.get(field, ""))
 			if not npc_ref.is_empty() and not npc_ids.has(npc_ref):
 				errors.append("Quest %s references missing %s %s" % [quest_id, field, npc_ref])
-		_validate_dialogue(quest.get("dialogue_nodes", []), "Quest %s" % quest_id, "", npc_ids, fact_ids, npc_knowledge, errors)
+		_validate_dialogue(quest.get("dialogue_nodes", []), "Quest %s" % quest_id, "", npc_ids, fact_ids, npc_knowledge, localization, required_locales, errors)
 
 	for event in manifest.get("world_events", []):
 		if not event is Dictionary:
@@ -96,16 +108,20 @@ static func validate_authoring_package(manifest: Dictionary) -> Array[String]:
 
 	return errors
 
-static func _validate_dialogue(nodes: Array, owner: String, default_speaker: String, npc_ids: Dictionary, fact_ids: Dictionary, npc_knowledge: Dictionary, errors: Array[String]) -> void:
+static func _validate_dialogue(nodes: Array, owner: String, default_speaker: String, npc_ids: Dictionary, fact_ids: Dictionary, npc_knowledge: Dictionary, localization: Dictionary, required_locales: Array, errors: Array[String]) -> void:
+	var node_ids: Dictionary = {}
 	for node in nodes:
 		if not node is Dictionary:
 			continue
 		var node_id := str(node.get("node_id", ""))
+		_register_id(node_ids, node_id, "%s dialogue nodes" % owner, errors)
 		var speaker_id := str(node.get("speaker_npc_id", default_speaker))
 		if speaker_id.is_empty() or not npc_ids.has(speaker_id):
 			errors.append("%s dialogue node %s has missing or unknown speaker_npc_id %s" % [owner, node_id, speaker_id])
 		if str(node.get("text_key", "")).is_empty():
 			errors.append("%s dialogue node %s is missing text_key" % [owner, node_id])
+		else:
+			_validate_localization_key(str(node.get("text_key", "")), "%s dialogue node %s" % [owner, node_id], localization, required_locales, errors)
 		var required_facts: Array = node.get("required_fact_ids", [])
 		_validate_string_id_list(required_facts, "%s node %s required_fact_ids" % [owner, node_id], fact_ids, errors)
 		_validate_string_id_list(node.get("revealed_fact_ids", []), "%s node %s revealed_fact_ids" % [owner, node_id], fact_ids, errors)
@@ -113,11 +129,23 @@ static func _validate_dialogue(nodes: Array, owner: String, default_speaker: Str
 		for fact_id in required_facts:
 			if not speaker_facts.has(str(fact_id)):
 				errors.append("%s dialogue node %s requires fact %s unknown to speaker %s" % [owner, node_id, fact_id, speaker_id])
+		var choice_ids: Dictionary = {}
 		for choice in node.get("choices", []):
 			if not choice is Dictionary:
 				continue
+			var choice_id := str(choice.get("choice_id", ""))
+			_register_id(choice_ids, choice_id, "%s dialogue node %s choices" % [owner, node_id], errors)
 			if str(choice.get("text_key", "")).is_empty():
 				errors.append("%s dialogue node %s has a choice missing text_key" % [owner, node_id])
+			else:
+				_validate_localization_key(str(choice.get("text_key", "")), "%s dialogue choice %s" % [owner, choice_id], localization, required_locales, errors)
+
+static func _validate_localization_key(key: String, owner: String, localization: Dictionary, required_locales: Array, errors: Array[String]) -> void:
+	for locale_value in required_locales:
+		var locale := str(locale_value)
+		var catalog: Dictionary = localization.get(locale, {})
+		if not catalog.has(key) or str(catalog.get(key, "")).strip_edges().is_empty():
+			errors.append("%s references missing localization key %s for locale %s" % [owner, key, locale])
 
 static func _validate_status(entry: Dictionary, label: String, errors: Array[String]) -> void:
 	if not CONTENT_STATUSES.has(str(entry.get("content_status", ""))):
