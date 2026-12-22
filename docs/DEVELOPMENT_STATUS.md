@@ -61,8 +61,7 @@
 - No claim of successful runtime testing until validated in Godot 4.8 on Windows.
 
 ## Next implementation priorities
-1. Validate inventory model and schema migration in Godot 4.8.
-2. Add an inventory screen and item inspection/equip actions.
-3. Connect safe save/load with live player state.
-4. Add loot pickups and quest reward integration.
-5. Add XP/level progression as a separate tested milestone.
+1. Validate inventory panel interactions and pause behavior in Godot 4.8.
+2. Connect safe save/load with live player inventory and equipment state.
+3. Add item definitions, loot pickups and quest reward integration.
+4. Add XP/level progression as a separate tested milestone.
