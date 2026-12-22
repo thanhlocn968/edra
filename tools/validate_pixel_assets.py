@@ -104,11 +104,20 @@ def validate_manifest(root: Path, manifest: dict[str, Any]) -> list[str]:
                 errors.append(f"{asset_id}: animation requires frame_size [width, height]")
             elif not _positive_int(frame_count) or not _positive_int(fps):
                 errors.append(f"{asset_id}: animation requires positive frame_count and fps")
-            elif width != frame_size[0] * frame_count or height != frame_size[1]:
-                errors.append(
-                    f"{asset_id}: horizontal strip must be "
-                    f"{frame_size[0] * frame_count}x{frame_size[1]}, got {width}x{height}"
-                )
+            else:
+                if fps > 30:
+                    errors.append(f"{asset_id}: fps above 30 is not allowed for this pixel-art pipeline")
+                if width != frame_size[0] * frame_count or height != frame_size[1]:
+                    errors.append(
+                        f"{asset_id}: horizontal strip must be "
+                        f"{frame_size[0] * frame_count}x{frame_size[1]}, got {width}x{height}"
+                    )
+            if not isinstance(asset.get("character_id"), str) or not asset.get("character_id", "").strip():
+                errors.append(f"{asset_id}: animation requires a non-empty character_id")
+            if not isinstance(asset.get("animation"), str) or not asset.get("animation", "").strip():
+                errors.append(f"{asset_id}: animation requires a non-empty animation name")
+            if not isinstance(asset.get("loop"), bool):
+                errors.append(f"{asset_id}: animation requires a boolean loop flag")
 
         if status == "planned":
             continue
