@@ -35,6 +35,14 @@ func _run_tests() -> void:
 	failures += _expect("Chapter proposal contains five main quests", quest_ids.size() == 5, true)
 	failures += _expect("Final decision has three distinct outcomes", _decision_count(proposal) == 3, true)
 
+	var missing_translation: Dictionary = proposal.duplicate(true)
+	missing_translation["localization"]["vi"].erase("ch01.dialogue.scout.first_contact")
+	failures += _expect("Missing Vietnamese dialogue translation is reported", _contains(AuthoringValidator.validate_authoring_package(missing_translation), "localization key ch01.dialogue.scout.first_contact"), true)
+
+	var duplicate_choice: Dictionary = proposal.duplicate(true)
+	duplicate_choice["npcs"][0]["dialogue_nodes"][0]["choices"].append(duplicate_choice["npcs"][0]["dialogue_nodes"][0]["choices"][0].duplicate(true))
+	failures += _expect("Duplicate dialogue choice IDs are reported", _contains(AuthoringValidator.validate_authoring_package(duplicate_choice), "duplicate ID"), true)
+
 	if failures == 0:
 		print("Chapter 01 proposed story content tests passed.")
 	else:
@@ -55,6 +63,12 @@ func _decision_count(proposal: Dictionary) -> int:
 			if str(node.get("node_id", "")) == "witness_burden_decision":
 				return node.get("choices", []).size()
 	return 0
+
+func _contains(errors: Array[String], fragment: String) -> bool:
+	for error in errors:
+		if error.contains(fragment):
+			return true
+	return false
 
 func _expect(label: String, actual: Variant, expected: Variant) -> int:
 	if actual != expected:
