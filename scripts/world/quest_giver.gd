@@ -6,7 +6,15 @@ class_name QuestGiver
 @export_multiline var active_quest_line: String = "You have unfinished work. Return when the task is complete."
 @export_multiline var completed_quest_line: String = "You have done what was asked. Take your reward."
 @export var quest: QuestDefinition
+@export var quest_catalog: QuestCatalog
 @export_range(24.0, 160.0, 4.0) var interaction_radius: float = 72.0
+
+func get_quests() -> Array[QuestDefinition]:
+	if quest_catalog != null:
+		var catalog_quests := quest_catalog.get_quests()
+		if not catalog_quests.is_empty():
+			return catalog_quests
+	return [quest] if quest != null else []
 
 func _ready() -> void:
 	add_to_group("quest_givers")
