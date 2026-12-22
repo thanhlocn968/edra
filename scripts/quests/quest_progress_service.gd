@@ -136,15 +136,12 @@ static func record_dialogue_choice(player: Node, quest: QuestDefinition, node_id
 
 	# Apply authored relationship changes once, after the choice is fully validated.
 	for raw_npc_id in selected.relationship_changes.keys():
-		var affected_npc_id := StringName(String(raw_npc_id).strip_edges())
+		var affected_npc_id := speaker_npc_id if String(raw_npc_id) == "speaker" else StringName(String(raw_npc_id).strip_edges())
 		if affected_npc_id.is_empty():
 			continue
 		var delta_value: Variant = selected.relationship_changes[raw_npc_id]
 		if delta_value is int:
 			NPCRelationshipService.adjust_score(player, affected_npc_id, int(delta_value))
-	if not speaker_npc_id.is_empty() and not selected.relationship_changes.has(String(speaker_npc_id)):
-		# No implicit score change: this ID identifies the speaker for UI/context only.
-
 	history.append({"node_id": String(node_id), "choice_id": String(choice_id)})
 	raw_state["choice_history"] = history
 	raw_state["consequence_flags"] = flags
