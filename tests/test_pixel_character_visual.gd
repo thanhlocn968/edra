@@ -11,6 +11,9 @@ func _run_tests() -> void:
 	failures += _expect("adapter instantiates without art", visual != null)
 	failures += _expect("missing SpriteFrames keeps visual unavailable", not visual.has_usable_visual())
 	failures += _expect("idle has lowest visual priority", PixelCharacterVisual.priority_for_state(&"idle") < PixelCharacterVisual.priority_for_state(&"walk"))
+	failures += _expect("Ashen Husk stalk shares locomotion priority", PixelCharacterVisual.priority_for_state(&"stalk") == PixelCharacterVisual.priority_for_state(&"walk"))
+	failures += _expect("Ashen Husk approach shares locomotion priority", PixelCharacterVisual.priority_for_state(&"approach") == PixelCharacterVisual.priority_for_state(&"walk"))
+	failures += _expect("Ashen Husk attack is above locomotion", PixelCharacterVisual.priority_for_state(&"attack") > PixelCharacterVisual.priority_for_state(&"approach"))
 	failures += _expect("walk is lower priority than guard", PixelCharacterVisual.priority_for_state(&"walk") < PixelCharacterVisual.priority_for_state(&"guard"))
 	failures += _expect("guard is lower priority than attack", PixelCharacterVisual.priority_for_state(&"guard") < PixelCharacterVisual.priority_for_state(&"cane_attack"))
 	failures += _expect("attack is lower priority than dodge", PixelCharacterVisual.priority_for_state(&"cane_attack") < PixelCharacterVisual.priority_for_state(&"dodge"))
@@ -28,6 +31,13 @@ func _run_tests() -> void:
 		var kael := kael_scene.instantiate()
 		failures += _expect("Kael scene contains visual adapter", kael.get_node_or_null("PixelCharacterVisual") is PixelCharacterVisual)
 		kael.free()
+
+	var husk_scene := load("res://scenes/enemies/ashen_husk.tscn") as PackedScene
+	failures += _expect("Ashen Husk scene loads with optional visual adapter", husk_scene != null)
+	if husk_scene != null:
+		var husk := husk_scene.instantiate()
+		failures += _expect("Ashen Husk scene contains visual adapter", husk.get_node_or_null("PixelCharacterVisual") is PixelCharacterVisual)
+		husk.free()
 
 	if failures == 0:
 		print("Pixel character visual adapter tests passed.")
