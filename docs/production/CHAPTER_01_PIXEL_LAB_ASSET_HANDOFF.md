@@ -66,7 +66,7 @@ Reuse the already established enemy identity and combat silhouette. This brief r
 - Keep weapon/contact effects separate from the base sprite.
 - Do not increase visual threat level or add lore-bearing anatomy without narrative approval.
 
-## Required PixelLab delivery
+## Copy-ready prompt pack\n\nUse `docs/production/CHAPTER_01_PIXEL_LAB_PROMPT_PACK.md` for nine copy-ready prompts covering the environment atlas, Scout, Pilgrim, Ashen Husk, waymarker, echo site, inscription traces, memory fragment and interaction VFX.\n\n## Required PixelLab delivery
 
 For every asset, return:
 1. Source/editable project if PixelLab supports it.
