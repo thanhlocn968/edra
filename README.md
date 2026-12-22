@@ -114,3 +114,11 @@ Crafting, rarity, durability, random affixes, stamina costs, boss logic, full an
 - World inspection emits a stable `interact` objective event to Kael and can advance matching quest objectives.
 - One-time-per-player props cannot be repeatedly activated after save/load. Each one-time investigation clue must use its own stable target ID. Save schema v6 stores inspected world object IDs and migrates v1–v5.
 - The shared E interaction controller selects the nearest eligible NPC or inspectable world object and displays the appropriate prompt.
+
+
+## Multi-quest catalog prototype
+- Quest definitions are grouped in a reusable `QuestCatalog` Resource with stable quest IDs.
+- The Wasteland Scout greybox can present more than one request and shows each request's current state.
+- The Quest Journal now lists every quest in the assigned catalog, with active objective counters, prerequisite lock reasons, reward status and accept/claim actions.
+- The prototype catalog contains First Hunt and a follow-up waymarker inspection request. The latter is a technical integration example only; its title, placement and content are not locked story canon.
+- Quest acceptance rejects already-claimed quest IDs, including older saves where a claim exists without a matching progress entry.
