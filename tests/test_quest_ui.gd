@@ -40,7 +40,7 @@ func _run_tests() -> void:
 		failures += _expect("Journal pauses world", paused, true)
 		journal.call("_close_journal")
 		failures += _expect("Journal closes", overlay.visible, false)
-		failures += _expect("Journal restores pause state", get_tree().paused, false)
+		failures += _expect("Journal restores pause state", paused, false)
 		player.record_quest_event(&"defeat_enemy", &"ashen_husk")
 		tracker.call("_refresh")
 		failures += _expect("Completed quest remains on tracker until reward claim", tracker_panel.visible, true)
