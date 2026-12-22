@@ -15,6 +15,10 @@ signal defeated
 @export var target_scan_interval: float = 0.25
 @export var primary_skill: CombatSkillDefinition
 
+@export_group("Character Build")
+@export var base_stats: CharacterStatBlock
+@export var starting_equipment: EquipmentLoadout
+
 @export_group("Dodge & Guard")
 @export var dodge_speed: float = 430.0
 @export var dodge_duration: float = 0.20
@@ -37,7 +41,9 @@ var _facing_direction: float = 1.0
 var _guard_active: bool = false
 
 func _ready() -> void:
-	health = maxi(1, max_health)
+	if starting_equipment != null:
+		starting_equipment = starting_equipment.duplicate(true) as EquipmentLoadout
+	recalculate_derived_stats(false)
 	add_to_group("player")
 	_ensure_skill_input()
 	_ensure_defense_inputs()
@@ -141,6 +147,63 @@ func _ensure_skill_input() -> void:
 func _ensure_defense_inputs() -> void:
 	_ensure_key_action(&"elyndra_dodge", KEY_SHIFT)
 	_ensure_key_action(&"elyndra_guard", KEY_C)
+
+## Rebuild current combat values from the base stat resource and equipped items.
+## Health percentage is preserved when equipment is changed during play.
+func recalculate_derived_stats(preserve_health_ratio: bool = true) -> void:
+	var previous_max_health: int = maxi(1, max_health)
+	var previous_health: int = health
+	var previous_health_ratio: float = clampf(float(previous_health) / float(previous_max_health), 0.0, 1.0)
+	var calculated: Dictionary = CharacterBuildRules.calculate(base_stats, starting_equipment)
+
+	max_health = int(calculated["max_health"])
+	attack_power = int(calculated["attack_power"])
+	defense = int(calculated["defense"])
+	attack_range = float(calculated["attack_range"])
+	move_speed = float(calculated["move_speed"])
+
+	if preserve_health_ratio:
+		health = clampi(roundi(float(max_health) * previous_health_ratio), 0, max_health)
+	else:
+		health = max_health
+	queue_redraw()
+
+## Equips an item into its declared slot and refreshes derived statistics.
+func equip_item(item: EquipmentDefinition) -> bool:
+	if item == null:
+		return false
+	if starting_equipment == null:
+		starting_equipment = EquipmentLoadout.new()
+	if not starting_equipment.set_item(item):
+		return false
+	recalculate_derived_stats()
+	return true
+
+## Removes an item from one slot. Pass an EquipmentDefinition.Slot value.
+func unequip_slot(slot: int) -> bool:
+	if starting_equipment == null or not starting_equipment.clear_slot(slot):
+		return false
+	recalculate_derived_stats()
+	return true
+
+func get_combat_stats() -> Dictionary:
+	return {
+		"max_health": max_health,
+		"health": health,
+		"attack_power": attack_power,
+		"defense": defense,
+		"attack_range": attack_range,
+		"move_speed": move_speed
+	}
+
+func get_equipped_item_names() -> PackedStringArray:
+	var names := PackedStringArray()
+	if starting_equipment == null:
+		return names
+	for item in starting_equipment.get_equipped_items():
+		if item != null:
+			names.append(item.display_name)
+	return names
 
 func _ensure_key_action(action_name: StringName, physical_keycode: Key) -> void:
 	if not InputMap.has_action(action_name):
