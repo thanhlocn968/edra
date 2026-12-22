@@ -8,6 +8,8 @@ class_name QuestGiver
 @export_multiline var completed_quest_line: String = "You have done what was asked. Take your reward."
 @export var quest: QuestDefinition
 @export var quest_catalog: QuestCatalog
+## Optional branching conversation shown before an available quest can be accepted.
+@export var pre_acceptance_dialogue: Array[QuestDialogueNodeDefinition] = []
 @export_range(24.0, 160.0, 4.0) var interaction_radius: float = 72.0
 
 func get_quests() -> Array[QuestDefinition]:
