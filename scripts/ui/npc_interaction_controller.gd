@@ -185,7 +185,7 @@ func _refresh_dialogue() -> void:
 	var quest: QuestDefinition = _selected_quest
 	var all_progress: Dictionary = player.get("quest_progress")
 	var state: Variant = all_progress.get(String(quest.quest_id), {})
-	var status: String = String(state.get("status", "available")) if state is Dictionary else "available"
+	var status: String = String(state.get("status", "available")) if state is Dictionary else ("rewarded" if player.has_claimed_quest(quest.quest_id) else "available")
 	var active_node: QuestDialogueNodeDefinition = QuestProgressService.get_current_dialogue_node(player, quest) if status == "active" else null
 
 	var heading := Label.new()
@@ -203,7 +203,7 @@ func _refresh_dialogue() -> void:
 		_dialog_content.add_child(quest_list_heading)
 		for listed_quest in giver_quests:
 			var listed_state: Variant = all_progress.get(String(listed_quest.quest_id), {})
-			var listed_status: String = String(listed_state.get("status", "available")) if listed_state is Dictionary else "available"
+			var listed_status: String = String(listed_state.get("status", "available")) if listed_state is Dictionary else ("rewarded" if player.has_claimed_quest(listed_quest.quest_id) else "available")
 			if listed_status == "available" and not QuestProgressService.can_start_quest(player, listed_quest):
 				listed_status = "locked"
 			var quest_option := Button.new()
