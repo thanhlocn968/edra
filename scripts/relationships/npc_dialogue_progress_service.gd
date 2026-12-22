@@ -1,6 +1,8 @@
 extends RefCounted
 class_name NPCDialogueProgressService
 
+const StoryFacts = preload("res://scripts/narrative/story_fact_service.gd")
+
 ## Persistent, data-driven NPC dialogue that can happen before quest acceptance.
 ## State is keyed by stable NPC ID and contains JSON-safe values only.
 
@@ -14,6 +16,9 @@ static func begin(player: Node, npc_id: StringName, nodes: Array[QuestDialogueNo
 	if progress.has(key):
 		return true
 	var first: QuestDialogueNodeDefinition = nodes[0]
+	if not StoryFacts.requirements_met(player, first.required_fact_ids):
+		return false
+	StoryFacts.reveal_facts(player, first.revealed_fact_ids)
 	progress[key] = {
 		"current_node_id": String(first.node_id),
 		"choice_history": [],
@@ -46,6 +51,9 @@ static func get_current_node(player: Node, npc_id: StringName, nodes: Array[Ques
 	var wanted := StringName(String(state.get("current_node_id", "")))
 	for node in nodes:
 		if node != null and node.node_id == wanted:
+			if not StoryFacts.requirements_met(player, node.required_fact_ids):
+				return null
+			StoryFacts.reveal_facts(player, node.revealed_fact_ids)
 			return node
 	return null
 
@@ -60,6 +68,9 @@ static func is_complete(player: Node, npc_id: StringName, nodes: Array[QuestDial
 	var current := StringName(String(state.get("current_node_id", "")))
 	for node in nodes:
 		if node != null and node.node_id == current:
+			if not StoryFacts.requirements_met(player, node.required_fact_ids):
+				return false
+			StoryFacts.reveal_facts(player, node.revealed_fact_ids)
 			return node.choices.is_empty()
 	return false
 
@@ -80,8 +91,9 @@ static func record_choice(player: Node, npc_id: StringName, nodes: Array[QuestDi
 		if candidate != null and candidate.node_id == node_id:
 			node = candidate
 			break
-	if node == null:
+	if node == null or not StoryFacts.requirements_met(player, node.required_fact_ids):
 		return false
+	StoryFacts.reveal_facts(player, node.revealed_fact_ids)
 	var selected: QuestDialogueChoiceDefinition
 	for choice in node.choices:
 		if choice != null and choice.choice_id == choice_id:
