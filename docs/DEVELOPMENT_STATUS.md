@@ -93,3 +93,12 @@
 3. Replace technical prototype quests with approved Chapter 01 sequence Resources and connect prerequisites to final NPC placement.
 4. Author reviewed Chapter 01 choices against the NPC, faction and world-state consequence services; keep all placeholder IDs and outcomes provisional until story approval.
 5. Validate the integrated vertical slice in a Windows Godot 4.8 build.
+
+
+## NPC meeting world events
+
+- A deliberate conversation with a QuestGiver records the stable world-interaction ID `npc:<npc_id>` once, using the existing persistent interaction ledger.
+- Each deliberate conversation emits the generic quest event `interact` with target `npc:<npc_id>`. This allows objectives accepted after an NPC was first met to react to a later conversation.
+- Quest objective counters remain capped by the existing event progression service; this does not add story-specific dialogue or relationship effects.
+- Automated coverage verifies the interaction ledger is persisted and repeated conversations do not duplicate its stable meeting record.
+- This is a foundation only. Pre-acceptance branching dialogue and its persistent choice history remain the next dialogue-system milestone.
