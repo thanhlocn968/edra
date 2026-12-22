@@ -32,6 +32,16 @@ jobs:
       - name: Verify Godot version
         run: godot --version
 
+      - name: Set up Python for PixelLab asset validation
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate PixelLab asset manifest and PNG contract
+        run: |
+          python -m unittest discover -s tests -p "test_pixel_assets.py" -v
+          python tools/validate_pixel_assets.py
+
       - name: Import project and register global scripts
         run: godot --headless --editor --path . --quit
 
