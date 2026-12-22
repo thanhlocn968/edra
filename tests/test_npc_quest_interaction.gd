@@ -28,6 +28,13 @@ func _run_tests() -> void:
 	failures += _expect("Quest giver joins discoverable group", giver.is_in_group("quest_givers"), true)
 	failures += _expect("Nearby quest giver is detected", controller.call("_find_nearest_giver") == giver, true)
 	controller.call("_open_dialogue", giver)
+	var meeting_target := StringName("npc:" + String(giver.npc_id))
+	failures += _expect("First NPC conversation is persisted as a world interaction", player.has_interacted_world_object(meeting_target), true)
+	var meeting_events_before := QuestProgressService.record_event(player, &"interact", meeting_target)
+	failures += _expect("Meeting event is not emitted again on repeated inspection", meeting_events_before, 0)
+	controller.call("_close_dialogue")
+	controller.call("_open_dialogue", giver)
+	failures += _expect("Repeated conversation does not duplicate NPC meeting state", player.has_interacted_world_object(meeting_target), true)
 	var overlay := controller.get("_overlay") as Control
 	failures += _expect("NPC dialogue opens", overlay.visible, true)
 	failures += _expect("NPC dialogue pauses world", paused, true)
