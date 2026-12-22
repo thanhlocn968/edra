@@ -14,6 +14,10 @@ A 2D side-scrolling Gothic dark-fantasy RPG built with Godot 4.8 Standard and GD
 - Kael's starting sword-cane and Victorian Trench Coat modify attack, range, maximum health and defense.
 - Equipment slots are weapon, armor and accessory; one item per slot replaces the previous item.
 - Recalculating equipment preserves Kael's current health percentage.
+- InventoryState tracks item ownership and stack quantities independently of equipment slots.
+- Equipped items remain owned; a new item must be owned before it can be equipped.
+- The inventory ledger supports add/remove, stack limits, quantity queries and dictionary serialization.
+- Save schema v2 stores inventory data and migrates v1 saves without discarding player level or experience.
 - A persistent combat HUD displays health, attack, defense, range, Heavy Strike cooldown and defense state.
 - Heavy Strike is a data-driven active skill resource, triggered with Q.
 - Kael can dodge with Shift, gaining a short invulnerability window and a 1-second cooldown.

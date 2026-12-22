@@ -21,7 +21,8 @@ func save_state(state: GameState) -> bool:
 	if FileAccess.file_exists(SAVE_PATH):
 		var old_text: String = FileAccess.get_file_as_string(SAVE_PATH)
 		var parsed_old: Variant = JSON.parse_string(old_text)
-		if parsed_old is Dictionary and int(parsed_old.get("schema_version", -1)) == GameState.CURRENT_SCHEMA_VERSION:
+		var old_schema: int = int(parsed_old.get("schema_version", -1)) if parsed_old is Dictionary else -1
+		if parsed_old is Dictionary and old_schema >= GameState.OLDEST_SUPPORTED_SCHEMA_VERSION and old_schema <= GameState.CURRENT_SCHEMA_VERSION:
 			var backup := FileAccess.open(BACKUP_PATH, FileAccess.WRITE)
 			if backup != null:
 				backup.store_string(old_text)

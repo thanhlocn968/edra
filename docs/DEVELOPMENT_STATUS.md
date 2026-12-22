@@ -36,6 +36,15 @@
 - [x] Preserve the current health percentage when maximum health changes from equipment.
 - [x] Display derived attack, defense and range in the combat HUD.
 - [x] Add headless test cases for derived stats, slot replacement, armor removal and health-ratio preservation.
+- [x] Add InventoryState ownership ledger with stack quantities and stack limits.
+- [x] Keep equipment ownership separate from equipped slots; equipped gear remains owned.
+- [x] Seed Kael's starting equipped gear into owned inventory.
+- [x] Require ownership before a player can equip an item.
+- [x] Prevent removing currently equipped gear through the player inventory API.
+- [x] Upgrade GameState save schema to v2 with inventory serialization.
+- [x] Migrate schema v1 saves forward while preserving player level and experience.
+- [x] Keep a valid v1 or v2 save as backup during a schema upgrade.
+- [x] Add headless tests for inventory stacks, removal, serialization and save migration.
 - [ ] Verify scripts parse and resources import in Godot 4.8.
 - [ ] Verify equipment changes, combat stat effects and health preservation in a Windows run.
 - [ ] Execute the expanded headless test harness in Godot 4.8.
@@ -47,12 +56,13 @@
 - Dodge and guard currently have no stamina cost; tuning will follow the first runtime playtest.
 - Equipment data and equip/unequip logic exist, but inventory UI, loot, crafting, durability, rarity, random affixes and save integration do not.
 - XP, leveling, boss systems and final pixel art are not implemented.
-- SaveManager is not integrated into the live gameplay loop.
+- SaveManager is not integrated into the live gameplay loop; saved inventory is not yet restored into the live player loadout.
 - The game follows Freeze World: no world simulation advances while the application is closed.
 - No claim of successful runtime testing until validated in Godot 4.8 on Windows.
 
 ## Next implementation priorities
-1. Verify stat resources, slot replacement and health preservation in Godot 4.8.
-2. Add equipment inventory ownership and safe save/load integration after the runtime state model is stable.
-3. Add XP/level progression and reward flow as a separate tested milestone.
-4. Begin the Chapter 1 vertical slice after the core loop is validated.
+1. Validate inventory model and schema migration in Godot 4.8.
+2. Add an inventory screen and item inspection/equip actions.
+3. Connect safe save/load with live player state.
+4. Add loot pickups and quest reward integration.
+5. Add XP/level progression as a separate tested milestone.

@@ -21,6 +21,51 @@ func _run_tests() -> void:
 	failures += _expect_equal("full health remains full after equipment changes", CharacterBuildRules.preserve_health_ratio(110, 110, 120), 120)
 	failures += _expect_equal("zero health remains zero after equipment changes", CharacterBuildRules.preserve_health_ratio(0, 110, 120), 0)
 
+	var inventory := InventoryState.new()
+	failures += _expect_equal("add item grants requested quantity", inventory.add_item(&"ashen_shard", 20, 99), 20)
+	failures += _expect_equal("inventory stores quantity", inventory.get_quantity(&"ashen_shard"), 20)
+	failures += _expect_equal("inventory recognizes owned item", inventory.has_item(&"ashen_shard", 20), true)
+	failures += _expect_equal("inventory item lookup ignores surrounding whitespace", inventory.get_quantity(&" ashen_shard "), 20)
+	failures += _expect_equal("inventory stack respects max stack", inventory.add_item(&"ashen_shard", 90, 99), 79)
+	failures += _expect_equal("inventory stack is capped at maximum", inventory.get_quantity(&"ashen_shard"), 99)
+	failures += _expect_equal("unique equipment grants one copy", inventory.add_item(&"kael_sword_cane", 2, 1), 1)
+	failures += _expect_equal("unique equipment cannot stack", inventory.add_item(&"kael_sword_cane", 1, 1), 0)
+	failures += _expect_equal("remove rejects insufficient quantity", inventory.remove_item(&"ashen_shard", 100), false)
+	failures += _expect_equal("remove subtracts requested quantity", inventory.remove_item(&"ashen_shard", 4), true)
+	failures += _expect_equal("remove updates item quantity", inventory.get_quantity(&"ashen_shard"), 95)
+	failures += _expect_equal("invalid item id cannot be added", inventory.add_item(&"", 1, 99), 0)
+	failures += _expect_equal("zero quantity cannot be added", inventory.add_item(&"invalid_zero", 0, 99), 0)
+	failures += _expect_equal("inventory total counts stack quantities", inventory.get_total_item_count(), 96)
+
+	var restored_inventory := InventoryState.from_dictionary(inventory.to_dictionary())
+	failures += _expect_equal("inventory serialization preserves item quantity", restored_inventory.get_quantity(&"ashen_shard"), 95)
+	failures += _expect_equal("inventory serialization preserves unique equipment", restored_inventory.get_quantity(&"kael_sword_cane"), 1)
+
+	var migrated_state := GameState.from_dictionary({
+		"schema_version": 1,
+		"player_level": 4,
+		"experience": 125
+	})
+	failures += _expect_equal("schema v1 save migrates", migrated_state != null, true)
+	if migrated_state != null:
+		failures += _expect_equal("schema migration preserves player level", migrated_state.player_level, 4)
+		failures += _expect_equal("schema migration preserves experience", migrated_state.experience, 125)
+		failures += _expect_equal("schema migration starts with empty inventory", migrated_state.inventory.get_unique_item_count(), 0)
+		failures += _expect_equal("migrated state uses current schema", migrated_state.schema_version, GameState.CURRENT_SCHEMA_VERSION)
+
+	var populated_state := GameState.new()
+	populated_state.player_level = 7
+	populated_state.experience = 640
+	populated_state.inventory.add_item(&"ashen_shard", 31, 99)
+	var restored_state := GameState.from_dictionary(populated_state.to_dictionary())
+	failures += _expect_equal("schema v2 save restores", restored_state != null, true)
+	if restored_state != null:
+		failures += _expect_equal("schema v2 preserves player level", restored_state.player_level, 7)
+		failures += _expect_equal("schema v2 preserves experience", restored_state.experience, 640)
+		failures += _expect_equal("schema v2 preserves inventory", restored_state.inventory.get_quantity(&"ashen_shard"), 31)
+
+	failures += _expect_equal("future save schema is rejected", GameState.from_dictionary({"schema_version": 999}) == null, true)
+
 	var base_stats := load("res://resources/characters/kael_base_stats.tres") as CharacterStatBlock
 	var loadout := load("res://resources/equipment/kael_starting_loadout.tres") as EquipmentLoadout
 	failures += _expect_equal("Kael base stats resource loads", base_stats != null, true)
