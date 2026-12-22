@@ -55,7 +55,7 @@ func _run_tests() -> void:
 
 	var snapshot := player.create_game_state()
 	var serialized := snapshot.to_dictionary()
-	failures += _expect("New saves use schema v10", int(serialized.get("schema_version", 0)), 11)
+	failures += _expect("New saves use schema v11", int(serialized.get("schema_version", 0)), 11)
 	var restored := player_scene.instantiate() as KaelController
 	root.add_child(restored)
 	failures += _expect("Player restores relationship snapshot", restored.restore_game_state(GameState.from_dictionary(serialized)), true)
