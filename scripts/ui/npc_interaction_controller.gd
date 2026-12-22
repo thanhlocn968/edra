@@ -206,7 +206,7 @@ func _refresh_dialogue() -> void:
 			action_button.text = "ACCEPT QUEST"
 			action_button.pressed.connect(_on_accept_pressed)
 		"active":
-			action_button.text = "CHOOSE AN OPTION" if active_node != null else "QUEST IN PROGRESS"
+			action_button.text = ("END OF DIALOGUE" if active_node.choices.is_empty() else "CHOOSE AN OPTION") if active_node != null else "QUEST IN PROGRESS"
 			action_button.disabled = true
 		"completed":
 			action_button.text = "TURN IN  /  CLAIM REWARD"
