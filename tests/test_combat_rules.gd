@@ -17,6 +17,9 @@ func _run_tests() -> void:
 	failures += _expect_equal("guard applies after defense mitigation", CombatRules.calculate_guarded_damage(12, 4, 0.60), 4)
 	failures += _expect_equal("guard cannot turn zero damage into damage", CombatRules.calculate_guarded_damage(0, 0, 0.60), 0)
 	failures += _expect_equal("guard reduction is capped below total immunity", CombatRules.calculate_guarded_damage(10, 0, 1.0), 1)
+	failures += _expect_equal("health percentage remains stable when max health changes", CharacterBuildRules.preserve_health_ratio(55, 110, 100), 50)
+	failures += _expect_equal("full health remains full after equipment changes", CharacterBuildRules.preserve_health_ratio(110, 110, 120), 120)
+	failures += _expect_equal("zero health remains zero after equipment changes", CharacterBuildRules.preserve_health_ratio(0, 110, 120), 0)
 
 	var base_stats := load("res://resources/characters/kael_base_stats.tres") as CharacterStatBlock
 	var loadout := load("res://resources/equipment/kael_starting_loadout.tres") as EquipmentLoadout
