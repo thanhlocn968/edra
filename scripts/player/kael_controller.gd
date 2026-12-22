@@ -2,6 +2,8 @@ extends CharacterBody2D
 class_name KaelController
 
 signal defeated
+signal quest_event_recorded(event_type: StringName, target_id: StringName, amount: int)
+signal quest_rewarded(quest_id: StringName)
 
 ## Greybox controller: manual movement plus autonomous target-and-attack behavior.
 @export var move_speed: float = 220.0
@@ -338,7 +340,13 @@ func add_experience(amount: int) -> int:
 	return levels_gained
 
 func record_quest_event(event_type: StringName, target_id: StringName, amount: int = 1) -> int:
-	return QuestProgressService.record_event(self, event_type, target_id, amount)
+	var gained := QuestProgressService.record_event(self, event_type, target_id, amount)
+	quest_event_recorded.emit(event_type, target_id, amount)
+	return gained
+
+func notify_quest_rewarded(quest_id: StringName) -> void:
+	if not quest_id.is_empty():
+		quest_rewarded.emit(quest_id)
 
 func has_claimed_quest(quest_id: StringName) -> bool:
 	return claimed_quest_ids.has(String(quest_id))

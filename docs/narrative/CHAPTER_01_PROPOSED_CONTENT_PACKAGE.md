@@ -13,7 +13,7 @@ This is the first complete structured content draft for the Chapter 01 vertical 
 - Dialogue graph for first contact, post-hunt response, Pilgrim introduction and the chapter's three-way decision.
 - Story-fact registry and per-NPC knowledge boundaries.
 - World-target registry for the damaged waymarker, echo site and three inscription traces.
-- Three proposed world-event records.
+- Five proposed world-event records, covering NPC meeting, inspectable discoveries, enemy defeat and quest completion.
 - Vietnamese and English localization source strings, with CI-enforced coverage for NPC role/motivation, quest titles/summaries, objective titles/descriptions, dialogue lines and choice labels.
 
 ## Proposed chapter route
@@ -43,7 +43,7 @@ The Godot test loads this proposal as JSON and checks:
 - Required locale catalog coverage and duplicate dialogue choice IDs.
 - Five-quest sequence and all three decision outcomes.
 
-This file is deliberately stored under `proposals/`, not in the production manifest. The runtime loader is not pointed at it. The production manifest remains empty until the story owner approves the proposed material and a separate integration PR is authorized.
+This file is deliberately stored under `proposals/`, not in the production manifest. The production runtime is not pointed at it; only the opt-in proposal preview loads it. The production manifest remains empty until the story owner approves the proposed material and a separate integration PR is authorized.
 
 ## Next production tasks
 

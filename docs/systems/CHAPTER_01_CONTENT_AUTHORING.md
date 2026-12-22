@@ -26,7 +26,7 @@ An authored quest record carries:
 
 Dialogue nodes use stable `node_id`, `speaker_npc_id`, `text_key`, optional `required_fact_ids` and `revealed_fact_ids`, plus choices with stable `choice_id` and `text_key`. Empty `next_node_id` remains a terminal choice under the runtime contract.
 
-World-event authoring records use stable `event_id`, `content_status`, `trigger_type`, `target_type`, `target_id`, and optional fact requirements/revelations. They describe intended narrative/world hooks; this PR does not execute events or mutate runtime world state.
+World-event authoring records use stable `event_id`, `content_status`, `trigger_type`, `target_type`, `target_id`, and optional fact requirements/revelations. The opt-in preview executes `interact`, `defeat_enemy`, and `quest_completed` triggers for the supported NPC, world-target, enemy and quest targets.
 
 ## Validation
 
@@ -39,7 +39,7 @@ The authoring validator additionally checks:
 - Story-fact references used by dialogue and world events.
 - World-event IDs, trigger types, target types and target references.
 
-The authoring validator checks that fact IDs exist and that a speaker knows every fact required by their lines. Runtime story facts are stored per player in save schema v12, alongside one-shot triggered world event IDs. NPC dialogue nodes are blocked until their required facts exist and reveal their authored facts when displayed; inspectable world targets can reveal facts as well. WorldEventService now executes authored `interact` events for NPCs and inspectable world targets, checks required facts, reveals authored facts and persists each event ID exactly once. Other trigger types and a full narrative simulation remain future work.
+The authoring validator checks that fact IDs exist and that a speaker knows every fact required by their lines. Runtime story facts are stored per player in save schema v12, alongside one-shot triggered world event IDs. NPC dialogue nodes are blocked until their required facts exist and reveal their authored facts when displayed; inspectable world targets can reveal facts as well. WorldEventService executes authored NPC/world-target interactions, enemy defeats and quest completions, checks required facts, reveals authored facts and persists each event ID exactly once. Timed, regional, faction and offline triggers remain future work.
 
 ## Authoring rules
 
@@ -52,7 +52,7 @@ The authoring validator checks that fact IDs exist and that a speaker knows ever
 
 ## Runtime boundary
 
-`ChapterContentLoader.build_quest_catalog(manifest, locale)` converts validated quest data into existing runtime Resources. `build_npc_dialogue(npc_entry, localization, locale)` resolves NPC `text_key` and choice `text_key`, quest `display_name_key` / `narrative_summary_key`, and objective `title_key` / `description_key` into the existing Resource fields while preserving stable IDs and consequence dictionaries. Locale resolution uses the requested locale, then English, then an explicit fallback/key for diagnostics. This loader is a conversion utility; it does not activate proposal files or approve story canon. The authoring validator is a pre-production quality gate only. World-event records and broader NPC knowledge metadata remain authoring records; the story-fact service currently executes dialogue requirements/revelations and inspectable-target revelations. The Chapter 01 proposal remains outside the production manifest and is loaded only by its opt-in preview scene and headless validation tests.
+`ChapterContentLoader.build_quest_catalog(manifest, locale)` converts validated quest data into existing runtime Resources. `build_npc_dialogue(npc_entry, localization, locale)` resolves NPC `text_key` and choice `text_key`, quest `display_name_key` / `narrative_summary_key`, and objective `title_key` / `description_key` into the existing Resource fields while preserving stable IDs and consequence dictionaries. Locale resolution uses the requested locale, then English, then an explicit fallback/key for diagnostics. This loader is a conversion utility; it does not activate proposal files or approve story canon. The authoring validator is a pre-production quality gate only. Timed, regional, faction and offline world-event triggers and broader NPC knowledge metadata remain future work; supported event triggers are executed only by the opt-in preview. The Chapter 01 proposal remains outside the production manifest and is loaded only by its opt-in preview scene and headless validation tests.
 
 ## Save compatibility
 

@@ -33,7 +33,7 @@ The preview bootstraps only when the proposal JSON has `content_status = PROPOSE
 
 - NPC and environment visuals are greybox silhouettes. The PixelLab handoff remains a separate art-production brief.
 - This is a scene-level preview, not an approved Chapter 01 production integration.
-- The preview persists story facts and enforces dialogue prerequisites/revelations. It also executes the authored one-shot NPC meeting and inspectable-target world events, persisting event IDs so they cannot be applied repeatedly. Other trigger types and a full world-event scheduler are not implemented yet.
+- The preview persists story facts and enforces dialogue prerequisites/revelations. It also executes authored one-shot NPC meeting, inspectable-target, enemy-defeat and quest-completion events, persisting event IDs so they cannot be applied repeatedly. A general scheduler for timed, faction, regional or offline triggers is not implemented yet.
 - The prototype enemy remains the existing Ashen Husk implementation.
 - No final story canon is approved by launching this preview.
 - The preview scene does not replace the main scene and should not be merged into production without narrative and gameplay review.
