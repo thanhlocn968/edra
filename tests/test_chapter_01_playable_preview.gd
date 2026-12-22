@@ -52,6 +52,12 @@ func _run_tests() -> void:
 
 	var journal := world.get_node_or_null("QuestJournal") as QuestJournal
 	failures += _expect("Quest Journal receives all five proposal quests", journal._catalog.get_quests().size() if journal != null and journal._catalog != null else 0, 5)
+	var save_manager := world.get_node_or_null("SaveManager") as SaveManager
+	failures += _expect("Preview SaveManager exists", save_manager != null, true)
+	if save_manager != null:
+		failures += _expect("Preview uses isolated primary save", save_manager.save_path, "user://elyndra_ch01_proposal_preview_save.json")
+		failures += _expect("Preview uses isolated backup save", save_manager.backup_path, "user://elyndra_ch01_proposal_preview_save.backup.json")
+		failures += _expect("Preview uses isolated temporary save", save_manager.temp_path, "user://elyndra_ch01_proposal_preview_save.tmp")
 
 	var target_ids := {}
 	for node in get_nodes_in_group("quest_world_interactables"):
