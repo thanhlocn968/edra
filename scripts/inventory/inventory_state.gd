@@ -39,7 +39,7 @@ func remove_item(item_id: StringName, quantity: int = 1) -> bool:
 	return true
 
 func get_quantity(item_id: StringName) -> int:
-	return int(item_quantities.get(String(item_id), 0))
+	return int(item_quantities.get(String(item_id).strip_edges(), 0))
 
 func has_item(item_id: StringName, quantity: int = 1) -> bool:
 	return quantity > 0 and get_quantity(item_id) >= quantity
