@@ -92,7 +92,7 @@ static func record_event(player: Node, event_type: StringName, target_id: String
 	return gained
 
 ## Records one valid choice for the current dialogue node and stores its consequence flags.
-static func record_dialogue_choice(player: Node, quest: QuestDefinition, node_id: StringName, choice_id: StringName) -> bool:
+static func record_dialogue_choice(player: Node, quest: QuestDefinition, node_id: StringName, choice_id: StringName, speaker_npc_id: StringName = &"") -> bool:
 	if player == null or quest == null or node_id.is_empty() or choice_id.is_empty() or not _supports_progress(player):
 		return false
 	var progress: Dictionary = player.get("quest_progress")
@@ -134,6 +134,14 @@ static func record_dialogue_choice(player: Node, quest: QuestDefinition, node_id
 		if flag_value == null or flag_value is bool or flag_value is int or flag_value is float or flag_value is String:
 			flags[flag_key] = flag_value
 
+	# Apply authored relationship changes once, after the choice is fully validated.
+	for raw_npc_id in selected.relationship_changes.keys():
+		var affected_npc_id := speaker_npc_id if String(raw_npc_id) == "speaker" else StringName(String(raw_npc_id).strip_edges())
+		if affected_npc_id.is_empty():
+			continue
+		var delta_value: Variant = selected.relationship_changes[raw_npc_id]
+		if delta_value is int:
+			NPCRelationshipService.adjust_score(player, affected_npc_id, int(delta_value))
 	history.append({"node_id": String(node_id), "choice_id": String(choice_id)})
 	raw_state["choice_history"] = history
 	raw_state["consequence_flags"] = flags
