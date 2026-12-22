@@ -10,6 +10,8 @@ class_name QuestDialogueChoiceDefinition
 @export var relationship_changes: Dictionary = {}
 ## Integer independent diplomatic influence deltas keyed by stable faction IDs.
 @export var faction_influence_changes: Dictionary = {}
+## Persistent world facts changed by this choice. Values must be JSON-safe scalars.
+@export var world_state_changes: Dictionary = {}
 
 func is_valid() -> bool:
 	return not choice_id.is_empty() and not display_text.strip_edges().is_empty()
