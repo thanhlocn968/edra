@@ -173,7 +173,9 @@ func _refresh() -> void:
 	action_button.focus_mode = Control.FOCUS_NONE
 	match status:
 		"available":
-			action_button.text = "ACCEPT QUEST"
+			var can_accept: bool = QuestProgressService.can_start_quest(player, _quest)
+			action_button.text = "ACCEPT QUEST" if can_accept else "PREVIOUS QUEST REQUIRED"
+			action_button.disabled = not can_accept
 			action_button.pressed.connect(_on_accept_pressed)
 		"active":
 			action_button.text = "IN PROGRESS"

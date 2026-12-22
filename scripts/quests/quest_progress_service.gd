@@ -6,15 +6,21 @@ const STATUS_COMPLETED: String = "completed"
 const STATUS_REWARDED: String = "rewarded"
 
 ## Starts a quest once and snapshots objective metadata and counters into save-safe dictionaries.
-static func start_quest(player: Node, quest: QuestDefinition) -> bool:
-	if player == null or quest == null or quest.quest_id.is_empty():
+static func can_start_quest(player: Node, quest: QuestDefinition) -> bool:
+	if player == null or quest == null or quest.quest_id.is_empty() or not _supports_progress(player):
 		return false
-	if not _supports_progress(player):
+	var progress: Dictionary = player.get("quest_progress")
+	if progress.has(String(quest.quest_id)) or quest.objectives.is_empty():
+		return false
+	if not _dialogue_nodes_valid(quest) or not _prerequisites_valid(quest):
+		return false
+	return _prerequisites_met(player, quest)
+
+static func start_quest(player: Node, quest: QuestDefinition) -> bool:
+	if not can_start_quest(player, quest):
 		return false
 	var progress: Dictionary = player.get("quest_progress")
 	var key: String = String(quest.quest_id)
-	if progress.has(key) or quest.objectives.is_empty() or not _dialogue_nodes_valid(quest):
-		return false
 
 	var objectives: Dictionary = {}
 	for objective in quest.objectives:
@@ -155,6 +161,25 @@ static func get_consequence_flag(player: Node, quest_id: StringName, flag_id: St
 	if not flags is Dictionary:
 		return default_value
 	return flags.get(String(flag_id), default_value)
+
+static func _prerequisites_valid(quest: QuestDefinition) -> bool:
+	var seen: Dictionary = {}
+	for prerequisite_id in quest.prerequisite_quest_ids:
+		var key: String = String(prerequisite_id)
+		if key.is_empty() or prerequisite_id == quest.quest_id or seen.has(key):
+			return false
+		seen[key] = true
+	return true
+
+static func _prerequisites_met(player: Node, quest: QuestDefinition) -> bool:
+	if quest.prerequisite_quest_ids.is_empty():
+		return true
+	if not player.has_method("has_claimed_quest"):
+		return false
+	for prerequisite_id in quest.prerequisite_quest_ids:
+		if not bool(player.call("has_claimed_quest", prerequisite_id)):
+			return false
+	return true
 
 static func _dialogue_nodes_valid(quest: QuestDefinition) -> bool:
 	var node_ids: Dictionary = {}
