@@ -12,6 +12,8 @@ static func can_start_quest(player: Node, quest: QuestDefinition) -> bool:
 	var progress: Dictionary = player.get("quest_progress")
 	if progress.has(String(quest.quest_id)) or quest.objectives.is_empty():
 		return false
+	if player.has_method("has_claimed_quest") and bool(player.call("has_claimed_quest", quest.quest_id)):
+		return false
 	if not _dialogue_nodes_valid(quest) or not _prerequisites_valid(quest):
 		return false
 	return _prerequisites_met(player, quest)
