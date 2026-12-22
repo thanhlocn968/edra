@@ -115,3 +115,13 @@
 - Save schema advances to v10; older saves default to empty NPC dialogue history while preserving prior data.
 - Automated test covers pre-acceptance flow, Later, branch progression, relationship/world effects, duplicate-choice protection, save/load, and v9 migration.
 - No Chapter 01 narrative dialogue or canon was added.
+
+
+## Chapter 01 content validation foundation
+
+- Added a data-only Chapter 01 content manifest template with no approved story entries.
+- Added a reusable validator for stable IDs and cross-references among NPCs, quests, objectives, dialogue graphs, world targets, enemies, items, factions and world flags.
+- Validator detects missing references, duplicate IDs, invalid objective event targets, broken dialogue destinations and cyclic quest prerequisites.
+- Added automated fixtures for valid content, broken references, duplicate IDs, prerequisite cycles and the empty production template.
+- Added the validation test to Godot 4.8 CI.
+- This is an authoring/QA foundation only; no new NPC, quest, dialogue, faction or story canon is approved.
