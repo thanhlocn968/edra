@@ -66,6 +66,23 @@ func _run_tests() -> void:
 
 	failures += _expect_equal("future save schema is rejected", GameState.from_dictionary({"schema_version": 999}) == null, true)
 
+	var inventory_scene := load("res://scenes/ui/inventory_panel.tscn") as PackedScene
+	failures += _expect_equal("inventory panel scene loads", inventory_scene != null, true)
+
+	var kael_scene := load("res://scenes/player/kael.tscn") as PackedScene
+	failures += _expect_equal("Kael scene loads for inventory ownership checks", kael_scene != null, true)
+	if kael_scene != null:
+		var kael := kael_scene.instantiate() as KaelController
+		get_root().add_child(kael)
+		failures += _expect_equal("starting sword-cane is owned", kael.inventory.has_item(&"kael_sword_cane"), true)
+		failures += _expect_equal("starting trench coat is owned", kael.inventory.has_item(&"victorian_trench_coat"), true)
+		failures += _expect_equal("equipped sword-cane cannot be removed from ownership", kael.remove_inventory_item(&"kael_sword_cane"), false)
+		failures += _expect_equal("starting weapon can be unequipped", kael.unequip_slot(EquipmentDefinition.Slot.WEAPON), true)
+		failures += _expect_equal("unequipped sword-cane remains owned", kael.inventory.has_item(&"kael_sword_cane"), true)
+		failures += _expect_equal("unequipped sword-cane can be removed", kael.remove_inventory_item(&"kael_sword_cane"), true)
+		failures += _expect_equal("unowned sword-cane cannot be equipped", kael.equip_item(load("res://resources/equipment/kael_sword_cane.tres") as EquipmentDefinition), false)
+		kael.queue_free()
+
 	var base_stats := load("res://resources/characters/kael_base_stats.tres") as CharacterStatBlock
 	var loadout := load("res://resources/equipment/kael_starting_loadout.tres") as EquipmentLoadout
 	failures += _expect_equal("Kael base stats resource loads", base_stats != null, true)
