@@ -17,6 +17,12 @@ func _run_tests() -> void:
 	failures += _expect("Proposal preview bootstrap has no error", preview.get("_preview_error"), "")
 	var world := preview.get_node_or_null("PrototypeWorld") as Node2D
 	failures += _expect("Prototype world is present", world != null, true)
+	if world != null:
+		failures += _expect("Layered Ashen Wastes blockout is present", world.get_node_or_null("AshenWastesEnvironment") != null, true)
+		var old_background := world.get_node_or_null("Background") as CanvasItem
+		var old_ground_visual := world.get_node_or_null("GroundVisual") as CanvasItem
+		failures += _expect("Prototype flat background is hidden", old_background == null or not old_background.visible, true)
+		failures += _expect("Prototype flat ground visual is hidden", old_ground_visual == null or not old_ground_visual.visible, true)
 	if world == null:
 		preview.queue_free()
 		quit(1)
