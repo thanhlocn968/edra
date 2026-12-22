@@ -76,3 +76,11 @@ Equipment has data definitions and runtime equip/unequip methods, but there is n
 - Quest rewards are blocked until all defined objectives are complete and remain one-time claims.
 - Kael tracks level, current XP progress (100 × current level per next level), claimed quest IDs and active/completed/rewarded quest progress.
 - Save schema v5 persists quest objective progress and migrates v1–v4 saves forward.
+
+
+## Quest journal prototype
+- Press **J** to open the Quest Journal; the journal pauses world simulation and **J / Esc** closes it.
+- The journal can accept the provisional First Hunt quest and claim its reward after all objectives are complete.
+- The compact objective tracker appears in the upper-right while a quest is active or completed-but-unclaimed.
+- The tracker hides after the reward is claimed. Objective progress updates from enemy defeat and successful item pickup events.
+- First Hunt remains a technical example, not locked story canon. NPC quest givers, dialogue, branches and a full multi-quest catalog are future work.

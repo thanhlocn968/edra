@@ -28,7 +28,9 @@
 - [x] Quest rewards are gated until every defined objective is complete.
 - [x] Save schema v5 stores active/completed/rewarded objective progress and migrates v1–v4.
 - [x] Headless tests cover objective matching, multiple counters, completion gating, reward idempotency and save restoration.
-- [ ] Journal UI and objective tracker HUD.
+- [x] Quest Journal with accept/claim actions and pause-safe open/close behavior.
+- [x] Compact active-objective HUD with live objective counters and completion state.
+- [x] Headless UI tests for journal open/close, pause restoration, tracker visibility and reward flow.
 - [ ] NPC quest acceptance/turn-in dialogue and branching choices.
 - [ ] Runtime validation in a Windows Godot 4.8 graphical build.
 
@@ -41,13 +43,13 @@
 
 ## Current limitations
 - Character visuals and combat feedback remain greybox; final PixelLab pixel art is not integrated.
-- The objective tracker API is implemented, but no quest journal, HUD tracker, NPC quest giver or dialogue hand-in UI exists yet.
+- Quest Journal and objective HUD are implemented for the provisional First Hunt. NPC quest giver, dialogue hand-in UI and a full quest catalog remain future work.
 - Quest branches, narrative consequences, companion arcs, bosses, crafting and advanced world simulation remain future milestones.
 - Windows graphical runtime, collision tuning, animation quality and save recovery still require validation.
 - Freeze World remains in effect: no simulation advances while the application is closed.
 
 ## Next implementation priorities
-1. Add a quest journal and compact active-objective HUD.
-2. Add NPC quest acceptance and turn-in interaction, then branch/choice support.
-3. Add narrative quest definitions for Chapter 1 after the story route is reviewed.
+1. Add NPC quest acceptance and turn-in interaction, then branch/choice support.
+2. Build the Chapter 1 narrative quest chain after the story route is reviewed.
+3. Add quest prerequisites, faction/relationship consequences and branching outcomes.
 4. Validate the integrated vertical slice in a Windows Godot 4.8 build.
