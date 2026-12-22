@@ -37,6 +37,7 @@ func _ready() -> void:
 	_configure_world_targets()
 	_configure_pilgrim()
 	_configure_journal()
+	_configure_preview_save_manager()
 	_configure_title()
 
 func _process(_delta: float) -> void:
@@ -208,6 +209,15 @@ func _configure_journal() -> void:
 	var journal := _world.get_node_or_null("QuestJournal") as QuestJournal
 	if journal != null:
 		journal._catalog = _all_catalog
+
+func _configure_preview_save_manager() -> void:
+	var save_manager := _world.get_node_or_null("SaveManager") as SaveManager
+	if save_manager == null:
+		_fail_preview("Preview SaveManager is missing; save isolation cannot be guaranteed.")
+		return
+	save_manager.save_path = "user://elyndra_ch01_proposal_preview_save.json"
+	save_manager.backup_path = "user://elyndra_ch01_proposal_preview_save.backup.json"
+	save_manager.temp_path = "user://elyndra_ch01_proposal_preview_save.tmp"
 
 func _configure_title() -> void:
 	var label := _world.get_node_or_null("WorldLabel") as Label
