@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "description": "Chapter 01 PixelLab handoff manifest. Planned entries are specifications, not generated assets.",
+  "assets": [
+    {
+      "id": "ENV_ASH_TILESET_01",
+      "path": "assets/chapter_01/environment/ENV_ASH_TILESET_01.png",
+      "kind": "tileset",
+      "status": "planned",
+      "width": 512,
+      "height": 512,
+      "alpha_required": true,
+      "grid_size": 16
+    },
+    {
+      "id": "CHR_SCOUT_IDLE",
+      "path": "assets/chapter_01/characters/CHR_SCOUT_IDLE.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 256,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [64, 64],
+      "frame_count": 4,
+      "fps": 6
+    },
+    {
+      "id": "CHR_PILGRIM_IDLE",
+      "path": "assets/chapter_01/characters/CHR_PILGRIM_IDLE.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 256,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [64, 64],
+      "frame_count": 4,
+      "fps": 6
+    },
+    {
+      "id": "ENM_ASH_HUSK_IDLE",
+      "path": "assets/chapter_01/enemies/ENM_ASH_HUSK_IDLE.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 256,
+      "height": 64,
+      "alpha_required": true,
+      "frame_size": [64, 64],
+      "frame_count": 4,
+      "fps": 7
+    },
+    {
+      "id": "PRP_DAMAGED_WAYMARKER",
+      "path": "assets/chapter_01/props/PRP_DAMAGED_WAYMARKER.png",
+      "kind": "sprite",
+      "status": "planned",
+      "width": 64,
+      "height": 64,
+      "alpha_required": true
+    },
+    {
+      "id": "PRP_ECHO_SITE",
+      "path": "assets/chapter_01/props/PRP_ECHO_SITE.png",
+      "kind": "sprite",
+      "status": "planned",
+      "width": 64,
+      "height": 64,
+      "alpha_required": true
+    },
+    {
+      "id": "VFX_INSPECT_EMBER",
+      "path": "assets/chapter_01/vfx/VFX_INSPECT_EMBER.png",
+      "kind": "animation",
+      "status": "planned",
+      "width": 128,
+      "height": 32,
+      "alpha_required": true,
+      "frame_size": [32, 32],
+      "frame_count": 4,
+      "fps": 10
+    }
+  ]
+}
