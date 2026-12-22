@@ -164,6 +164,8 @@ func _refresh_dialogue() -> void:
 	match status:
 		"available":
 			dialogue.text = _active_giver.greeting + "\n\n" + quest.description
+			if not QuestProgressService.can_start_quest(player, quest):
+				dialogue.text = "This request is not available yet. Complete the earlier work first."
 		"active":
 			dialogue.text = active_node.speaker_text if active_node != null else _active_giver.active_quest_line
 		"completed":
@@ -203,7 +205,9 @@ func _refresh_dialogue() -> void:
 	action_button.focus_mode = Control.FOCUS_NONE
 	match status:
 		"available":
-			action_button.text = "ACCEPT QUEST"
+			var can_accept: bool = QuestProgressService.can_start_quest(player, quest)
+			action_button.text = "ACCEPT QUEST" if can_accept else "PREVIOUS QUEST REQUIRED"
+			action_button.disabled = not can_accept
 			action_button.pressed.connect(_on_accept_pressed)
 		"active":
 			action_button.text = ("END OF DIALOGUE" if active_node.choices.is_empty() else "CHOOSE AN OPTION") if active_node != null else "QUEST IN PROGRESS"
