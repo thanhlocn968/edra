@@ -2,9 +2,9 @@ extends CanvasLayer
 class_name QuestJournal
 
 const JOURNAL_ACTION: StringName = &"elyndra_quest_journal"
-const FIRST_HUNT_PATH: String = "res://resources/quests/ashen_wastes_first_hunt.tres"
+const QUEST_CATALOG_PATH: String = "res://resources/quests/ashen_wastes_prototype_catalog.tres"
 
-var _quest: QuestDefinition
+var _catalog: QuestCatalog
 var _overlay: Control
 var _panel: PanelContainer
 var _content: VBoxContainer
@@ -14,7 +14,7 @@ var _was_tree_paused: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_quest = load(FIRST_HUNT_PATH) as QuestDefinition
+	_catalog = load(QUEST_CATALOG_PATH) as QuestCatalog
 	_ensure_input()
 	_build_panel()
 
@@ -55,25 +55,30 @@ func _build_panel() -> void:
 
 	_panel = PanelContainer.new()
 	_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_panel.offset_left = -270.0
-	_panel.offset_top = -250.0
-	_panel.offset_right = 270.0
-	_panel.offset_bottom = 250.0
+	_panel.offset_left = -300.0
+	_panel.offset_top = -270.0
+	_panel.offset_right = 300.0
+	_panel.offset_bottom = 270.0
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.045, 0.035, 0.05, 0.99)
 	style.border_color = Color(0.48, 0.34, 0.27, 1.0)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(5)
-	style.content_margin_left = 20.0
-	style.content_margin_right = 20.0
-	style.content_margin_top = 18.0
-	style.content_margin_bottom = 18.0
+	style.content_margin_left = 18.0
+	style.content_margin_right = 18.0
+	style.content_margin_top = 16.0
+	style.content_margin_bottom = 16.0
 	_panel.add_theme_stylebox_override("panel", style)
 	_overlay.add_child(_panel)
 
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_panel.add_child(scroll)
 	_content = VBoxContainer.new()
-	_content.add_theme_constant_override("separation", 12)
-	_panel.add_child(_content)
+	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_content.add_theme_constant_override("separation", 10)
+	scroll.add_child(_content)
 	_overlay.visible = false
 
 func _open_journal() -> void:
@@ -112,34 +117,65 @@ func _refresh() -> void:
 	close_button.focus_mode = Control.FOCUS_NONE
 	close_button.pressed.connect(_close_journal)
 	header.add_child(close_button)
-
-	var divider := HSeparator.new()
-	_content.add_child(divider)
-
-	if _quest == null:
-		_add_body_label("QUEST DATA UNAVAILABLE", Color(0.85, 0.55, 0.48))
-		return
+	_content.add_child(HSeparator.new())
 
 	var player := _find_player()
 	if player == null:
 		_add_body_label("PLAYER DATA UNAVAILABLE", Color(0.85, 0.55, 0.48))
 		return
+	if _catalog == null or _catalog.get_quests().is_empty():
+		_add_body_label("QUEST DATA UNAVAILABLE", Color(0.85, 0.55, 0.48))
+		return
 
-	var quest_id: String = String(_quest.quest_id)
-	var all_progress: Dictionary = player.get("quest_progress")
-	var state: Variant = all_progress.get(quest_id, {})
+	var progress: Dictionary = player.get("quest_progress")
+	var active_count := 0
+	var completed_count := 0
+	var claimed_count := 0
+	for quest in _catalog.get_quests():
+		var state: Variant = progress.get(String(quest.quest_id), {})
+		var has_progress: bool = state is Dictionary and not state.is_empty()
+		var status: String = String(state.get("status", "")) if has_progress else "available"
+		if status == "active":
+			active_count += 1
+		elif status == "completed":
+			completed_count += 1
+		elif status == "rewarded" or player.has_claimed_quest(quest.quest_id):
+			claimed_count += 1
+
+	_add_body_label("ACTIVE %d    READY TO CLAIM %d    CLAIMED %d" % [active_count, completed_count, claimed_count], Color(0.72, 0.68, 0.64), 10)
+	_content.add_child(HSeparator.new())
+
+	for quest in _catalog.get_quests():
+		_add_quest_entry(player, quest, progress)
+		_content.add_child(HSeparator.new())
+
+	_status_label = Label.new()
+	_status_label.text = "JOURNAL UPDATED"
+	_status_label.add_theme_font_size_override("font_size", 10)
+	_status_label.add_theme_color_override("font_color", Color(0.62, 0.68, 0.61))
+	_content.add_child(_status_label)
+
+func _add_quest_entry(player: Node, quest: QuestDefinition, progress: Dictionary) -> void:
+	var state: Variant = progress.get(String(quest.quest_id), {})
 	var has_progress: bool = state is Dictionary and not state.is_empty()
 	var status: String = String(state.get("status", "")) if has_progress else "available"
+	var unlocked: bool = status != "available" or QuestProgressService.can_start_quest(player, quest)
+	if status == "available" and not unlocked:
+		status = "locked"
 
-	_add_body_label(_quest.display_name.to_upper(), Color(0.91, 0.82, 0.68), 18)
-	_add_body_label(_quest.description, Color(0.72, 0.68, 0.64))
-	_add_body_label("ASHEN WASTES  /  CHAPTER 01 PROTOTYPE", Color(0.62, 0.56, 0.52), 10)
+	var title := Label.new()
+	title.text = quest.display_name.to_upper() + "  [" + status.to_upper() + "]"
+	title.add_theme_font_size_override("font_size", 15)
+	title.add_theme_color_override("font_color", Color(0.91, 0.82, 0.68) if status != "locked" else Color(0.58, 0.53, 0.50))
+	_content.add_child(title)
+	_add_body_label(quest.description, Color(0.72, 0.68, 0.64), 12)
 
-	var objective_heading := Label.new()
-	objective_heading.text = "OBJECTIVES"
-	objective_heading.add_theme_color_override("font_color", Color(0.86, 0.69, 0.46))
-	objective_heading.add_theme_font_size_override("font_size", 12)
-	_content.add_child(objective_heading)
+	if status == "locked":
+		var requirements: Array[String] = []
+		for prerequisite_id in quest.prerequisite_quest_ids:
+			var prerequisite := _catalog.get_quest(prerequisite_id)
+			requirements.append(prerequisite.display_name if prerequisite != null else String(prerequisite_id))
+		_add_body_label("REQUIRES CLAIMED: " + ", ".join(requirements), Color(0.78, 0.61, 0.48), 10)
 
 	if has_progress:
 		var objectives: Variant = state.get("objectives", {})
@@ -160,57 +196,48 @@ func _refresh() -> void:
 				progress_bar.max_value = required
 				progress_bar.value = current
 				progress_bar.show_percentage = false
-				progress_bar.custom_minimum_size = Vector2(0, 10)
+				progress_bar.custom_minimum_size = Vector2(0, 8)
 				_content.add_child(progress_bar)
-	else:
-		for objective in _quest.objectives:
-			if objective != null:
-				_add_body_label("• " + objective.title, Color(0.83, 0.79, 0.72))
 
-	_add_body_label("REWARD  |  %d ASHEN SHARDS  +  %d XP" % [_quest.reward_item_quantity, _quest.experience_reward], Color(0.82, 0.68, 0.46))
-
-	var action_button := Button.new()
-	action_button.focus_mode = Control.FOCUS_NONE
+	_add_body_label("REWARD  |  %d ASHEN SHARDS  +  %d XP" % [quest.reward_item_quantity, quest.experience_reward], Color(0.82, 0.68, 0.46), 10)
+	var action := Button.new()
+	action.focus_mode = Control.FOCUS_NONE
 	match status:
 		"available":
-			var can_accept: bool = QuestProgressService.can_start_quest(player, _quest)
-			action_button.text = "ACCEPT QUEST" if can_accept else "PREVIOUS QUEST REQUIRED"
-			action_button.disabled = not can_accept
-			action_button.pressed.connect(_on_accept_pressed)
+			action.text = "ACCEPT QUEST" if unlocked else "PREVIOUS QUEST REQUIRED"
+			action.disabled = not unlocked
+			action.pressed.connect(_on_accept_pressed.bind(quest))
 		"active":
-			action_button.text = "IN PROGRESS"
-			action_button.disabled = true
+			action.text = "IN PROGRESS"
+			action.disabled = true
 		"completed":
-			action_button.text = "CLAIM REWARD"
-			action_button.pressed.connect(_on_claim_pressed)
+			action.text = "CLAIM REWARD"
+			action.pressed.connect(_on_claim_pressed.bind(quest))
 		"rewarded":
-			action_button.text = "REWARD CLAIMED"
-			action_button.disabled = true
+			action.text = "REWARD CLAIMED"
+			action.disabled = true
+		"locked":
+			action.text = "LOCKED"
+			action.disabled = true
 		_:
-			action_button.text = "UNAVAILABLE"
-			action_button.disabled = true
-	_content.add_child(action_button)
+			action.text = "UNAVAILABLE"
+			action.disabled = true
+	_content.add_child(action)
 
-	_status_label = Label.new()
-	_status_label.text = "JOURNAL UPDATED"
-	_status_label.add_theme_font_size_override("font_size", 10)
-	_status_label.add_theme_color_override("font_color", Color(0.62, 0.68, 0.61))
-	_content.add_child(_status_label)
-
-func _on_accept_pressed() -> void:
+func _on_accept_pressed(quest: QuestDefinition) -> void:
 	var player := _find_player()
-	if player == null or _quest == null:
+	if player == null or quest == null:
 		return
-	var accepted: bool = QuestProgressService.start_quest(player, _quest)
+	var accepted: bool = QuestProgressService.start_quest(player, quest)
 	_refresh()
 	if _status_label != null:
 		_status_label.text = "QUEST ACCEPTED" if accepted else "QUEST COULD NOT BE ACCEPTED"
 
-func _on_claim_pressed() -> void:
+func _on_claim_pressed(quest: QuestDefinition) -> void:
 	var player := _find_player()
-	if player == null or _quest == null:
+	if player == null or quest == null:
 		return
-	var claimed: bool = QuestRewardService.grant_reward(player, _quest)
+	var claimed: bool = QuestRewardService.grant_reward(player, quest)
 	_refresh()
 	if _status_label != null:
 		_status_label.text = "REWARD CLAIMED" if claimed else "REWARD NOT AVAILABLE"
