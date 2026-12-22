@@ -73,7 +73,7 @@ func _run_tests() -> void:
 	failures += _expect("Schema v9 migrates to v10", legacy != null, true)
 	if legacy != null:
 		failures += _expect("Legacy v9 gets empty NPC dialogue history", legacy.npc_dialogue_progress.is_empty(), true)
-		failures += _expect("Legacy v9 world flags survive migration", WorldStateService.get_flag_from_dictionary_for_test(legacy.world_state_flags) if false else legacy.world_state_flags.get("legacy_fact"), true)
+		failures += _expect("Legacy v9 world flags survive migration", legacy.world_state_flags.get("legacy_fact"), true)
 
 	player.queue_free()
 	giver.queue_free()
