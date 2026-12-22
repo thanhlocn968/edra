@@ -2,6 +2,7 @@ extends SceneTree
 
 const RuntimeValidator = preload("res://scripts/narrative/chapter_content_validator.gd")
 const AuthoringValidator = preload("res://scripts/narrative/chapter_content_authoring_validator.gd")
+const ContentLoader = preload("res://scripts/narrative/chapter_content_loader.gd")
 
 func _initialize() -> void:
 	call_deferred("_run_tests")
@@ -35,6 +36,25 @@ func _run_tests() -> void:
 	failures += _expect("Chapter proposal contains five main quests", quest_ids.size() == 5, true)
 	failures += _expect("Final decision has three distinct outcomes", _decision_count(proposal) == 3, true)
 
+	var scout := _find_npc(proposal, "ch01.scout")
+	var scout_dialogue_vi := ContentLoader.build_npc_dialogue(scout, proposal.get("localization", {}), "vi")
+	failures += _expect("Vietnamese Scout dialogue builds as typed resources", scout_dialogue_vi.size(), 5)
+	if not scout_dialogue_vi.is_empty():
+		failures += _expect("Vietnamese speaker line resolves from localization key", scout_dialogue_vi[0].speaker_text, "Dừng lại. Tro bụi mang âm thanh đi xa hơn ngươi tưởng.")
+		failures += _expect("Vietnamese choice label resolves from localization key", scout_dialogue_vi[0].choices[0].display_text, "Ta tự lo được.")
+
+	var scout_dialogue_en := ContentLoader.build_npc_dialogue(scout, proposal.get("localization", {}), "en")
+	if not scout_dialogue_en.is_empty():
+		failures += _expect("English speaker line resolves from localization key", scout_dialogue_en[0].speaker_text, "Stop there. Ash carries sound farther than you think.")
+
+	var pilgrim := _find_npc(proposal, "ch01.pilgrim")
+	var pilgrim_dialogue := ContentLoader.build_npc_dialogue(pilgrim, proposal.get("localization", {}), "vi")
+	var decision := _find_dialogue_node(pilgrim_dialogue, "witness_burden_decision")
+	failures += _expect("Pilgrim decision node loads", decision != null, true)
+	if decision != null and decision.choices.size() == 3:
+		failures += _expect("Localized choice preserves relationship consequence", decision.choices[0].relationship_changes.get("ch01.pilgrim", 0), 8)
+		failures += _expect("Localized choice preserves world disposition", decision.choices[0].world_state_changes.get("ch01.fragment.disposition", ""), "disclosed")
+
 	var missing_translation: Dictionary = proposal.duplicate(true)
 	missing_translation["localization"]["vi"].erase("ch01.dialogue.scout.first_contact")
 	failures += _expect("Missing Vietnamese dialogue translation is reported", _contains(AuthoringValidator.validate_authoring_package(missing_translation), "localization key ch01.dialogue.scout.first_contact"), true)
@@ -52,6 +72,18 @@ func _run_tests() -> void:
 	else:
 		push_error("Chapter 01 proposed story content tests failed: %d" % failures)
 	quit(1 if failures > 0 else 0)
+
+func _find_npc(proposal: Dictionary, npc_id: String) -> Dictionary:
+	for npc in proposal.get("npcs", []):
+		if str(npc.get("npc_id", "")) == npc_id:
+			return npc
+	return {}
+
+func _find_dialogue_node(nodes: Array[QuestDialogueNodeDefinition], node_id: String) -> QuestDialogueNodeDefinition:
+	for node in nodes:
+		if String(node.node_id) == node_id:
+			return node
+	return null
 
 func _all_status(entries: Array) -> bool:
 	for entry in entries:

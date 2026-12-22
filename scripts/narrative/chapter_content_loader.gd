@@ -1,15 +1,16 @@
 extends RefCounted
 class_name ChapterContentLoader
 
-## Converts the validated JSON authoring manifest into the existing runtime Resources.
-## It does not create scenes, spawn NPCs, or approve narrative canon.
+## Converts validated chapter data into existing runtime Resources.
+## It does not create scenes, spawn NPCs, execute world events, or approve canon.
 
 const Validator = preload("res://scripts/narrative/chapter_content_validator.gd")
 
-static func build_quest_catalog(manifest: Dictionary) -> QuestCatalog:
+static func build_quest_catalog(manifest: Dictionary, locale: String = "en") -> QuestCatalog:
 	if not Validator.validate_manifest(manifest).is_empty():
 		return null
 	var catalog := QuestCatalog.new()
+	var localization: Dictionary = _as_dictionary(manifest.get("localization", {}))
 	for raw_quest in manifest.get("quests", []):
 		var quest := QuestDefinition.new()
 		quest.quest_id = StringName(str(raw_quest.get("quest_id", "")))
@@ -30,27 +31,27 @@ static func build_quest_catalog(manifest: Dictionary) -> QuestCatalog:
 			objective.description = str(raw_objective.get("description", ""))
 			objective.required_count = int(raw_objective.get("required_count", 1))
 			quest.objectives.append(objective)
-		quest.dialogue_nodes = _build_dialogue_nodes(raw_quest.get("dialogue_nodes", []))
+		quest.dialogue_nodes = _build_dialogue_nodes(raw_quest.get("dialogue_nodes", []), localization, locale)
 		catalog.quests.append(quest)
 	return catalog
 
-static func build_npc_dialogue(npc_entry: Dictionary) -> Array[QuestDialogueNodeDefinition]:
-	return _build_dialogue_nodes(npc_entry.get("dialogue_nodes", []))
+static func build_npc_dialogue(npc_entry: Dictionary, localization: Dictionary = {}, locale: String = "en") -> Array[QuestDialogueNodeDefinition]:
+	return _build_dialogue_nodes(npc_entry.get("dialogue_nodes", []), localization, locale)
 
-static func _build_dialogue_nodes(raw_nodes: Array) -> Array[QuestDialogueNodeDefinition]:
+static func _build_dialogue_nodes(raw_nodes: Array, localization: Dictionary = {}, locale: String = "en") -> Array[QuestDialogueNodeDefinition]:
 	var nodes: Array[QuestDialogueNodeDefinition] = []
 	for raw_node in raw_nodes:
 		if not raw_node is Dictionary:
 			continue
 		var node := QuestDialogueNodeDefinition.new()
 		node.node_id = StringName(str(raw_node.get("node_id", "")))
-		node.speaker_text = str(raw_node.get("speaker_text", ""))
+		node.speaker_text = _resolve_text(raw_node.get("text_key", ""), localization, locale, str(raw_node.get("speaker_text", "")))
 		for raw_choice in raw_node.get("choices", []):
 			if not raw_choice is Dictionary:
 				continue
 			var choice := QuestDialogueChoiceDefinition.new()
 			choice.choice_id = StringName(str(raw_choice.get("choice_id", "")))
-			choice.display_text = str(raw_choice.get("display_text", ""))
+			choice.display_text = _resolve_text(raw_choice.get("text_key", ""), localization, locale, str(raw_choice.get("display_text", "")))
 			choice.next_node_id = StringName(str(raw_choice.get("next_node_id", "")))
 			choice.consequence_flags = _dictionary_copy(raw_choice.get("consequence_flags", {}))
 			choice.relationship_changes = _dictionary_copy(raw_choice.get("relationship_changes", {}))
@@ -60,5 +61,20 @@ static func _build_dialogue_nodes(raw_nodes: Array) -> Array[QuestDialogueNodeDe
 		nodes.append(node)
 	return nodes
 
+static func _resolve_text(key_value: Variant, localization: Dictionary, locale: String, fallback: String) -> String:
+	var key := str(key_value)
+	if key.is_empty():
+		return fallback
+	var preferred: Dictionary = _as_dictionary(localization.get(locale, {}))
+	if preferred.has(key) and not str(preferred[key]).strip_edges().is_empty():
+		return str(preferred[key])
+	var english: Dictionary = _as_dictionary(localization.get("en", {}))
+	if english.has(key) and not str(english[key]).strip_edges().is_empty():
+		return str(english[key])
+	return fallback if not fallback.is_empty() else key
+
 static func _dictionary_copy(value: Variant) -> Dictionary:
 	return value.duplicate(true) if value is Dictionary else {}
+
+static func _as_dictionary(value: Variant) -> Dictionary:
+	return value if value is Dictionary else {}
