@@ -67,7 +67,7 @@ func _run_tests() -> void:
 
 	var snapshot := player.create_game_state()
 	var serialized := snapshot.to_dictionary()
-	failures += _expect("Story fact save uses schema v11", int(serialized.get("schema_version", 0)), 11)
+	failures += _expect("Story fact save uses schema v12", int(serialized.get("schema_version", 0)), 12)
 	var restored_state := GameState.from_dictionary(serialized)
 	failures += _expect("Story fact snapshot deserializes", restored_state != null, true)
 	var restored_player := player_scene.instantiate() as KaelController
@@ -77,9 +77,10 @@ func _run_tests() -> void:
 	failures += _expect("Quest dialogue progress survives save/load", restored_player.quest_progress.has("fact_gated_quest"), true)
 
 	var legacy_v10 := GameState.from_dictionary({"schema_version": 10, "player_health": 65, "npc_dialogue_progress": {"old_npc": {"completed": true}}})
-	failures += _expect("Schema v10 save migrates to current story-fact schema", legacy_v10 != null and legacy_v10.schema_version == 11, true)
+	failures += _expect("Schema v10 save migrates to current world-event schema", legacy_v10 != null and legacy_v10.schema_version == 12, true)
 	if legacy_v10 != null:
 		failures += _expect("Legacy save starts with an empty story fact registry", legacy_v10.story_fact_ids.is_empty(), true)
+		failures += _expect("Legacy save starts with no triggered world events", legacy_v10.world_event_ids.is_empty(), true)
 
 	player.queue_free()
 	restored_player.queue_free()

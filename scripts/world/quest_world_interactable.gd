@@ -1,6 +1,8 @@
 extends Node2D
 class_name QuestWorldInteractable
 
+signal interacted(player: Node, target_id: StringName)
+
 @export var target_id: StringName = &"damaged_waymarker"
 @export var display_name: String = "Damaged Waymarker (Prototype)"
 @export_range(24.0, 160.0, 4.0) var interaction_radius: float = 64.0
@@ -33,6 +35,7 @@ func interact(player: Node) -> bool:
 	player.call("record_quest_event", &"interact", target_id)
 	StoryFactService.reveal_facts(player, reveal_story_fact_ids)
 	WorldStateService.apply_changes(player, world_state_changes_on_interact)
+	interacted.emit(player, target_id)
 	queue_redraw()
 	return true
 

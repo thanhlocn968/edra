@@ -62,6 +62,9 @@ jobs:
       - name: Run persistent story fact and save migration tests
         run: godot --headless --path . --script res://tests/test_story_facts.gd
 
+      - name: Run one-shot world event and save migration tests
+        run: godot --headless --path . --script res://tests/test_world_events.gd
+
       - name: Run independent faction influence tests
         run: godot --headless --path . --script res://tests/test_faction_influence.gd
 

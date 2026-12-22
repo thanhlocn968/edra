@@ -1,6 +1,8 @@
 extends Area2D
 class_name QuestGiver
 
+signal conversation_started(player: Node, npc_id: StringName)
+
 @export var npc_id: StringName = &"wasteland_scout_prototype"
 @export var npc_name: String = "Wasteland Scout (Prototype)"
 @export_multiline var greeting: String = "The Ashen Wastes are not kind to the unprepared."

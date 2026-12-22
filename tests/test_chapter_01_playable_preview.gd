@@ -38,6 +38,11 @@ func _run_tests() -> void:
 		failures += _expect("Scout conversation can begin without prior facts", NPCDialogueProgressService.begin(player, scout.npc_id, scout.pre_acceptance_dialogue), true)
 		NPCDialogueProgressService.get_current_node(player, scout.npc_id, scout.pre_acceptance_dialogue)
 		failures += _expect("Scout dialogue reveals Ashen Husk fact", StoryFactService.has_fact(player, &"fact_ashen_husk_hunts_near_marker"), true)
+		scout.conversation_started.emit(player, scout.npc_id)
+		failures += _expect("Scout meeting world event is recorded", WorldEventService.has_triggered(player, &"ch01_event_scout_met"), true)
+		var triggered_before_repeat := player.world_event_ids.size()
+		scout.conversation_started.emit(player, scout.npc_id)
+		failures += _expect("Repeated Scout conversation does not duplicate world event", player.world_event_ids.size(), triggered_before_repeat)
 
 	var journal := world.get_node_or_null("QuestJournal") as QuestJournal
 	failures += _expect("Quest Journal receives all five proposal quests", journal._catalog.get_quests().size() if journal != null and journal._catalog != null else 0, 5)
@@ -78,6 +83,7 @@ func _run_tests() -> void:
 		failures += _expect("Echo site advances Quest 3", (target_ids["ch01.echo_site"] as QuestWorldInteractable).interact(player), true)
 		failures += _expect("Echo site reveals broken voice fact", StoryFactService.has_fact(player, &"fact_echo_contains_a_broken_voice"), true)
 		failures += _expect("Echo site reveals memory-bearing fragment fact", StoryFactService.has_fact(player, &"fact_fragment_is_memory_bearing"), true)
+		failures += _expect("Echo world event is recorded after its prerequisite fact", WorldEventService.has_triggered(player, &"ch01_event_echo_heard"), true)
 		failures += _expect("Quest 3 reward can be claimed", QuestRewardService.grant_reward(player, q3), true)
 
 		failures += _expect("Quest 4 starts after the echo", QuestProgressService.start_quest(player, q4), true)
@@ -85,6 +91,7 @@ func _run_tests() -> void:
 			failures += _expect("Quest 4 trace advances: " + target_id, (target_ids[target_id] as QuestWorldInteractable).interact(player), true)
 			if target_id == "ch01.inscription_trace_a":
 				failures += _expect("First inscription trace reveals missing name fact", StoryFactService.has_fact(player, &"fact_inscription_name_is_missing"), true)
+				failures += _expect("Inscription world event is recorded", WorldEventService.has_triggered(player, &"ch01_event_inscription_examined"), true)
 				failures += _expect("Pilgrim conversation unlocks after inscription evidence", NPCDialogueProgressService.begin(player, pilgrim.npc_id, pilgrim.pre_acceptance_dialogue), true)
 				var first_pilgrim_node := NPCDialogueProgressService.get_current_node(player, pilgrim.npc_id, pilgrim.pre_acceptance_dialogue)
 				failures += _expect("Pilgrim first line reveals record-seeking fact", StoryFactService.has_fact(player, &"fact_pilgrim_seeks_a_record"), true)

@@ -23,6 +23,7 @@ var _world: Node2D
 var _all_catalog: QuestCatalog
 var _hunt_enemy_spawned: bool = false
 var _preview_error: String = ""
+var _world_events: Array = []
 
 func _ready() -> void:
 	_world = get_node_or_null("PrototypeWorld") as Node2D
@@ -52,6 +53,7 @@ func _load_and_bind_proposal() -> bool:
 		_fail_preview("Chapter 01 proposal JSON is malformed.")
 		return false
 	var proposal: Dictionary = parsed
+	_world_events = proposal.get("world_events", []).duplicate(true)
 	if str(proposal.get("content_status", "")) != "PROPOSED_NOT_RUNTIME":
 		_fail_preview("Preview refused content without PROPOSED_NOT_RUNTIME status.")
 		return false
@@ -82,6 +84,7 @@ func _load_and_bind_proposal() -> bool:
 	scout.quest_catalog = _catalog_for_ids(_all_catalog, SCOUT_QUEST_IDS)
 	scout.quest = null
 	scout.pre_acceptance_dialogue = ContentLoader.build_npc_dialogue(scout_data, proposal.get("localization", {}), locale)
+	scout.conversation_started.connect(_on_npc_conversation_started)
 
 	var marker := _world.get_node_or_null("DamagedWaymarker") as QuestWorldInteractable
 	if marker == null:
@@ -89,6 +92,7 @@ func _load_and_bind_proposal() -> bool:
 		return false
 	marker.target_id = &"ch01.damaged_waymarker"
 	marker.display_name = "Damaged Waymarker"
+	marker.interacted.connect(_on_world_target_interacted)
 	return true
 
 func _configure_pilgrim() -> void:
@@ -115,6 +119,7 @@ func _configure_pilgrim() -> void:
 	pilgrim.completed_quest_line = "A choice has been made. Its meaning will outlast this conversation."
 	pilgrim.quest_catalog = _catalog_for_ids(_all_catalog, PILGRIM_QUEST_IDS)
 	pilgrim.quest = null
+	pilgrim.conversation_started.connect(_on_npc_conversation_started)
 	var all_dialogue := ContentLoader.build_npc_dialogue(pilgrim_data, proposal.get("localization", {}), _preferred_locale())
 	if all_dialogue.size() >= 2:
 		pilgrim.pre_acceptance_dialogue = [all_dialogue[0], all_dialogue[1]]
@@ -144,7 +149,14 @@ func _configure_world_targets() -> void:
 			reveal_ids.append(StringName(str(raw_fact_id)))
 		target.reveal_story_fact_ids = reveal_ids
 		target.position = entry["position"]
+		target.interacted.connect(_on_world_target_interacted)
 		_world.add_child(target)
+
+func _on_npc_conversation_started(player: Node, npc_id: StringName) -> void:
+	WorldEventService.process_event(player, &"interact", &"npc", npc_id, _world_events)
+
+func _on_world_target_interacted(player: Node, target_id: StringName) -> void:
+	WorldEventService.process_event(player, &"interact", &"world_target", target_id, _world_events)
 
 func _configure_journal() -> void:
 	var journal := _world.get_node_or_null("QuestJournal") as QuestJournal
