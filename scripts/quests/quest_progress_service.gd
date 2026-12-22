@@ -1,6 +1,8 @@
 extends RefCounted
 class_name QuestProgressService
 
+const StoryFacts = preload("res://scripts/narrative/story_fact_service.gd")
+
 const STATUS_ACTIVE: String = "active"
 const STATUS_COMPLETED: String = "completed"
 const STATUS_REWARDED: String = "rewarded"
@@ -104,8 +106,9 @@ static func record_dialogue_choice(player: Node, quest: QuestDefinition, node_id
 		return false
 
 	var node: QuestDialogueNodeDefinition = _find_dialogue_node(quest, node_id)
-	if node == null or not node.is_valid():
+	if node == null or not node.is_valid() or not StoryFacts.requirements_met(player, node.required_fact_ids):
 		return false
+	StoryFacts.reveal_facts(player, node.revealed_fact_ids)
 	var selected: QuestDialogueChoiceDefinition
 	for choice in node.choices:
 		if choice != null and choice.choice_id == choice_id:
@@ -166,7 +169,11 @@ static func get_current_dialogue_node(player: Node, quest: QuestDefinition) -> Q
 	if not state is Dictionary:
 		return null
 	var node_id := StringName(String(state.get("current_dialogue_node_id", "")))
-	return _find_dialogue_node(quest, node_id)
+	var node := _find_dialogue_node(quest, node_id)
+	if node == null or not StoryFacts.requirements_met(player, node.required_fact_ids):
+		return null
+	StoryFacts.reveal_facts(player, node.revealed_fact_ids)
+	return node
 
 static func get_consequence_flag(player: Node, quest_id: StringName, flag_id: StringName, default_value: Variant = null) -> Variant:
 	if player == null or quest_id.is_empty() or flag_id.is_empty() or not _supports_progress(player):
