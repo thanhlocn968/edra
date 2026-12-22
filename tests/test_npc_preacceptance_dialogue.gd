@@ -39,7 +39,7 @@ func _run_tests() -> void:
 
 	controller.call("_open_dialogue", giver)
 	var quest_id := String(giver.get_quests()[0].quest_id)
-	failures += _expect("Intro conversation opens before quest acceptance", controller.get("_overlay").visible, true)
+	failures += _expect("Intro conversation opens before quest acceptance", (controller.get("_overlay") as Control).visible, true)
 	failures += _expect("Quest is not accepted when conversation begins", player.quest_progress.has(quest_id), false)
 	failures += _expect("Intro dialogue node is stored", NPCDialogueProgressService.get_current_node(player, giver.npc_id, giver.pre_acceptance_dialogue).node_id, &"before_acceptance")
 
