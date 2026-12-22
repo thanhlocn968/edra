@@ -55,6 +55,7 @@ func _run_tests() -> void:
 	failures += _expect("Waymarker follow-up completes", QuestProgressService.is_quest_complete(player, second), true)
 	failures += _expect("Waymarker reward can be claimed", QuestRewardService.grant_reward(player, second), true)
 	failures += _expect("Second quest is marked claimed", player.has_claimed_quest(second.quest_id), true)
+	failures += _expect("Claimed quest cannot be accepted a second time", QuestProgressService.can_start_quest(player, second), false)
 
 	player.queue_free()
 	journal.queue_free()
