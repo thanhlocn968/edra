@@ -31,7 +31,7 @@ The preview bootstraps only when the proposal JSON has `content_status = PROPOSE
 
 ## Known limitations
 
-- NPC and environment visuals are greybox silhouettes. The PixelLab handoff remains a separate art-production brief.
+- NPCs and interactive props remain greybox silhouettes, but the preview now uses a layered Ashen Wastes ruin backdrop instead of the flat prototype background. Final pixel assets still need to be generated and reviewed through the PixelLab handoff and prompt pack.
 - This is a scene-level preview, not an approved Chapter 01 production integration.
 - The preview persists story facts and enforces dialogue prerequisites/revelations. It also executes authored one-shot NPC meeting, inspectable-target, enemy-defeat and quest-completion events, persisting event IDs so they cannot be applied repeatedly. A general scheduler for timed, faction, regional or offline triggers is not implemented yet.
 - The prototype enemy remains the existing Ashen Husk implementation.
