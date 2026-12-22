@@ -1,13 +1,15 @@
 extends RefCounted
 class_name QuestRewardService
 
-## Grants a quest reward exactly once. Item capacity is checked before XP or claim state changes.
+## Grants a quest reward exactly once, and only after its objectives are complete.
 static func grant_reward(player: Node, quest: QuestDefinition) -> bool:
 	if player == null or quest == null or quest.quest_id.is_empty():
 		return false
 	if not player.has_method("has_claimed_quest") or not player.has_method("mark_quest_claimed"):
 		return false
 	if bool(player.call("has_claimed_quest", quest.quest_id)):
+		return false
+	if not quest.objectives.is_empty() and not QuestProgressService.is_quest_complete(player, quest):
 		return false
 
 	var item_id: StringName = quest.reward_item_id
@@ -31,5 +33,9 @@ static func grant_reward(player: Node, quest: QuestDefinition) -> bool:
 			return false
 		player.call("add_experience", quest.experience_reward)
 
+	if not quest.objectives.is_empty() and not QuestProgressService.mark_rewarded(player, quest):
+		if quantity > 0 and player.has_method("remove_inventory_item"):
+			player.call("remove_inventory_item", item_id, quantity)
+		return false
 	player.call("mark_quest_claimed", quest.quest_id)
 	return true
