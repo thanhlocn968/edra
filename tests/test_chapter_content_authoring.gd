@@ -15,14 +15,20 @@ func _run_tests() -> void:
 				"chapter01.witness.motivation": "Giữ ký ức",
 				"chapter01.witness.intro": "Ta đã thấy dấu tích.",
 				"chapter01.witness.choice.listen": "Ta đang nghe.",
-				"chapter01.quest.first_trace.summary": "Tìm dấu tích đầu tiên."
+				"chapter01.quest.first_trace.summary": "Tìm dấu tích đầu tiên.",
+				"chapter01.quest.first_trace.title": "Dấu tích đầu tiên",
+				"chapter01.objective.trace.title": "Kiểm tra dấu tích",
+				"chapter01.objective.trace.description": "Quan sát dấu tích trên đá."
 			},
 			"en": {
 				"chapter01.witness.role": "Witness",
 				"chapter01.witness.motivation": "Preserve memory",
 				"chapter01.witness.intro": "I saw the trace.",
 				"chapter01.witness.choice.listen": "I am listening.",
-				"chapter01.quest.first_trace.summary": "Find the first trace."
+				"chapter01.quest.first_trace.summary": "Find the first trace.",
+				"chapter01.quest.first_trace.title": "The First Trace",
+				"chapter01.objective.trace.title": "Inspect the trace",
+				"chapter01.objective.trace.description": "Examine the mark on the stone."
 			}
 		},
 		"story_fact_ids": ["fact_erased_history"],
@@ -49,6 +55,8 @@ func _run_tests() -> void:
 			"content_status": "PROPOSED",
 			"quest_type": "main",
 			"narrative_summary_key": "chapter01.quest.first_trace.summary",
+			"display_name_key": "chapter01.quest.first_trace.title",
+			"objectives": [{"objective_id": "inspect_trace", "title_key": "chapter01.objective.trace.title", "description_key": "chapter01.objective.trace.description"}],
 			"giver_npc_id": "npc_witness",
 			"turn_in_npc_id": "npc_witness"
 		}],
@@ -69,12 +77,16 @@ func _run_tests() -> void:
 	broken["npcs"][0]["dialogue_nodes"][0]["speaker_npc_id"] = "missing_speaker"
 	broken["npcs"][0]["dialogue_nodes"][0]["text_key"] = ""
 	broken["quests"][0]["giver_npc_id"] = "missing_giver"
+	broken["quests"][0]["display_name_key"] = ""
+	broken["quests"][0]["objectives"][0]["title_key"] = ""
 	broken["world_events"][0]["revealed_fact_ids"] = ["unknown_fact"]
 	var errors := AuthoringValidator.validate_authoring_package(broken)
 	failures += _expect("Missing art reference is reported", _contains(errors, "appearance_ref"), true)
 	failures += _expect("Unknown dialogue speaker is reported", _contains(errors, "speaker_npc_id"), true)
 	failures += _expect("Missing localization key is reported", _contains(errors, "text_key"), true)
 	failures += _expect("Missing quest NPC link is reported", _contains(errors, "giver_npc_id"), true)
+	failures += _expect("Missing quest title localization is reported", _contains(errors, "display_name_key"), true)
+	failures += _expect("Missing objective title localization is reported", _contains(errors, "title_key"), true)
 	failures += _expect("Unknown revealed fact is reported", _contains(errors, "unknown ID"), true)
 
 	var duplicate: Dictionary = package.duplicate(true)
