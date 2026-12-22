@@ -168,6 +168,7 @@ func _open_dialogue(giver: QuestGiver) -> void:
 		# still react to a subsequent talk; objective counters remain capped.
 		if player.has_method("record_quest_event"):
 			player.call("record_quest_event", &"interact", meeting_target)
+	giver.conversation_started.emit(player, giver.npc_id)
 	_ensure_pre_acceptance_dialogue(player)
 	_was_tree_paused = get_tree().paused
 	get_tree().paused = true
