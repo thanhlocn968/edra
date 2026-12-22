@@ -153,7 +153,6 @@ func _ensure_defense_inputs() -> void:
 func recalculate_derived_stats(preserve_health_ratio: bool = true) -> void:
 	var previous_max_health: int = maxi(1, max_health)
 	var previous_health: int = health
-	var previous_health_ratio: float = clampf(float(previous_health) / float(previous_max_health), 0.0, 1.0)
 	var calculated: Dictionary = CharacterBuildRules.calculate(base_stats, starting_equipment)
 
 	max_health = int(calculated["max_health"])
@@ -163,7 +162,7 @@ func recalculate_derived_stats(preserve_health_ratio: bool = true) -> void:
 	move_speed = float(calculated["move_speed"])
 
 	if preserve_health_ratio:
-		health = clampi(roundi(float(max_health) * previous_health_ratio), 0, max_health)
+		health = CharacterBuildRules.preserve_health_ratio(previous_health, previous_max_health, max_health)
 	else:
 		health = max_health
 	queue_redraw()
