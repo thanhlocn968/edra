@@ -104,13 +104,13 @@ static func record_choice(player: Node, npc_id: StringName, nodes: Array[QuestDi
 	for raw_npc_id in selected.relationship_changes.keys():
 		var target := npc_id if String(raw_npc_id) == "speaker" else StringName(String(raw_npc_id).strip_edges())
 		var delta: Variant = selected.relationship_changes[raw_npc_id]
-		if not target.is_empty() and delta is int:
-			NPCRelationshipService.adjust_score(player, target, delta)
+		if not target.is_empty() and (delta is int or delta is float):
+			NPCRelationshipService.adjust_score(player, target, int(delta))
 	for raw_faction_id in selected.faction_influence_changes.keys():
 		var faction_id := StringName(String(raw_faction_id).strip_edges())
 		var delta: Variant = selected.faction_influence_changes[raw_faction_id]
-		if not faction_id.is_empty() and delta is int:
-			FactionInfluenceService.adjust_influence(player, faction_id, delta)
+		if not faction_id.is_empty() and (delta is int or delta is float):
+			FactionInfluenceService.adjust_influence(player, faction_id, int(delta))
 	WorldStateService.apply_changes(player, selected.world_state_changes)
 
 	history.append({"node_id": String(node_id), "choice_id": String(choice_id)})
