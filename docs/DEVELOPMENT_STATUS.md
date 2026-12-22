@@ -65,3 +65,18 @@
 2. Add item definitions, loot pickups and quest reward integration.
 3. Add autosave checkpoints and persist player level/experience as progression is implemented.
 4. Add XP/level progression as a separate tested milestone.
+
+
+## Loot milestone (PR #23)
+- Added data-driven ItemDefinition and ItemCatalog resources.
+- Added Ashen Shard material definition with a 99-item stack limit.
+- Ashen Husk drops 1–3 Ashen Shards at a configurable 75% default chance.
+- World pickups grant inventory ownership on player contact; failed/full-stack collection does not consume the pickup.
+- Added a dedicated headless loot test suite to Godot CI.
+- Pending: verify CI result and test pickup visuals/physics in a Windows graphical build.
+
+## Next implementation priorities
+1. Add a quest reward service that grants items through the same inventory API.
+2. Add item detail/tooltip UI and category filtering.
+3. Add deterministic encounter reward tables and additional material definitions.
+4. Add XP/level progression and persist it through the existing save schema.

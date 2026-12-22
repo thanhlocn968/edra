@@ -11,6 +11,10 @@ signal defeated(enemy: EnemyController)
 @export var detection_range: float = 520.0
 @export var attack_range: float = 38.0
 @export var attack_interval: float = 1.25
+@export_group("Loot")
+@export_range(0.0, 1.0, 0.05) var loot_drop_chance: float = 0.75
+@export_range(1, 99, 1) var loot_min_quantity: int = 1
+@export_range(1, 99, 1) var loot_max_quantity: int = 3
 
 var health: int
 var _player: Node2D
@@ -76,8 +80,27 @@ func receive_damage(amount: int) -> int:
 		_defeated = true
 		velocity = Vector2.ZERO
 		defeated.emit(self)
+		_spawn_loot()
 		queue_free()
 	return applied
+
+func _spawn_loot() -> void:
+	if loot_drop_chance <= 0.0 or randf() > loot_drop_chance:
+		return
+	var pickup_scene := load("res://scenes/items/loot_pickup.tscn") as PackedScene
+	if pickup_scene == null:
+		push_warning("Loot pickup scene is unavailable; no item was dropped.")
+		return
+	var pickup := pickup_scene.instantiate() as LootPickup
+	if pickup == null:
+		return
+	pickup.item_id = &"ashen_shard"
+	pickup.quantity = randi_range(mini(loot_min_quantity, loot_max_quantity), maxi(loot_min_quantity, loot_max_quantity))
+	var world: Node = get_tree().current_scene
+	if world == null:
+		world = get_parent()
+	world.add_child(pickup)
+	pickup.global_position = global_position + Vector2(0.0, -8.0)
 
 func is_defeated() -> bool:
 	return _defeated
