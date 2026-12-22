@@ -5,6 +5,9 @@ class_name QuestWorldInteractable
 @export var display_name: String = "Damaged Waymarker (Prototype)"
 @export_range(24.0, 160.0, 4.0) var interaction_radius: float = 64.0
 @export var one_time_per_player: bool = true
+@export_group("World Consequences")
+@export var required_world_flags: Dictionary = {}
+@export var world_state_changes_on_interact: Dictionary = {}
 
 
 func _ready() -> void:
@@ -13,6 +16,8 @@ func _ready() -> void:
 
 func can_interact(player: Node) -> bool:
 	if target_id.is_empty():
+		return false
+	if not WorldStateService.requirements_met(player, required_world_flags):
 		return false
 	if one_time_per_player and player != null and player.has_method("has_interacted_world_object"):
 		return not bool(player.call("has_interacted_world_object", target_id))
@@ -25,6 +30,7 @@ func interact(player: Node) -> bool:
 		if not player.has_method("mark_world_object_interacted") or not bool(player.call("mark_world_object_interacted", target_id)):
 			return false
 	player.call("record_quest_event", &"interact", target_id)
+	WorldStateService.apply_changes(player, world_state_changes_on_interact)
 	queue_redraw()
 	return true
 

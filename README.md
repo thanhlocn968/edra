@@ -146,3 +146,11 @@ Crafting, rarity, durability, random affixes, stamina costs, boss logic, full an
 - The Quest Journal displays the player's current independent faction influence records when any exist.
 - Save schema v8 persists faction influence and migrates v1-v7 saves with zero influence while retaining prior progress.
 - Faction IDs and state labels are technical placeholders. No faction names, doctrines, political positions or story outcomes are locked canon.
+
+
+## Persistent world consequences prototype
+- `WorldStateService` stores JSON-safe persistent world flags on the player save.
+- Dialogue choices can set world flags once, alongside NPC relationship and faction influence effects.
+- Inspectable world props can require exact world flag values before becoming interactable and can set additional flags when inspected.
+- Save schema v9 persists world flags and migrates v1-v8 saves with empty world-state data while preserving existing progression.
+- World flag IDs and the sample route/gate behavior are technical placeholders. No Chapter 01 route, faction, NPC or story outcome is locked canon.

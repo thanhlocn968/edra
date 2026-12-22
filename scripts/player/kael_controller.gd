@@ -27,6 +27,7 @@ var quest_progress: Dictionary = {}
 var interacted_world_ids: Array[String] = []
 var npc_relationship_scores: Dictionary = {}
 var faction_influence_scores: Dictionary = {}
+var world_state_flags: Dictionary = {}
 
 @export_group("Dodge & Guard")
 @export var dodge_speed: float = 430.0
@@ -214,6 +215,7 @@ func create_game_state() -> GameState:
 	state.interacted_world_ids = interacted_world_ids.duplicate()
 	state.npc_relationship_scores = npc_relationship_scores.duplicate(true)
 	state.faction_influence_scores = faction_influence_scores.duplicate(true)
+	state.world_state_flags = world_state_flags.duplicate(true)
 	state.inventory = InventoryState.from_dictionary(get_inventory_save_data())
 	state.equipped_item_ids = get_equipped_item_ids()
 	return state
@@ -231,6 +233,7 @@ func restore_game_state(state: GameState) -> bool:
 	quest_progress = state.quest_progress.duplicate(true)
 	npc_relationship_scores = state.npc_relationship_scores.duplicate(true)
 	faction_influence_scores = state.faction_influence_scores.duplicate(true)
+	world_state_flags = state.world_state_flags.duplicate(true)
 	interacted_world_ids.clear()
 	for target_id in state.interacted_world_ids:
 		if not target_id.is_empty() and not interacted_world_ids.has(target_id):
