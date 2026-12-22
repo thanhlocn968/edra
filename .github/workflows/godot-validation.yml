@@ -55,3 +55,6 @@ jobs:
 
       - name: Run quest world interaction tests
         run: godot --headless --path . --script res://tests/test_quest_world_interaction.gd
+
+      - name: Run multi-quest catalog tests
+        run: godot --headless --path . --script res://tests/test_quest_catalog.gd

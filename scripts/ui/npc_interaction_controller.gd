@@ -7,6 +7,7 @@ var _nearest_giver: QuestGiver
 var _nearest_interactable: QuestWorldInteractable
 var _feedback_remaining: float = 0.0
 var _active_giver: QuestGiver
+var _selected_quest: QuestDefinition
 var _prompt: Label
 var _overlay: Control
 var _dialog_content: VBoxContainer
@@ -95,9 +96,9 @@ func _build_ui() -> void:
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.offset_left = -230.0
-	panel.offset_top = -155.0
-	panel.offset_right = 230.0
-	panel.offset_bottom = 155.0
+	panel.offset_top = -215.0
+	panel.offset_right = 250.0
+	panel.offset_bottom = 215.0
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.045, 0.035, 0.05, 0.99)
 	style.border_color = Color(0.48, 0.34, 0.27, 1.0)
@@ -151,9 +152,10 @@ func _find_nearest_world_interactable() -> QuestWorldInteractable:
 
 func _open_dialogue(giver: QuestGiver) -> void:
 	var player := _find_player()
-	if player == null or giver == null or giver.quest == null:
+	if player == null or giver == null or giver.get_quests().is_empty():
 		return
 	_active_giver = giver
+	_selected_quest = giver.get_quests()[0]
 	_nearest_giver = giver
 	_was_tree_paused = get_tree().paused
 	get_tree().paused = true
@@ -167,6 +169,7 @@ func _close_dialogue() -> void:
 		return
 	_is_open = false
 	_active_giver = null
+	_selected_quest = null
 	_overlay.visible = false
 	get_tree().paused = _was_tree_paused
 
@@ -174,15 +177,15 @@ func _refresh_dialogue() -> void:
 	for child in _dialog_content.get_children():
 		_dialog_content.remove_child(child)
 		child.queue_free()
-	if not is_instance_valid(_active_giver) or _active_giver.quest == null:
+	if not is_instance_valid(_active_giver) or _selected_quest == null:
 		return
 	var player := _find_player()
 	if player == null:
 		return
-	var quest: QuestDefinition = _active_giver.quest
+	var quest: QuestDefinition = _selected_quest
 	var all_progress: Dictionary = player.get("quest_progress")
 	var state: Variant = all_progress.get(String(quest.quest_id), {})
-	var status: String = String(state.get("status", "available")) if state is Dictionary else "available"
+	var status: String = String(state.get("status", "available")) if state is Dictionary else ("rewarded" if player.has_claimed_quest(quest.quest_id) else "available")
 	var active_node: QuestDialogueNodeDefinition = QuestProgressService.get_current_dialogue_node(player, quest) if status == "active" else null
 
 	var heading := Label.new()
@@ -190,6 +193,25 @@ func _refresh_dialogue() -> void:
 	heading.add_theme_font_size_override("font_size", 18)
 	heading.add_theme_color_override("font_color", Color(0.94, 0.87, 0.75))
 	_dialog_content.add_child(heading)
+
+	var giver_quests: Array[QuestDefinition] = _active_giver.get_quests()
+	if giver_quests.size() > 1:
+		var quest_list_heading := Label.new()
+		quest_list_heading.text = "AVAILABLE REQUESTS"
+		quest_list_heading.add_theme_font_size_override("font_size", 10)
+		quest_list_heading.add_theme_color_override("font_color", Color(0.72, 0.64, 0.55))
+		_dialog_content.add_child(quest_list_heading)
+		for listed_quest in giver_quests:
+			var listed_state: Variant = all_progress.get(String(listed_quest.quest_id), {})
+			var listed_status: String = String(listed_state.get("status", "available")) if listed_state is Dictionary else ("rewarded" if player.has_claimed_quest(listed_quest.quest_id) else "available")
+			if listed_status == "available" and not QuestProgressService.can_start_quest(player, listed_quest):
+				listed_status = "locked"
+			var quest_option := Button.new()
+			quest_option.text = "%s  [%s]" % [listed_quest.display_name, listed_status.to_upper()]
+			quest_option.disabled = listed_quest == _selected_quest
+			quest_option.focus_mode = Control.FOCUS_NONE
+			quest_option.pressed.connect(_on_quest_selected.bind(listed_quest))
+			_dialog_content.add_child(quest_option)
 
 	var quest_title := Label.new()
 	quest_title.text = quest.display_name
@@ -265,25 +287,33 @@ func _refresh_dialogue() -> void:
 	close_button.pressed.connect(_close_dialogue)
 	actions.add_child(close_button)
 
+func _on_quest_selected(quest: QuestDefinition) -> void:
+	if quest == null or not is_instance_valid(_active_giver):
+		return
+	if not _active_giver.get_quests().has(quest):
+		return
+	_selected_quest = quest
+	_refresh_dialogue()
+
 func _on_accept_pressed() -> void:
 	var player := _find_player()
 	if player == null or not is_instance_valid(_active_giver):
 		return
-	QuestProgressService.start_quest(player, _active_giver.quest)
+	QuestProgressService.start_quest(player, _selected_quest)
 	_refresh_dialogue()
 
 func _on_dialogue_choice_pressed(node_id: StringName, choice_id: StringName) -> void:
 	var player := _find_player()
 	if player == null or not is_instance_valid(_active_giver):
 		return
-	QuestProgressService.record_dialogue_choice(player, _active_giver.quest, node_id, choice_id)
+	QuestProgressService.record_dialogue_choice(player, _selected_quest, node_id, choice_id)
 	_refresh_dialogue()
 
 func _on_turn_in_pressed() -> void:
 	var player := _find_player()
 	if player == null or not is_instance_valid(_active_giver):
 		return
-	QuestRewardService.grant_reward(player, _active_giver.quest)
+	QuestRewardService.grant_reward(player, _selected_quest)
 	_refresh_dialogue()
 
 func _find_player() -> Node2D:
