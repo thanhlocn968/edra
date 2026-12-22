@@ -52,3 +52,6 @@ jobs:
 
       - name: Run quest dialogue branching tests
         run: godot --headless --path . --script res://tests/test_quest_branching.gd
+
+      - name: Run quest world interaction tests
+        run: godot --headless --path . --script res://tests/test_quest_world_interaction.gd

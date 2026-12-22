@@ -41,6 +41,8 @@
 - [x] Quest definitions support prerequisite IDs and reject self/duplicate/empty prerequisites.
 - [x] Successor quests remain locked until all prerequisite quest rewards are claimed.
 - [x] Quest Journal and NPC dialogue reflect prerequisite lock state.
+- [x] Reusable world inspectable props emit quest interact events through the shared E interaction controller.
+- [x] Opening scene includes a provisional damaged waymarker; one-time-per-instance interaction is tested.
 - [x] Headless tests cover quest-chain lock, turn-in unlock and save/load persistence.
 - [ ] Runtime validation in a Windows Godot 4.8 graphical build.
 
@@ -55,6 +57,7 @@
 - Character visuals and combat feedback remain greybox; final PixelLab pixel art is not integrated.
 - Quest Journal, objective HUD, proximity-based NPC quest giver, dialogue hand-in and reusable dialogue branching are implemented as greybox systems. A full quest catalog and final NPC/story content remain future work.
 - The dialogue branch framework is implemented, but First Hunt has no authored choices yet; narrative consequences and faction/relationship integrations await story review.
+- World inspectable props currently enforce one-time use only for the current scene instance. Persistent per-player inspection history is not implemented; use unique target IDs for one-count clues.
 - Chapter 01 route, NPC role briefs, dialogue samples and quest sequence are documented as a proposal in docs/narrative/CHAPTER_01_ASHES_THAT_REMEMBER.md. Nothing new in that document is locked canon.
 - Companion arcs, bosses, crafting and advanced world simulation remain future milestones.
 - Windows graphical runtime, collision tuning, animation quality and save recovery still require validation.
@@ -62,6 +65,6 @@
 
 ## Next implementation priorities
 1. Review and approve/revise the Chapter 01 narrative proposal before locking dialogue or NPC identities.
-2. Implement world inspection/interact emitters and quest sequence Resources for the approved route.
+2. Add persistent per-player world inspection history and quest sequence Resources for the approved route.
 3. Connect discrete consequence flags to relationship, faction and world-state services.
 4. Validate the integrated vertical slice in a Windows Godot 4.8 build.

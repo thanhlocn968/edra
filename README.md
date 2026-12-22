@@ -106,3 +106,11 @@ Crafting, rarity, durability, random affixes, stamina costs, boss logic, full an
 - The Scout, Pilgrim, Echo Fragment, missing inscription and all new dialogue/outcomes in that document are proposals, not locked canon.
 - Quest definitions now support prerequisite quest IDs. A successor quest remains locked until every prerequisite reward has been claimed; the lock is reflected in the Quest Journal and NPC dialogue.
 - The chapter route is not yet fully playable. Investigation emitters, quest sequence resources, final narrative approval and consequence integration remain future work.
+
+
+## World inspection prototype
+- The opening scene contains a provisional damaged waymarker prop.
+- Walk within interaction range and press **E** to inspect it.
+- World inspection emits a stable `interact` objective event to Kael and can advance matching quest objectives.
+- One-time-per-instance props cannot be repeatedly activated during the same scene session. Use a distinct stable target ID for each one-time investigation clue; cross-session interaction persistence is not implemented yet.
+- The shared E interaction controller selects the nearest eligible NPC or inspectable world object and displays the appropriate prompt.
