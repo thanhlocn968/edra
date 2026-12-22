@@ -50,3 +50,11 @@ It reports errors without modifying the manifest or game state. The validator is
 ## CI
 
 Godot 4.8 imports the project and runs `tests/test_chapter_content_validation.gd`. The test covers a valid graph, missing quest/objective/dialogue/faction/world-flag references, prerequisite cycles, duplicate IDs, and parsing the empty production template.
+
+## Runtime conversion
+
+`ChapterContentLoader` converts a validated manifest into the existing runtime types:
+- `build_quest_catalog(manifest)` returns a typed `QuestCatalog` containing `QuestDefinition`, `QuestObjectiveDefinition`, and dialogue Resources, or `null` if validation fails.
+- `build_npc_dialogue(npc_entry)` returns typed `QuestDialogueNodeDefinition` and `QuestDialogueChoiceDefinition` resources for the NPC's pre-acceptance dialogue.
+
+This loader does not instantiate NPC scenes or world interactables. Those remain scene/level-authoring responsibilities. Runtime conversion preserves stable IDs and consequence dictionaries; it does not apply consequences during loading.
