@@ -28,6 +28,7 @@ func _run_tests() -> void:
 	answer.display_text = "Offer help, but ask what happened."
 	answer.next_node_id = &"conversation_end"
 	answer.relationship_changes = {"speaker": 12}
+	answer.faction_influence_changes = {"archive_contact_placeholder": 7}
 	answer.world_state_changes = {"scout_met_with_kindness": true}
 	answer.consequence_flags = {"tone": "measured"}
 	opening.choices = [answer]
@@ -63,6 +64,7 @@ func _run_tests() -> void:
 	failures += _expect("Choice advances to terminal dialogue", NPCDialogueProgressService.get_current_node(player, giver.npc_id, giver.pre_acceptance_dialogue).node_id, &"conversation_end")
 	failures += _expect("Terminal dialogue enables acceptance", NPCDialogueProgressService.is_complete(player, giver.npc_id, giver.pre_acceptance_dialogue), true)
 	failures += _expect("NPC relationship consequence is applied", NPCRelationshipService.get_score(player, giver.npc_id), 12)
+	failures += _expect("Faction influence consequence is applied", FactionInfluenceService.get_influence(player, &"archive_contact_placeholder"), 7)
 	failures += _expect("World consequence is applied", WorldStateService.get_flag(player, &"scout_met_with_kindness"), true)
 	failures += _expect("Dialogue-local consequence is stored", NPCDialogueProgressService.get_consequence_flag(player, giver.npc_id, &"tone"), "measured")
 	failures += _expect("Choice cannot be applied twice", NPCDialogueProgressService.record_choice(player, giver.npc_id, giver.pre_acceptance_dialogue, &"before_acceptance", &"offer_help"), false)
@@ -76,6 +78,8 @@ func _run_tests() -> void:
 	failures += _expect("NPC dialogue save restores", restored.restore_game_state(GameState.from_dictionary(serialized)), true)
 	failures += _expect("Restored conversation remains complete", NPCDialogueProgressService.is_complete(restored, giver.npc_id, giver.pre_acceptance_dialogue), true)
 	failures += _expect("Restored relationship is not replayed", NPCRelationshipService.get_score(restored, giver.npc_id), 12)
+	failures += _expect("Restored faction influence is not replayed", FactionInfluenceService.get_influence(restored, &"archive_contact_placeholder"), 7)
+	failures += _expect("Restored dialogue rejects the same choice", NPCDialogueProgressService.record_choice(restored, giver.npc_id, giver.pre_acceptance_dialogue, &"before_acceptance", &"offer_help"), false)
 
 	controller.call("_on_accept_pressed")
 	failures += _expect("Quest is accepted after conversation completion", player.quest_progress.has(quest_id), true)
