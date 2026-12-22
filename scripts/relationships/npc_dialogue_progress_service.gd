@@ -49,7 +49,7 @@ static func get_current_node(player: Node, npc_id: StringName, nodes: Array[Ques
 			return node
 	return null
 
-static func is_complete(player: Node, npc_id: StringName) -> bool:
+static func is_complete(player: Node, npc_id: StringName, nodes: Array[QuestDialogueNodeDefinition] = []) -> bool:
 	if player == null or npc_id.is_empty() or not _supports(player):
 		return false
 	var state: Variant = player.get("npc_dialogue_progress").get(String(npc_id), {})
@@ -58,9 +58,10 @@ static func is_complete(player: Node, npc_id: StringName) -> bool:
 	if bool(state.get("completed", false)):
 		return true
 	var current := StringName(String(state.get("current_node_id", "")))
-	for node in []:
-		pass
-	return current.is_empty()
+	for node in nodes:
+		if node != null and node.node_id == current:
+			return node.choices.is_empty()
+	return false
 
 static func record_choice(player: Node, npc_id: StringName, nodes: Array[QuestDialogueNodeDefinition], node_id: StringName, choice_id: StringName) -> bool:
 	if player == null or npc_id.is_empty() or node_id.is_empty() or choice_id.is_empty() or not _supports(player):
