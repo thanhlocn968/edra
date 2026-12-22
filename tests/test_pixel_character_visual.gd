@@ -13,6 +13,8 @@ func _run_tests() -> void:
 	failures += _expect("idle has lowest visual priority", PixelCharacterVisual.priority_for_state(&"idle") < PixelCharacterVisual.priority_for_state(&"walk"))
 	failures += _expect("Ashen Husk stalk shares locomotion priority", PixelCharacterVisual.priority_for_state(&"stalk") == PixelCharacterVisual.priority_for_state(&"walk"))
 	failures += _expect("Ashen Husk approach shares locomotion priority", PixelCharacterVisual.priority_for_state(&"approach") == PixelCharacterVisual.priority_for_state(&"walk"))
+	failures += _expect("NPC greet action is above locomotion", PixelCharacterVisual.priority_for_state(&"greet") > PixelCharacterVisual.priority_for_state(&"walk"))
+	failures += _expect("NPC dialogue loop is above idle", PixelCharacterVisual.priority_for_state(&"dialogue") > PixelCharacterVisual.priority_for_state(&"idle"))
 	failures += _expect("Ashen Husk attack is above locomotion", PixelCharacterVisual.priority_for_state(&"attack") > PixelCharacterVisual.priority_for_state(&"approach"))
 	failures += _expect("walk is lower priority than guard", PixelCharacterVisual.priority_for_state(&"walk") < PixelCharacterVisual.priority_for_state(&"guard"))
 	failures += _expect("guard is lower priority than attack", PixelCharacterVisual.priority_for_state(&"guard") < PixelCharacterVisual.priority_for_state(&"cane_attack"))
@@ -31,6 +33,13 @@ func _run_tests() -> void:
 		var kael := kael_scene.instantiate()
 		failures += _expect("Kael scene contains visual adapter", kael.get_node_or_null("PixelCharacterVisual") is PixelCharacterVisual)
 		kael.free()
+
+	var scout_scene := load("res://scenes/world/quest_giver.tscn") as PackedScene
+	failures += _expect("Scout quest giver scene loads with optional visual adapter", scout_scene != null)
+	if scout_scene != null:
+		var scout := scout_scene.instantiate()
+		failures += _expect("Scout scene contains visual adapter", scout.get_node_or_null("PixelCharacterVisual") is PixelCharacterVisual)
+		scout.free()
 
 	var husk_scene := load("res://scenes/enemies/ashen_husk.tscn") as PackedScene
 	failures += _expect("Ashen Husk scene loads with optional visual adapter", husk_scene != null)
