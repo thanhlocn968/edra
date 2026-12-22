@@ -16,7 +16,7 @@ The initial manifest is deliberately empty. It does not silently promote prototy
 - `quests`: objects with `quest_id`, optional `prerequisite_quest_ids`, `objectives`, `dialogue_nodes`, and `required_world_flag_ids`.
 - `world_targets`: objects with `target_id`, optional `required_world_flag_ids`, and `world_state_change_flag_ids`.
 - `enemy_targets`, `item_targets`, `faction_ids`, `world_flag_ids`: arrays of stable string IDs.
-- Dialogue nodes use `node_id` and `choices`; choices may reference `next_node_id`, `relationship_npc_ids`, `faction_ids`, and `world_state_flag_ids`. An empty destination is terminal.
+- Dialogue nodes use `node_id` and `choices`; choices may reference `next_node_id`, `relationship_changes`, `faction_influence_changes`, and `world_state_changes` (each keyed by stable target ID). An empty destination is terminal.
 
 ## Validation guarantees
 
