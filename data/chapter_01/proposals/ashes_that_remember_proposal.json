@@ -512,6 +512,17 @@
       "revealed_fact_ids": [
         "fact_husk_threat_ended"
       ]
+    },
+    {
+      "event_id": "ch01_event_waymarker_claimed",
+      "content_status": "PROPOSED",
+      "trigger_type": "quest_completed",
+      "target_type": "quest",
+      "target_id": "ch01_ashes_that_remember",
+      "required_fact_ids": [],
+      "revealed_fact_ids": [
+        "fact_waymarker_inscription_is_damaged"
+      ]
     }
   ],
   "localization": {
