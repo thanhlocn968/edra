@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "status": "AUTHORING_TEMPLATE_NO_STORY_CONTENT_APPROVED",
+  "npcs": [],
+  "quests": [],
+  "world_targets": [],
+  "enemy_targets": [],
+  "item_targets": [],
+  "faction_ids": [],
+  "world_flag_ids": []
+}

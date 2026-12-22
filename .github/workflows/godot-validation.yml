@@ -70,3 +70,6 @@ jobs:
 
       - name: Run multi-quest catalog tests
         run: godot --headless --path . --script res://tests/test_quest_catalog.gd
+
+      - name: Run Chapter 01 content validation tests
+        run: godot --headless --path . --script res://tests/test_chapter_content_validation.gd
