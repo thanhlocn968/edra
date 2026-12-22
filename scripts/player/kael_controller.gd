@@ -20,6 +20,9 @@ signal defeated
 @export var starting_equipment: EquipmentLoadout
 
 var inventory: InventoryState = InventoryState.new()
+var player_level: int = 1
+var experience: int = 0
+var claimed_quest_ids: Array[String] = []
 
 @export_group("Dodge & Guard")
 @export var dodge_speed: float = 430.0
@@ -200,6 +203,9 @@ func get_equipped_item_ids() -> Dictionary:
 func create_game_state() -> GameState:
 	var state := GameState.new()
 	state.player_health = health
+	state.player_level = player_level
+	state.experience = experience
+	state.claimed_quest_ids = claimed_quest_ids.duplicate()
 	state.inventory = InventoryState.from_dictionary(get_inventory_save_data())
 	state.equipped_item_ids = get_equipped_item_ids()
 	return state
@@ -211,6 +217,12 @@ func restore_game_state(state: GameState) -> bool:
 		return false
 
 	inventory = InventoryState.from_dictionary(state.inventory.to_dictionary())
+	player_level = maxi(1, state.player_level)
+	experience = maxi(0, state.experience)
+	claimed_quest_ids.clear()
+	for quest_id in state.claimed_quest_ids:
+		if not quest_id.is_empty() and not claimed_quest_ids.has(quest_id):
+			claimed_quest_ids.append(quest_id)
 	if state.has_equipment_snapshot:
 		var restored_loadout := EquipmentLoadout.new()
 		for raw_slot in state.equipped_item_ids.keys():
@@ -274,6 +286,32 @@ func unequip_slot(slot: int) -> bool:
 	if starting_equipment == null or not starting_equipment.clear_slot(slot):
 		return false
 	recalculate_derived_stats()
+	return true
+
+
+## Experience is current progress toward the next level. Threshold scales by current level.
+func experience_required_for_next_level() -> int:
+	return maxi(1, player_level) * 100
+
+func add_experience(amount: int) -> int:
+	if amount <= 0:
+		return 0
+	experience += amount
+	var levels_gained: int = 0
+	while experience >= experience_required_for_next_level():
+		experience -= experience_required_for_next_level()
+		player_level += 1
+		levels_gained += 1
+	return levels_gained
+
+func has_claimed_quest(quest_id: StringName) -> bool:
+	return claimed_quest_ids.has(String(quest_id))
+
+func mark_quest_claimed(quest_id: StringName) -> bool:
+	var key: String = String(quest_id).strip_edges()
+	if key.is_empty() or claimed_quest_ids.has(key):
+		return false
+	claimed_quest_ids.append(key)
 	return true
 
 func get_combat_stats() -> Dictionary:
