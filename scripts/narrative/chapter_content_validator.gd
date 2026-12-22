@@ -17,7 +17,7 @@ static func validate_manifest(manifest: Dictionary) -> Array[String]:
 
 	var npc_ids := _collect_ids(manifest.get("npcs", []), "npc_id", "npcs", errors)
 	var quest_ids := _collect_ids(manifest.get("quests", []), "quest_id", "quests", errors)
-	var world_target_ids := _collect_string_ids(manifest.get("world_targets", []), "world_targets", errors)
+	var world_target_ids := _collect_ids(manifest.get("world_targets", []), "target_id", "world_targets", errors)
 	var enemy_target_ids := _collect_string_ids(manifest.get("enemy_targets", []), "enemy_targets", errors)
 	var item_target_ids := _collect_string_ids(manifest.get("item_targets", []), "item_targets", errors)
 	var faction_ids := _collect_string_ids(manifest.get("faction_ids", []), "faction_ids", errors)
