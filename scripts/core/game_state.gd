@@ -2,7 +2,7 @@ extends RefCounted
 class_name GameState
 
 ## Versioned runtime snapshot. Static item definitions remain in Godot Resources.
-const CURRENT_SCHEMA_VERSION: int = 11
+const CURRENT_SCHEMA_VERSION: int = 12
 const OLDEST_SUPPORTED_SCHEMA_VERSION: int = 1
 
 var schema_version: int = CURRENT_SCHEMA_VERSION
@@ -20,6 +20,7 @@ var faction_influence_scores: Dictionary = {}
 var world_state_flags: Dictionary = {}
 var npc_dialogue_progress: Dictionary = {}
 var story_fact_ids: Array[String] = []
+var world_event_ids: Array[String] = []
 ## False for legacy v1/v2 saves, which did not store a character loadout snapshot.
 var has_equipment_snapshot: bool = true
 
@@ -38,7 +39,8 @@ func to_dictionary() -> Dictionary:
 		"faction_influence_scores": faction_influence_scores.duplicate(true),
 		"world_state_flags": world_state_flags.duplicate(true),
 		"npc_dialogue_progress": npc_dialogue_progress.duplicate(true),
-		"story_fact_ids": story_fact_ids.duplicate()
+		"story_fact_ids": story_fact_ids.duplicate(),
+		"world_event_ids": world_event_ids.duplicate()
 	}
 
 static func from_dictionary(data: Dictionary) -> GameState:
@@ -127,4 +129,11 @@ static func from_dictionary(data: Dictionary) -> GameState:
 				var fact_id := str(raw_fact_id).strip_edges()
 				if not fact_id.is_empty() and not state.story_fact_ids.has(fact_id):
 					state.story_fact_ids.append(fact_id)
+	if saved_schema >= 12:
+		var raw_world_events: Variant = data.get("world_event_ids", [])
+		if raw_world_events is Array:
+			for raw_event_id in raw_world_events:
+				var event_id := str(raw_event_id).strip_edges()
+				if not event_id.is_empty() and not state.world_event_ids.has(event_id):
+					state.world_event_ids.append(event_id)
 	return state
