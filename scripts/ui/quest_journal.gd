@@ -134,7 +134,7 @@ func _refresh() -> void:
 	for quest in _catalog.get_quests():
 		var state: Variant = progress.get(String(quest.quest_id), {})
 		var has_progress: bool = state is Dictionary and not state.is_empty()
-		var status: String = String(state.get("status", "")) if has_progress else "available"
+		var status: String = String(state.get("status", "")) if has_progress else ("rewarded" if player.has_claimed_quest(quest.quest_id) else "available")
 		if status == "active":
 			active_count += 1
 		elif status == "completed":
@@ -158,7 +158,7 @@ func _refresh() -> void:
 func _add_quest_entry(player: Node, quest: QuestDefinition, progress: Dictionary) -> void:
 	var state: Variant = progress.get(String(quest.quest_id), {})
 	var has_progress: bool = state is Dictionary and not state.is_empty()
-	var status: String = String(state.get("status", "")) if has_progress else "available"
+	var status: String = String(state.get("status", "")) if has_progress else ("rewarded" if player.has_claimed_quest(quest.quest_id) else "available")
 	var unlocked: bool = status != "available" or QuestProgressService.can_start_quest(player, quest)
 	if status == "available" and not unlocked:
 		status = "locked"
