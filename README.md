@@ -112,5 +112,5 @@ Crafting, rarity, durability, random affixes, stamina costs, boss logic, full an
 - The opening scene contains a provisional damaged waymarker prop.
 - Walk within interaction range and press **E** to inspect it.
 - World inspection emits a stable `interact` objective event to Kael and can advance matching quest objectives.
-- One-time-per-instance props cannot be repeatedly activated during the same scene session. Use a distinct stable target ID for each one-time investigation clue; cross-session interaction persistence is not implemented yet.
+- One-time-per-player props cannot be repeatedly activated after save/load. Each one-time investigation clue must use its own stable target ID. Save schema v6 stores inspected world object IDs and migrates v1–v5.
 - The shared E interaction controller selects the nearest eligible NPC or inspectable world object and displays the appropriate prompt.

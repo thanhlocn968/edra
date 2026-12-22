@@ -44,10 +44,34 @@ func _run_tests() -> void:
 	failures += _expect("World interaction completes matching objective", QuestProgressService.is_quest_complete(player, quest), true)
 	failures += _expect("One-time world object rejects repeated interaction", marker.interact(player), false)
 	failures += _expect("One-time world object leaves interaction range list", controller.call("_find_nearest_world_interactable"), null)
+	var inspection_snapshot: GameState = player.create_game_state()
+	failures += _expect("Save schema v6 contains inspected object ID", inspection_snapshot.interacted_world_ids.has(String(marker.target_id)), true)
+	var restored_player := player_scene.instantiate() as KaelController
+	root.add_child(restored_player)
+	failures += _expect("Player restores inspected object IDs", restored_player.restore_game_state(inspection_snapshot), true)
+	var restored_marker := interactable_scene.instantiate() as QuestWorldInteractable
+	root.add_child(restored_marker)
+	failures += _expect("Inspection remains unavailable after save/load", restored_marker.can_interact(restored_player), false)
+	failures += _expect("Restored player cannot emit duplicate inspection event", restored_marker.interact(restored_player), false)
+	var legacy_v5 := GameState.from_dictionary({
+		"schema_version": 5,
+		"player_level": 1,
+		"experience": 0,
+		"player_health": 100,
+		"inventory": {},
+		"equipped_item_ids": {},
+		"claimed_quest_ids": [],
+		"quest_progress": {}
+	})
+	failures += _expect("Legacy schema v5 migrates", legacy_v5 != null, true)
+	if legacy_v5 != null:
+		failures += _expect("Legacy v5 defaults inspected world IDs to empty", legacy_v5.interacted_world_ids.size(), 0)
 	failures += _expect("World inspection does not pause simulation", paused, false)
 
 	player.queue_free()
 	marker.queue_free()
+	restored_marker.queue_free()
+	restored_player.queue_free()
 	controller.queue_free()
 	if failures == 0:
 		print("Quest world interaction tests passed.")

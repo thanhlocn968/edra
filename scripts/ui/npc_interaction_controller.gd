@@ -141,7 +141,7 @@ func _find_nearest_world_interactable() -> QuestWorldInteractable:
 		if not node is QuestWorldInteractable or not is_instance_valid(node):
 			continue
 		var interactable := node as QuestWorldInteractable
-		if not interactable.can_interact():
+		if not interactable.can_interact(player):
 			continue
 		var distance: float = player.global_position.distance_to(interactable.global_position)
 		if distance <= interactable.interaction_radius and distance < nearest_distance:

@@ -24,6 +24,7 @@ var player_level: int = 1
 var experience: int = 0
 var claimed_quest_ids: Array[String] = []
 var quest_progress: Dictionary = {}
+var interacted_world_ids: Array[String] = []
 
 @export_group("Dodge & Guard")
 @export var dodge_speed: float = 430.0
@@ -208,6 +209,7 @@ func create_game_state() -> GameState:
 	state.experience = experience
 	state.claimed_quest_ids = claimed_quest_ids.duplicate()
 	state.quest_progress = quest_progress.duplicate(true)
+	state.interacted_world_ids = interacted_world_ids.duplicate()
 	state.inventory = InventoryState.from_dictionary(get_inventory_save_data())
 	state.equipped_item_ids = get_equipped_item_ids()
 	return state
@@ -223,6 +225,10 @@ func restore_game_state(state: GameState) -> bool:
 	experience = maxi(0, state.experience)
 	claimed_quest_ids.clear()
 	quest_progress = state.quest_progress.duplicate(true)
+	interacted_world_ids.clear()
+	for target_id in state.interacted_world_ids:
+		if not target_id.is_empty() and not interacted_world_ids.has(target_id):
+			interacted_world_ids.append(target_id)
 	for quest_id in state.claimed_quest_ids:
 		if not quest_id.is_empty() and not claimed_quest_ids.has(quest_id):
 			claimed_quest_ids.append(quest_id)
@@ -318,6 +324,16 @@ func mark_quest_claimed(quest_id: StringName) -> bool:
 	if key.is_empty() or claimed_quest_ids.has(key):
 		return false
 	claimed_quest_ids.append(key)
+	return true
+
+func has_interacted_world_object(target_id: StringName) -> bool:
+	return interacted_world_ids.has(String(target_id))
+
+func mark_world_object_interacted(target_id: StringName) -> bool:
+	var key: String = String(target_id).strip_edges()
+	if key.is_empty() or interacted_world_ids.has(key):
+		return false
+	interacted_world_ids.append(key)
 	return true
 
 func get_combat_stats() -> Dictionary:
