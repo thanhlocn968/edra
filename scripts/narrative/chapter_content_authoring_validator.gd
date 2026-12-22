@@ -16,6 +16,10 @@ static func validate_authoring_package(manifest: Dictionary) -> Array[String]:
 	var quest_ids: Dictionary = {}
 	var fact_ids: Dictionary = {}
 	var event_ids: Dictionary = {}
+	var npc_knowledge: Dictionary = {}
+	var world_target_ids := _string_registry(manifest.get("world_targets", []))
+	var enemy_target_ids := _string_registry(manifest.get("enemy_targets", []))
+	var item_target_ids := _string_registry(manifest.get("item_targets", []))
 	for fact_id in manifest.get("story_fact_ids", []):
 		_register_id(fact_ids, str(fact_id), "story_fact_ids", errors)
 	for npc in manifest.get("npcs", []):
@@ -24,6 +28,7 @@ static func validate_authoring_package(manifest: Dictionary) -> Array[String]:
 			continue
 		var npc_id := str(npc.get("npc_id", ""))
 		_register_id(npc_ids, npc_id, "npcs", errors)
+		npc_knowledge[npc_id] = _string_registry(npc.get("known_fact_ids", []))
 	for quest in manifest.get("quests", []):
 		if not quest is Dictionary:
 			errors.append("quests contains a non-object entry")
@@ -40,7 +45,7 @@ static func validate_authoring_package(manifest: Dictionary) -> Array[String]:
 				errors.append("NPC %s is missing %s" % [npc_id, field])
 		_validate_string_id_list(npc.get("known_fact_ids", []), "NPC %s known_fact_ids" % npc_id, fact_ids, errors)
 		_validate_string_id_list(npc.get("relationship_hook_ids", []), "NPC %s relationship_hook_ids" % npc_id, {}, errors, false)
-		_validate_dialogue(npc.get("dialogue_nodes", []), "NPC %s" % npc_id, npc_id, npc_ids, fact_ids, errors)
+		_validate_dialogue(npc.get("dialogue_nodes", []), "NPC %s" % npc_id, npc_id, npc_ids, fact_ids, npc_knowledge, errors)
 
 	for quest in manifest.get("quests", []):
 		if not quest is Dictionary:
@@ -55,7 +60,7 @@ static func validate_authoring_package(manifest: Dictionary) -> Array[String]:
 			var npc_ref := str(quest.get(field, ""))
 			if not npc_ref.is_empty() and not npc_ids.has(npc_ref):
 				errors.append("Quest %s references missing %s %s" % [quest_id, field, npc_ref])
-		_validate_dialogue(quest.get("dialogue_nodes", []), "Quest %s" % quest_id, "", npc_ids, fact_ids, errors)
+		_validate_dialogue(quest.get("dialogue_nodes", []), "Quest %s" % quest_id, "", npc_ids, fact_ids, npc_knowledge, errors)
 
 	for event in manifest.get("world_events", []):
 		if not event is Dictionary:
@@ -68,18 +73,30 @@ static func validate_authoring_package(manifest: Dictionary) -> Array[String]:
 			errors.append("World event %s has unsupported trigger_type" % event_id)
 		var target_type := str(event.get("target_type", ""))
 		var target_id := str(event.get("target_id", ""))
-		if target_type == "npc" and not npc_ids.has(target_id):
-			errors.append("World event %s references missing NPC target %s" % [event_id, target_id])
-		elif target_type == "quest" and not quest_ids.has(target_id):
-			errors.append("World event %s references missing quest target %s" % [event_id, target_id])
-		elif not ["npc", "quest", "world_target", "enemy", "item"].has(target_type):
-			errors.append("World event %s has unsupported target_type" % event_id)
+		match target_type:
+			"npc":
+				if not npc_ids.has(target_id):
+					errors.append("World event %s references missing NPC target %s" % [event_id, target_id])
+			"quest":
+				if not quest_ids.has(target_id):
+					errors.append("World event %s references missing quest target %s" % [event_id, target_id])
+			"world_target":
+				if not world_target_ids.has(target_id):
+					errors.append("World event %s references missing world target %s" % [event_id, target_id])
+			"enemy":
+				if not enemy_target_ids.has(target_id):
+					errors.append("World event %s references missing enemy target %s" % [event_id, target_id])
+			"item":
+				if not item_target_ids.has(target_id):
+					errors.append("World event %s references missing item target %s" % [event_id, target_id])
+			_:
+				errors.append("World event %s has unsupported target_type" % event_id)
 		_validate_string_id_list(event.get("required_fact_ids", []), "World event %s required_fact_ids" % event_id, fact_ids, errors)
 		_validate_string_id_list(event.get("revealed_fact_ids", []), "World event %s revealed_fact_ids" % event_id, fact_ids, errors)
 
 	return errors
 
-static func _validate_dialogue(nodes: Array, owner: String, default_speaker: String, npc_ids: Dictionary, fact_ids: Dictionary, errors: Array[String]) -> void:
+static func _validate_dialogue(nodes: Array, owner: String, default_speaker: String, npc_ids: Dictionary, fact_ids: Dictionary, npc_knowledge: Dictionary, errors: Array[String]) -> void:
 	for node in nodes:
 		if not node is Dictionary:
 			continue
@@ -89,11 +106,13 @@ static func _validate_dialogue(nodes: Array, owner: String, default_speaker: Str
 			errors.append("%s dialogue node %s has missing or unknown speaker_npc_id %s" % [owner, node_id, speaker_id])
 		if str(node.get("text_key", "")).is_empty():
 			errors.append("%s dialogue node %s is missing text_key" % [owner, node_id])
-		var known_facts: Dictionary = {}
-		for npc in []:
-			known_facts[str(npc)] = true
-		_validate_string_id_list(node.get("required_fact_ids", []), "%s node %s required_fact_ids" % [owner, node_id], fact_ids, errors)
+		var required_facts: Array = node.get("required_fact_ids", [])
+		_validate_string_id_list(required_facts, "%s node %s required_fact_ids" % [owner, node_id], fact_ids, errors)
 		_validate_string_id_list(node.get("revealed_fact_ids", []), "%s node %s revealed_fact_ids" % [owner, node_id], fact_ids, errors)
+		var speaker_facts: Dictionary = npc_knowledge.get(speaker_id, {})
+		for fact_id in required_facts:
+			if not speaker_facts.has(str(fact_id)):
+				errors.append("%s dialogue node %s requires fact %s unknown to speaker %s" % [owner, node_id, fact_id, speaker_id])
 		for choice in node.get("choices", []):
 			if not choice is Dictionary:
 				continue
@@ -108,6 +127,12 @@ static func _register_id(registry: Dictionary, identifier: String, label: String
 	if identifier.is_empty() or registry.has(identifier):
 		errors.append("%s has an empty or duplicate ID: %s" % [label, identifier])
 	registry[identifier] = true
+
+static func _string_registry(values: Array) -> Dictionary:
+	var registry: Dictionary = {}
+	for value in values:
+		registry[str(value)] = true
+	return registry
 
 static func _validate_string_id_list(values: Variant, label: String, registry: Dictionary, errors: Array[String], check_registry: bool = true) -> void:
 	if not values is Array:
