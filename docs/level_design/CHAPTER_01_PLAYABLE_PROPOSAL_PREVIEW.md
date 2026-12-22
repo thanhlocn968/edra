@@ -15,7 +15,7 @@ The preview bootstraps only when the proposal JSON has `content_status = PROPOSE
 - Pilgrim with the two proposed Pilgrim quests, first-contact conversation and the final three-way witness decision on the fifth quest.
 - Five proposed inspectable targets plus the damaged waymarker and memory-bearing fragment.
 - The Quest Journal is supplied the five-quest preview catalog.
-- Vietnamese is selected when the operating-system locale is Vietnamese; otherwise English is used.
+- Vietnamese is selected when the operating-system locale is Vietnamese; otherwise English is used. Quest titles, summaries, objective titles/descriptions and dialogue lines/choices resolve from the selected locale.
 - If the Ashen Husk is defeated before the First Hunt quest becomes active, the preview restores one encounter when that quest is accepted. This prevents an early prototype kill from soft-locking the proposed chain.
 
 ## Controls
