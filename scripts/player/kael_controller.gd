@@ -30,6 +30,7 @@ var faction_influence_scores: Dictionary = {}
 var world_state_flags: Dictionary = {}
 var npc_dialogue_progress: Dictionary = {}
 var story_fact_ids: Array[String] = []
+var world_event_ids: Array[String] = []
 
 @export_group("Dodge & Guard")
 @export var dodge_speed: float = 430.0
@@ -220,6 +221,7 @@ func create_game_state() -> GameState:
 	state.world_state_flags = world_state_flags.duplicate(true)
 	state.npc_dialogue_progress = npc_dialogue_progress.duplicate(true)
 	state.story_fact_ids = story_fact_ids.duplicate()
+	state.world_event_ids = world_event_ids.duplicate()
 	state.inventory = InventoryState.from_dictionary(get_inventory_save_data())
 	state.equipped_item_ids = get_equipped_item_ids()
 	return state
@@ -243,6 +245,10 @@ func restore_game_state(state: GameState) -> bool:
 	for fact_id in state.story_fact_ids:
 		if not fact_id.is_empty() and not story_fact_ids.has(fact_id):
 			story_fact_ids.append(fact_id)
+	world_event_ids.clear()
+	for event_id in state.world_event_ids:
+		if not event_id.is_empty() and not world_event_ids.has(event_id):
+			world_event_ids.append(event_id)
 	interacted_world_ids.clear()
 	for target_id in state.interacted_world_ids:
 		if not target_id.is_empty() and not interacted_world_ids.has(target_id):
