@@ -80,3 +80,13 @@
 2. Add item detail/tooltip UI and category filtering.
 3. Add deterministic encounter reward tables and additional material definitions.
 4. Add XP/level progression and persist it through the existing save schema.
+
+
+## Quest reward and progression milestone (PR #24)
+- Added QuestDefinition Resources and a QuestRewardService for one-time reward claims.
+- Added the Ashen Wastes prototype quest reward: five Ashen Shards and 40 XP.
+- Item capacity and item validity are checked before XP or claim state is committed; partial item grants are rolled back.
+- Kael now tracks current XP progress, level, and claimed quest IDs. XP required for the next level is 100 multiplied by the current level.
+- Save schema v4 persists claimed quest IDs and retains v1–v3 migration support.
+- Added dedicated headless tests for reward grants, duplicate-claim rejection and save/restore persistence.
+- Quest objective tracking, journal UI, NPC dialogue hand-in and branching quest logic remain future work; this PR supplies the tested reward foundation only.

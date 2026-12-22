@@ -58,7 +58,7 @@ After Godot has imported the project, run this from the repository root:
 godot --headless --path . --script res://tests/test_combat_rules.gd
 ```
 
-The harness checks combat damage, guard reduction, health bounds, Heavy Strike resource values and deterministic character-stat aggregation from Kael's base-stat and equipment resources. It also checks that replacing an item does not stack the old item's bonus, unequipping armor removes its modifiers, and changing maximum health preserves the current health percentage. It has been added but not executed in this environment.
+The combat harness checks combat damage, guard reduction, health bounds, Heavy Strike resource values and deterministic character-stat aggregation from Kael's base-stat and equipment resources. It also checks that replacing an item does not stack the old item's bonus, unequipping armor removes its modifiers, and changing maximum health preserves the current health percentage. It has been added but not executed in this environment.
 
 ## Validation status and limitations
 
@@ -69,4 +69,7 @@ Equipment has data definitions and runtime equip/unequip methods, but there is n
 - ItemDefinition and ItemCatalog provide stable, data-driven item identity, categories, stack limits and descriptions.
 - Ashen Husk enemies can drop 1–3 Ashen Shards with a configurable 75% default drop chance.
 - Loot pickups are collected on contact and add owned items to Kael's inventory; a full/invalid stack leaves the pickup in the world.
-- Godot CI runs a separate headless item-catalog and loot-pickup test suite.
+- Godot CI runs separate headless item-catalog, loot-pickup and quest-reward test suites.
+- QuestDefinition and QuestRewardService provide data-driven, one-time item and XP rewards; the First Hunt prototype grants five Ashen Shards and 40 XP.
+- Kael tracks level and current XP progress (100 × current level per next level) and persists claimed quest IDs.
+- Save schema v4 stores claimed quest rewards while retaining migration support for v1–v3.

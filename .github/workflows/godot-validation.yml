@@ -40,3 +40,6 @@ jobs:
 
       - name: Run item catalog and loot pickup tests
         run: godot --headless --path . --script res://tests/test_loot_system.gd
+
+      - name: Run quest reward and progression tests
+        run: godot --headless --path . --script res://tests/test_quest_rewards.gd
