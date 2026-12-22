@@ -65,3 +65,8 @@ The harness checks combat damage, guard reduction, health bounds, Heavy Strike r
 This is still a greybox prototype. Godot 4.8 parsing, resource import, physics behavior, collision tuning and Windows runtime validation have **not** yet been performed. Do not treat a GitHub commit as proof that the project runs.
 
 Equipment has data definitions and runtime equip/unequip methods, but there is no inventory screen, loot drop, crafting, rarity, durability, random affix or equipment-save integration yet. Stamina/resource costs, additional skills, full animations, loot, XP, leveling, boss logic and final pixel art remain future work.
+
+- ItemDefinition and ItemCatalog provide stable, data-driven item identity, categories, stack limits and descriptions.
+- Ashen Husk enemies can drop 1–3 Ashen Shards with a configurable 75% default drop chance.
+- Loot pickups are collected on contact and add owned items to Kael's inventory; a full/invalid stack leaves the pickup in the world.
+- Godot CI runs a separate headless item-catalog and loot-pickup test suite.
