@@ -145,7 +145,8 @@ func _run_tests() -> void:
 		failures += _expect_equal("player snapshot restores live state", kael_for_save.restore_game_state(player_snapshot), true)
 		failures += _expect_equal("live restore restores health", kael_for_save.health, 68)
 		failures += _expect_equal("live restore restores inventory quantity", kael_for_save.inventory.get_quantity(&"ashen_shard"), 30)
-		failures += _expect_equal("live restore resolves and equips sword-cane", kael_for_save.starting_equipment.weapon.item_id, &"kael_sword_cane")
+		var restored_weapon_id: StringName = kael_for_save.starting_equipment.weapon.item_id if kael_for_save.starting_equipment.weapon != null else &""
+		failures += _expect_equal("live restore resolves and equips sword-cane", restored_weapon_id, &"kael_sword_cane")
 		failures += _expect_equal("live restore recalculates sword-cane attack", kael_for_save.attack_power, 15)
 
 		var malicious_snapshot := GameState.new()
