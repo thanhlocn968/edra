@@ -38,6 +38,10 @@
 - [x] Persisted choice history and JSON-safe consequence flags inside quest progress (save schema v5).
 - [x] NPC dialogue UI renders authored choices and advances to the selected follow-up node.
 - [x] Headless tests cover valid/invalid branches, one-time node choices, consequence flags and save/load.
+- [x] Quest definitions support prerequisite IDs and reject self/duplicate/empty prerequisites.
+- [x] Successor quests remain locked until all prerequisite quest rewards are claimed.
+- [x] Quest Journal and NPC dialogue reflect prerequisite lock state.
+- [x] Headless tests cover quest-chain lock, turn-in unlock and save/load persistence.
 - [ ] Runtime validation in a Windows Godot 4.8 graphical build.
 
 ## Quest prototype scope note
@@ -49,14 +53,15 @@
 
 ## Current limitations
 - Character visuals and combat feedback remain greybox; final PixelLab pixel art is not integrated.
-- Quest Journal and objective HUD are implemented for the provisional First Hunt. NPC quest giver, dialogue hand-in UI and a full quest catalog remain future work.
+- Quest Journal, objective HUD, proximity-based NPC quest giver, dialogue hand-in and reusable dialogue branching are implemented as greybox systems. A full quest catalog and final NPC/story content remain future work.
 - The dialogue branch framework is implemented, but First Hunt has no authored choices yet; narrative consequences and faction/relationship integrations await story review.
+- Chapter 01 route, NPC role briefs, dialogue samples and quest sequence are documented as a proposal in docs/narrative/CHAPTER_01_ASHES_THAT_REMEMBER.md. Nothing new in that document is locked canon.
 - Companion arcs, bosses, crafting and advanced world simulation remain future milestones.
 - Windows graphical runtime, collision tuning, animation quality and save recovery still require validation.
 - Freeze World remains in effect: no simulation advances while the application is closed.
 
 ## Next implementation priorities
-1. Author Chapter 1 dialogue and meaningful quest branches after the story route is reviewed.
-2. Connect consequence flags to faction, relationship and world-state systems.
-3. Add quest prerequisites and multi-step quest chains.
+1. Review and approve/revise the Chapter 01 narrative proposal before locking dialogue or NPC identities.
+2. Implement world inspection/interact emitters and quest sequence Resources for the approved route.
+3. Connect discrete consequence flags to relationship, faction and world-state services.
 4. Validate the integrated vertical slice in a Windows Godot 4.8 build.
