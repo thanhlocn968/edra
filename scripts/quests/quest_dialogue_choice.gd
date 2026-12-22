@@ -8,6 +8,8 @@ class_name QuestDialogueChoiceDefinition
 @export var consequence_flags: Dictionary = {}
 ## Integer relationship deltas keyed by stable NPC IDs. Applied once when this choice is recorded.
 @export var relationship_changes: Dictionary = {}
+## Integer independent diplomatic influence deltas keyed by stable faction IDs.
+@export var faction_influence_changes: Dictionary = {}
 
 func is_valid() -> bool:
 	return not choice_id.is_empty() and not display_text.strip_edges().is_empty()

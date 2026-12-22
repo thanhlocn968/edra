@@ -137,3 +137,12 @@ Crafting, rarity, durability, random affixes, stamina costs, boss logic, full an
 - A choice is recorded once per dialogue node, so its relationship changes cannot be farmed by replaying the same choice.
 - Legacy save schemas v1-v6 migrate with empty relationship data and preserve their existing quest/world progress.
 - The Wasteland Scout relationship is a greybox system example only. No NPC personality, dialogue, or Chapter 01 relationship arc is locked canon.
+
+
+## Independent faction diplomacy prototype
+- Diplomatic influence is tracked independently for each stable faction ID; the player does not automatically join a faction or gain command authority.
+- Influence ranges from 0 to 100 with generic progression states: unnoticed, noticed, recognized, influential and key contact.
+- Dialogue choices can declare integer `faction_influence_changes` keyed by faction ID. These deltas apply once with the selected choice.
+- The Quest Journal displays the player's current independent faction influence records when any exist.
+- Save schema v8 persists faction influence and migrates v1-v7 saves with zero influence while retaining prior progress.
+- Faction IDs and state labels are technical placeholders. No faction names, doctrines, political positions or story outcomes are locked canon.

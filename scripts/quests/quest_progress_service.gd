@@ -142,6 +142,13 @@ static func record_dialogue_choice(player: Node, quest: QuestDefinition, node_id
 		var delta_value: Variant = selected.relationship_changes[raw_npc_id]
 		if delta_value is int:
 			NPCRelationshipService.adjust_score(player, affected_npc_id, int(delta_value))
+	for raw_faction_id in selected.faction_influence_changes.keys():
+		var faction_id := StringName(String(raw_faction_id).strip_edges())
+		if faction_id.is_empty():
+			continue
+		var influence_delta: Variant = selected.faction_influence_changes[raw_faction_id]
+		if influence_delta is int:
+			FactionInfluenceService.adjust_influence(player, faction_id, int(influence_delta))
 	history.append({"node_id": String(node_id), "choice_id": String(choice_id)})
 	raw_state["choice_history"] = history
 	raw_state["consequence_flags"] = flags

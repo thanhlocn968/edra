@@ -144,6 +144,7 @@ func _refresh() -> void:
 			claimed_count += 1
 
 	_add_body_label("ACTIVE %d    READY TO CLAIM %d    CLAIMED %d" % [active_count, completed_count, claimed_count], Color(0.72, 0.68, 0.64), 10)
+	_add_faction_influence_section(player)
 	var filters := HBoxContainer.new()
 	filters.add_theme_constant_override("separation", 5)
 	_content.add_child(filters)
@@ -182,6 +183,20 @@ func _refresh() -> void:
 	_status_label.add_theme_font_size_override("font_size", 10)
 	_status_label.add_theme_color_override("font_color", Color(0.62, 0.68, 0.61))
 	_content.add_child(_status_label)
+
+func _add_faction_influence_section(player: Node) -> void:
+	var influence: Dictionary = FactionInfluenceService.get_all_influence(player)
+	if influence.is_empty():
+		return
+	_content.add_child(HSeparator.new())
+	_add_body_label("INDEPENDENT DIPLOMATIC INFLUENCE", Color(0.86, 0.72, 0.52), 11)
+	var faction_ids: Array = influence.keys()
+	faction_ids.sort()
+	for raw_id in faction_ids:
+		var faction_id := StringName(String(raw_id))
+		var value: int = FactionInfluenceService.get_influence(player, faction_id)
+		var status: String = String(FactionInfluenceService.get_status(player, faction_id)).replace("_", " ").to_upper()
+		_add_body_label("%s  ·  %d / 100  ·  %s" % [String(faction_id).to_upper(), value, status], Color(0.76, 0.72, 0.65), 10)
 
 func _add_quest_entry(player: Node, quest: QuestDefinition, progress: Dictionary) -> void:
 	var state: Variant = progress.get(String(quest.quest_id), {})

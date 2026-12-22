@@ -2,7 +2,7 @@ extends RefCounted
 class_name GameState
 
 ## Versioned runtime snapshot. Static item definitions remain in Godot Resources.
-const CURRENT_SCHEMA_VERSION: int = 7
+const CURRENT_SCHEMA_VERSION: int = 8
 const OLDEST_SUPPORTED_SCHEMA_VERSION: int = 1
 
 var schema_version: int = CURRENT_SCHEMA_VERSION
@@ -16,6 +16,7 @@ var claimed_quest_ids: Array[String] = []
 var quest_progress: Dictionary = {}
 var interacted_world_ids: Array[String] = []
 var npc_relationship_scores: Dictionary = {}
+var faction_influence_scores: Dictionary = {}
 ## False for legacy v1/v2 saves, which did not store a character loadout snapshot.
 var has_equipment_snapshot: bool = true
 
@@ -30,7 +31,8 @@ func to_dictionary() -> Dictionary:
 		"claimed_quest_ids": claimed_quest_ids.duplicate(),
 		"quest_progress": quest_progress.duplicate(true),
 		"interacted_world_ids": interacted_world_ids.duplicate(),
-		"npc_relationship_scores": npc_relationship_scores.duplicate(true)
+		"npc_relationship_scores": npc_relationship_scores.duplicate(true),
+		"faction_influence_scores": faction_influence_scores.duplicate(true)
 	}
 
 static func from_dictionary(data: Dictionary) -> GameState:
@@ -90,4 +92,12 @@ static func from_dictionary(data: Dictionary) -> GameState:
 				if npc_id.is_empty():
 					continue
 				state.npc_relationship_scores[npc_id] = clampi(int(raw_relationships[raw_npc_id]), -100, 100)
+	if saved_schema >= 8:
+		var raw_influence: Variant = data.get("faction_influence_scores", {})
+		if raw_influence is Dictionary:
+			for raw_faction_id in raw_influence.keys():
+				var faction_id: String = String(raw_faction_id).strip_edges()
+				if faction_id.is_empty():
+					continue
+				state.faction_influence_scores[faction_id] = clampi(int(raw_influence[raw_faction_id]), 0, 100)
 	return state
