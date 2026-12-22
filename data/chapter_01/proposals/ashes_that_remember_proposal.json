@@ -1,0 +1,506 @@
+{
+  "schema_version": 1,
+  "content_status": "PROPOSED_NOT_RUNTIME",
+  "chapter_id": "chapter_01_ashes_that_remember",
+  "chapter_title_key": "ch01.title",
+  "canon_notice": "Every NPC identity, quest, line, target, reward, event and consequence in this file is a proposal. This file is not loaded by the production runtime.",
+  "story_fact_ids": [
+    "fact_kael_arrived_without_memory",
+    "fact_ashen_husk_hunts_near_marker",
+    "fact_waymarker_inscription_is_damaged",
+    "fact_echo_contains_a_broken_voice",
+    "fact_inscription_name_is_missing",
+    "fact_pilgrim_seeks_a_record",
+    "fact_fragment_is_memory_bearing"
+  ],
+  "world_flag_ids": [
+    "ch01.scout.first_impression",
+    "ch01.fragment.disposition",
+    "ch01.echo.heard"
+  ],
+  "faction_ids": [],
+  "enemy_targets": [
+    "ashen_husk"
+  ],
+  "item_targets": [],
+  "world_targets": [
+    {
+      "target_id": "ch01.damaged_waymarker",
+      "kind": "inspectable",
+      "content_status": "PROPOSED"
+    },
+    {
+      "target_id": "ch01.echo_site",
+      "kind": "inspectable",
+      "content_status": "PROPOSED"
+    },
+    {
+      "target_id": "ch01.inscription_trace_a",
+      "kind": "inspectable",
+      "content_status": "PROPOSED"
+    },
+    {
+      "target_id": "ch01.inscription_trace_b",
+      "kind": "inspectable",
+      "content_status": "PROPOSED"
+    },
+    {
+      "target_id": "ch01.inscription_trace_c",
+      "kind": "inspectable",
+      "content_status": "PROPOSED"
+    }
+  ],
+  "npcs": [
+    {
+      "npc_id": "ch01.scout",
+      "content_status": "PROPOSED",
+      "role_key": "ch01.npc.scout.role",
+      "motivation_key": "ch01.npc.scout.motivation",
+      "appearance_ref": "ART_BRIEF_CH01_SCOUT_PROPOSAL",
+      "known_fact_ids": [
+        "fact_ashen_husk_hunts_near_marker",
+        "fact_waymarker_inscription_is_damaged"
+      ],
+      "relationship_hook_ids": [
+        "hook_scout_reliability"
+      ],
+      "quest_ids": [
+        "ch01_ashes_that_remember",
+        "ashen_wastes_first_hunt",
+        "ch01_voice_beneath_cinders"
+      ],
+      "dialogue_nodes": [
+        {
+          "node_id": "scout_first_contact",
+          "speaker_npc_id": "ch01.scout",
+          "text_key": "ch01.dialogue.scout.first_contact",
+          "required_fact_ids": [],
+          "revealed_fact_ids": [
+            "fact_ashen_husk_hunts_near_marker"
+          ],
+          "choices": [
+            {
+              "choice_id": "scout_confident",
+              "text_key": "ch01.choice.scout.confident",
+              "next_node_id": "scout_confident_reply",
+              "world_state_changes": {
+                "ch01.scout.first_impression": "confident"
+              }
+            },
+            {
+              "choice_id": "scout_curious",
+              "text_key": "ch01.choice.scout.curious",
+              "next_node_id": "scout_curious_reply",
+              "world_state_changes": {
+                "ch01.scout.first_impression": "curious"
+              }
+            },
+            {
+              "choice_id": "scout_guarded",
+              "text_key": "ch01.choice.scout.guarded",
+              "next_node_id": "scout_guarded_reply",
+              "world_state_changes": {
+                "ch01.scout.first_impression": "guarded"
+              }
+            }
+          ]
+        },
+        {
+          "node_id": "scout_confident_reply",
+          "speaker_npc_id": "ch01.scout",
+          "text_key": "ch01.dialogue.scout.confident_reply",
+          "required_fact_ids": [],
+          "revealed_fact_ids": [],
+          "choices": [
+            {
+              "choice_id": "scout_confident_end",
+              "text_key": "ch01.choice.continue",
+              "next_node_id": ""
+            }
+          ]
+        },
+        {
+          "node_id": "scout_curious_reply",
+          "speaker_npc_id": "ch01.scout",
+          "text_key": "ch01.dialogue.scout.curious_reply",
+          "required_fact_ids": [],
+          "revealed_fact_ids": [],
+          "choices": [
+            {
+              "choice_id": "scout_curious_end",
+              "text_key": "ch01.choice.continue",
+              "next_node_id": ""
+            }
+          ]
+        },
+        {
+          "node_id": "scout_guarded_reply",
+          "speaker_npc_id": "ch01.scout",
+          "text_key": "ch01.dialogue.scout.guarded_reply",
+          "required_fact_ids": [],
+          "revealed_fact_ids": [],
+          "choices": [
+            {
+              "choice_id": "scout_guarded_end",
+              "text_key": "ch01.choice.continue",
+              "next_node_id": ""
+            }
+          ]
+        },
+        {
+          "node_id": "scout_after_hunt",
+          "speaker_npc_id": "ch01.scout",
+          "text_key": "ch01.dialogue.scout.after_hunt",
+          "required_fact_ids": [
+            "fact_ashen_husk_hunts_near_marker"
+          ],
+          "revealed_fact_ids": [],
+          "choices": [
+            {
+              "choice_id": "scout_after_hunt_end",
+              "text_key": "ch01.choice.continue",
+              "next_node_id": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "npc_id": "ch01.pilgrim",
+      "content_status": "PROPOSED",
+      "role_key": "ch01.npc.pilgrim.role",
+      "motivation_key": "ch01.npc.pilgrim.motivation",
+      "appearance_ref": "ART_BRIEF_CH01_PILGRIM_PROPOSAL",
+      "known_fact_ids": [
+        "fact_inscription_name_is_missing",
+        "fact_pilgrim_seeks_a_record",
+        "fact_fragment_is_memory_bearing"
+      ],
+      "relationship_hook_ids": [
+        "hook_pilgrim_intellectual_trust"
+      ],
+      "quest_ids": [
+        "ch01_missing_inscription",
+        "ch01_witness_burden"
+      ],
+      "dialogue_nodes": [
+        {
+          "node_id": "pilgrim_first_contact",
+          "speaker_npc_id": "ch01.pilgrim",
+          "text_key": "ch01.dialogue.pilgrim.first_contact",
+          "required_fact_ids": [
+            "fact_inscription_name_is_missing"
+          ],
+          "revealed_fact_ids": [
+            "fact_pilgrim_seeks_a_record"
+          ],
+          "choices": [
+            {
+              "choice_id": "pilgrim_ask_record",
+              "text_key": "ch01.choice.pilgrim.ask_record",
+              "next_node_id": "pilgrim_record_reply"
+            }
+          ]
+        },
+        {
+          "node_id": "pilgrim_record_reply",
+          "speaker_npc_id": "ch01.pilgrim",
+          "text_key": "ch01.dialogue.pilgrim.record_reply",
+          "required_fact_ids": [
+            "fact_pilgrim_seeks_a_record"
+          ],
+          "revealed_fact_ids": [],
+          "choices": [
+            {
+              "choice_id": "pilgrim_record_end",
+              "text_key": "ch01.choice.continue",
+              "next_node_id": ""
+            }
+          ]
+        },
+        {
+          "node_id": "witness_burden_decision",
+          "speaker_npc_id": "ch01.pilgrim",
+          "text_key": "ch01.dialogue.pilgrim.witness_decision",
+          "required_fact_ids": [
+            "fact_fragment_is_memory_bearing"
+          ],
+          "revealed_fact_ids": [],
+          "choices": [
+            {
+              "choice_id": "fragment_disclose",
+              "text_key": "ch01.choice.fragment.disclose",
+              "next_node_id": "",
+              "relationship_changes": {
+                "ch01.pilgrim": 8,
+                "ch01.scout": -4
+              },
+              "world_state_changes": {
+                "ch01.fragment.disposition": "disclosed"
+              }
+            },
+            {
+              "choice_id": "fragment_conceal",
+              "text_key": "ch01.choice.fragment.conceal",
+              "next_node_id": "",
+              "relationship_changes": {
+                "ch01.scout": 8,
+                "ch01.pilgrim": -4
+              },
+              "world_state_changes": {
+                "ch01.fragment.disposition": "concealed"
+              }
+            },
+            {
+              "choice_id": "fragment_defer",
+              "text_key": "ch01.choice.fragment.defer",
+              "next_node_id": "",
+              "world_state_changes": {
+                "ch01.fragment.disposition": "deferred"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "quests": [
+    {
+      "quest_id": "ch01_ashes_that_remember",
+      "content_status": "PROPOSED",
+      "quest_type": "main",
+      "narrative_summary_key": "ch01.quest.waymarker.summary",
+      "display_name": "Ashes That Remember",
+      "description": "Inspect the damaged waymarker and establish what Kael can observe.",
+      "prerequisite_quest_ids": [],
+      "giver_npc_id": "",
+      "turn_in_npc_id": "ch01.scout",
+      "experience_reward": 15,
+      "reward_item_id": "",
+      "reward_item_quantity": 0,
+      "objectives": [
+        {
+          "objective_id": "inspect_waymarker",
+          "event_type": "interact",
+          "target_id": "ch01.damaged_waymarker",
+          "title": "Examine the damaged waymarker",
+          "description": "Look closely at the broken inscription.",
+          "required_count": 1
+        }
+      ]
+    },
+    {
+      "quest_id": "ashen_wastes_first_hunt",
+      "content_status": "PROPOSED",
+      "quest_type": "main",
+      "narrative_summary_key": "ch01.quest.first_hunt.summary",
+      "display_name": "First Hunt",
+      "description": "Defeat the Ashen Husk threatening the nearby route, then report back.",
+      "prerequisite_quest_ids": [
+        "ch01_ashes_that_remember"
+      ],
+      "giver_npc_id": "ch01.scout",
+      "turn_in_npc_id": "ch01.scout",
+      "experience_reward": 40,
+      "reward_item_id": "",
+      "reward_item_quantity": 0,
+      "objectives": [
+        {
+          "objective_id": "defeat_husk",
+          "event_type": "defeat_enemy",
+          "target_id": "ashen_husk",
+          "title": "Defeat the Ashen Husk",
+          "description": "Survive the encounter and return to the Scout.",
+          "required_count": 1
+        }
+      ]
+    },
+    {
+      "quest_id": "ch01_voice_beneath_cinders",
+      "content_status": "PROPOSED",
+      "quest_type": "main",
+      "narrative_summary_key": "ch01.quest.echo.summary",
+      "display_name": "A Voice Beneath the Cinders",
+      "description": "Return to the waymarker and investigate the echo that follows the hunt.",
+      "prerequisite_quest_ids": [
+        "ashen_wastes_first_hunt"
+      ],
+      "giver_npc_id": "ch01.scout",
+      "turn_in_npc_id": "ch01.scout",
+      "experience_reward": 20,
+      "reward_item_id": "",
+      "reward_item_quantity": 0,
+      "objectives": [
+        {
+          "objective_id": "inspect_echo_site",
+          "event_type": "interact",
+          "target_id": "ch01.echo_site",
+          "title": "Investigate the echo site",
+          "description": "Listen to the fragment without assuming it is a complete memory.",
+          "required_count": 1
+        }
+      ]
+    },
+    {
+      "quest_id": "ch01_missing_inscription",
+      "content_status": "PROPOSED",
+      "quest_type": "main",
+      "narrative_summary_key": "ch01.quest.inscription.summary",
+      "display_name": "The Missing Inscription",
+      "description": "Compare three traces around the waymarker and speak with the Pilgrim.",
+      "prerequisite_quest_ids": [
+        "ch01_voice_beneath_cinders"
+      ],
+      "giver_npc_id": "ch01.pilgrim",
+      "turn_in_npc_id": "ch01.pilgrim",
+      "experience_reward": 30,
+      "reward_item_id": "",
+      "reward_item_quantity": 0,
+      "objectives": [
+        {
+          "objective_id": "trace_a",
+          "event_type": "interact",
+          "target_id": "ch01.inscription_trace_a",
+          "title": "Inspect the first trace",
+          "description": "Look for marks beneath the ash.",
+          "required_count": 1
+        },
+        {
+          "objective_id": "trace_b",
+          "event_type": "interact",
+          "target_id": "ch01.inscription_trace_b",
+          "title": "Inspect the second trace",
+          "description": "Compare the broken stonework.",
+          "required_count": 1
+        },
+        {
+          "objective_id": "trace_c",
+          "event_type": "interact",
+          "target_id": "ch01.inscription_trace_c",
+          "title": "Inspect the third trace",
+          "description": "Find what is absent, not only what remains.",
+          "required_count": 1
+        },
+        {
+          "objective_id": "meet_pilgrim",
+          "event_type": "interact",
+          "target_id": "ch01.pilgrim",
+          "title": "Speak with the Pilgrim",
+          "description": "Compare observations without accepting an unproven explanation.",
+          "required_count": 1
+        }
+      ]
+    },
+    {
+      "quest_id": "ch01_witness_burden",
+      "content_status": "PROPOSED",
+      "quest_type": "main",
+      "narrative_summary_key": "ch01.quest.witness.summary",
+      "display_name": "The Witness's Burden",
+      "description": "Decide what to do with the memory-bearing fragment and accept responsibility for the choice.",
+      "prerequisite_quest_ids": [
+        "ch01_missing_inscription"
+      ],
+      "giver_npc_id": "ch01.pilgrim",
+      "turn_in_npc_id": "ch01.pilgrim",
+      "experience_reward": 25,
+      "reward_item_id": "",
+      "reward_item_quantity": 0,
+      "objectives": [
+        {
+          "objective_id": "speak_witness",
+          "event_type": "interact",
+          "target_id": "ch01.pilgrim",
+          "title": "Face the witness's question",
+          "description": "Hear both interpretations before choosing what to disclose.",
+          "required_count": 1
+        }
+      ]
+    }
+  ],
+  "world_events": [
+    {
+      "event_id": "ch01_event_scout_met",
+      "content_status": "PROPOSED",
+      "trigger_type": "interact",
+      "target_type": "npc",
+      "target_id": "ch01.scout",
+      "required_fact_ids": [],
+      "revealed_fact_ids": [
+        "fact_ashen_husk_hunts_near_marker"
+      ]
+    },
+    {
+      "event_id": "ch01_event_echo_heard",
+      "content_status": "PROPOSED",
+      "trigger_type": "interact",
+      "target_type": "world_target",
+      "target_id": "ch01.echo_site",
+      "required_fact_ids": [
+        "fact_echo_contains_a_broken_voice"
+      ],
+      "revealed_fact_ids": [
+        "fact_fragment_is_memory_bearing"
+      ]
+    },
+    {
+      "event_id": "ch01_event_inscription_examined",
+      "content_status": "PROPOSED",
+      "trigger_type": "interact",
+      "target_type": "world_target",
+      "target_id": "ch01.inscription_trace_a",
+      "required_fact_ids": [],
+      "revealed_fact_ids": [
+        "fact_inscription_name_is_missing"
+      ]
+    }
+  ],
+  "localization": {
+    "vi": {
+      "ch01.title": "Tro Tàn Còn Ghi Nhớ",
+      "ch01.npc.scout.role": "Người trinh sát sống sót ở Ashen Wastes",
+      "ch01.npc.scout.motivation": "Giữ tuyến đường và nơi trú ẩn an toàn",
+      "ch01.npc.pilgrim.role": "Người hành hương truy tìm một ghi chép thất lạc",
+      "ch01.npc.pilgrim.motivation": "Bảo tồn bằng chứng trước khi nó biến mất",
+      "ch01.dialogue.scout.first_contact": "Dừng lại. Tro bụi mang âm thanh đi xa hơn ngươi tưởng.",
+      "ch01.dialogue.scout.confident_reply": "Vậy chứng minh đi. Một Ashen Husk đang lảng vảng quanh cột mốc.",
+      "ch01.dialogue.scout.curious_reply": "Ai cũng muốn biết. Nhưng ở đây, sống sót qua ngày thường quan trọng hơn câu trả lời.",
+      "ch01.dialogue.scout.guarded_reply": "Ta không đòi lòng trung thành. Chỉ hỏi ngươi có ngăn được thứ đang đến gần hay không.",
+      "ch01.dialogue.scout.after_hunt": "Ngươi đã quay lại. Ở vùng đất này, thế cũng đã là một thành tựu.",
+      "ch01.dialogue.pilgrim.first_contact": "Một cái tên đã bị lấy khỏi phiến đá. Không phải bị bào mòn. Bị lấy đi.",
+      "ch01.dialogue.pilgrim.record_reply": "Ta tìm kiếm thứ có thể chứng minh rằng khoảng trống ấy từng có ý nghĩa.",
+      "ch01.dialogue.pilgrim.witness_decision": "Nếu mảnh vỡ ấy lưu giữ ký ức, giữ nó cũng là một quyết định. Trao nó đi cũng vậy.",
+      "ch01.choice.scout.confident": "Ta tự lo được.",
+      "ch01.choice.scout.curious": "Ta cần biết chuyện gì đã xảy ra.",
+      "ch01.choice.scout.guarded": "Ta không chiến đấu thay ngươi.",
+      "ch01.choice.pilgrim.ask_record": "Ngươi đang tìm thứ gì?",
+      "ch01.choice.fragment.disclose": "Công khai mảnh ký ức.",
+      "ch01.choice.fragment.conceal": "Giữ kín mảnh ký ức.",
+      "ch01.choice.fragment.defer": "Chưa quyết định lúc này.",
+      "ch01.choice.continue": "Tiếp tục"
+    },
+    "en": {
+      "ch01.title": "Ashes That Remember",
+      "ch01.npc.scout.role": "A survivor scouting the Ashen Wastes",
+      "ch01.npc.scout.motivation": "Keep the route and shelter safe",
+      "ch01.npc.pilgrim.role": "A pilgrim searching for a missing record",
+      "ch01.npc.pilgrim.motivation": "Preserve evidence before it disappears",
+      "ch01.dialogue.scout.first_contact": "Stop there. Ash carries sound farther than you think.",
+      "ch01.dialogue.scout.confident_reply": "Then prove it. An Ashen Husk has been circling the marker.",
+      "ch01.dialogue.scout.curious_reply": "Everyone wants to know. Out here, surviving the day usually comes first.",
+      "ch01.dialogue.scout.guarded_reply": "I asked for no loyalty. Only whether you can keep the thing away from us.",
+      "ch01.dialogue.scout.after_hunt": "You came back. Out here, that already counts for something.",
+      "ch01.dialogue.pilgrim.first_contact": "A name was taken from this stone. Not worn away. Taken.",
+      "ch01.dialogue.pilgrim.record_reply": "I am looking for proof that the absence itself once meant something.",
+      "ch01.dialogue.pilgrim.witness_decision": "If that fragment carries a memory, keeping it is a choice. So is giving it away.",
+      "ch01.choice.scout.confident": "I can handle myself.",
+      "ch01.choice.scout.curious": "I need to know what happened here.",
+      "ch01.choice.scout.guarded": "I will not fight for you.",
+      "ch01.choice.pilgrim.ask_record": "What are you searching for?",
+      "ch01.choice.fragment.disclose": "Disclose the fragment.",
+      "ch01.choice.fragment.conceal": "Keep the fragment concealed.",
+      "ch01.choice.fragment.defer": "Defer the decision.",
+      "ch01.choice.continue": "Continue"
+    }
+  }
+}

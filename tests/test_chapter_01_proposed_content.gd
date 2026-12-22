@@ -1,0 +1,63 @@
+extends SceneTree
+
+const RuntimeValidator = preload("res://scripts/narrative/chapter_content_validator.gd")
+const AuthoringValidator = preload("res://scripts/narrative/chapter_content_authoring_validator.gd")
+
+func _initialize() -> void:
+	call_deferred("_run_tests")
+
+func _run_tests() -> void:
+	var failures := 0
+	var path := "res://data/chapter_01/proposals/ashes_that_remember_proposal.json"
+	var file := FileAccess.open(path, FileAccess.READ)
+	failures += _expect("Proposal JSON file opens", file != null, true)
+	if file == null:
+		quit(1)
+		return
+
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	failures += _expect("Proposal JSON parses to an object", parsed is Dictionary, true)
+	if not parsed is Dictionary:
+		quit(1)
+		return
+
+	var proposal: Dictionary = parsed
+	failures += _expect("Proposal remains explicitly non-runtime", proposal.get("content_status", "") == "PROPOSED_NOT_RUNTIME", true)
+	failures += _expect("Every authored NPC remains proposed", _all_status(proposal.get("npcs", [])), true)
+	failures += _expect("Every authored quest remains proposed", _all_status(proposal.get("quests", [])), true)
+	failures += _expect("Every authored world event remains proposed", _all_status(proposal.get("world_events", [])), true)
+	failures += _expect("Runtime manifest references and quest graph validate", RuntimeValidator.validate_manifest(proposal).is_empty(), true)
+	failures += _expect("Authoring metadata and knowledge continuity validate", AuthoringValidator.validate_authoring_package(proposal).is_empty(), true)
+
+	var quest_ids: Array[String] = []
+	for quest in proposal.get("quests", []):
+		quest_ids.append(str(quest.get("quest_id", "")))
+	failures += _expect("Chapter proposal contains five main quests", quest_ids.size() == 5, true)
+	failures += _expect("Final decision has three distinct outcomes", _decision_count(proposal) == 3, true)
+
+	if failures == 0:
+		print("Chapter 01 proposed story content tests passed.")
+	else:
+		push_error("Chapter 01 proposed story content tests failed: %d" % failures)
+	quit(1 if failures > 0 else 0)
+
+func _all_status(entries: Array) -> bool:
+	for entry in entries:
+		if not entry is Dictionary or str(entry.get("content_status", "")) != "PROPOSED":
+			return false
+	return true
+
+func _decision_count(proposal: Dictionary) -> int:
+	for npc in proposal.get("npcs", []):
+		if str(npc.get("npc_id", "")) != "ch01.pilgrim":
+			continue
+		for node in npc.get("dialogue_nodes", []):
+			if str(node.get("node_id", "")) == "witness_burden_decision":
+				return node.get("choices", []).size()
+	return 0
+
+func _expect(label: String, actual: Variant, expected: Variant) -> int:
+	if actual != expected:
+		push_error("%s: expected %s, got %s" % [label, str(expected), str(actual)])
+		return 1
+	return 0
