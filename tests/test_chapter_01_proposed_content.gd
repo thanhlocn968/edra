@@ -27,6 +27,7 @@ func _run_tests() -> void:
 	failures += _expect("Every authored NPC remains proposed", _all_status(proposal.get("npcs", [])), true)
 	failures += _expect("Every authored quest remains proposed", _all_status(proposal.get("quests", [])), true)
 	failures += _expect("Every authored world event remains proposed", _all_status(proposal.get("world_events", [])), true)
+	failures += _expect("Chapter proposal contains five authored world events", proposal.get("world_events", []).size(), 5)
 	failures += _expect("Runtime manifest references and quest graph validate", RuntimeValidator.validate_manifest(proposal).is_empty(), true)
 	failures += _expect("Authoring metadata and knowledge continuity validate", AuthoringValidator.validate_authoring_package(proposal).is_empty(), true)
 
@@ -61,6 +62,13 @@ func _run_tests() -> void:
 	var scout_dialogue_en := ContentLoader.build_npc_dialogue(scout, proposal.get("localization", {}), "en")
 	if not scout_dialogue_en.is_empty():
 		failures += _expect("English speaker line resolves from localization key", scout_dialogue_en[0].speaker_text, "Stop there. Ash carries sound farther than you think.")
+
+	var preview_catalog := ContentLoader.build_quest_catalog(proposal, "en")
+	var voice_quest := preview_catalog.get_quest(&"ch01_voice_beneath_cinders") if preview_catalog != null else null
+	failures += _expect("Post-hunt quest dialogue loads", voice_quest != null and voice_quest.dialogue_nodes.size(), 1)
+	if voice_quest != null and not voice_quest.dialogue_nodes.is_empty():
+		failures += _expect("Post-hunt dialogue requires enemy-defeated story fact", voice_quest.dialogue_nodes[0].required_fact_ids.has(&"fact_husk_threat_ended"), true)
+		failures += _expect("Post-hunt Scout line resolves in English", voice_quest.dialogue_nodes[0].speaker_text, "You came back. Out here, that already counts for something.")
 
 	var pilgrim := _find_npc(proposal, "ch01.pilgrim")
 	var pilgrim_dialogue := ContentLoader.build_npc_dialogue(pilgrim, proposal.get("localization", {}), "vi")
