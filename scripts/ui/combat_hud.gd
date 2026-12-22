@@ -2,6 +2,7 @@ extends CanvasLayer
 
 var _player_label: Label
 var _player_bar: ProgressBar
+var _stats_label: Label
 var _enemy_label: Label
 var _enemy_bar: ProgressBar
 var _state_label: Label
@@ -39,6 +40,10 @@ func _build_hud() -> void:
 	column.add_child(_player_label)
 	_player_bar = _make_bar(Color(0.20, 0.68, 0.40))
 	column.add_child(_player_bar)
+	_stats_label = _make_label("ATK 12  |  DEF 0  |  RANGE 38")
+	_stats_label.add_theme_font_size_override("font_size", 11)
+	_stats_label.add_theme_color_override("font_color", Color(0.78, 0.73, 0.66))
+	column.add_child(_stats_label)
 
 	var divider := HSeparator.new()
 	column.add_child(divider)
@@ -99,6 +104,8 @@ func _update_hud() -> void:
 		_player_label.text = "KAEL VARYN  |  %d / %d" % [player_health, player_max]
 		_player_bar.max_value = player_max
 		_player_bar.value = player_health
+		var combat_stats: Dictionary = player.call("get_combat_stats")
+		_stats_label.text = "ATK %d  |  DEF %d  |  RANGE %.0f" % [int(combat_stats.get("attack_power", 0)), int(combat_stats.get("defense", 0)), float(combat_stats.get("attack_range", 0.0))]
 		if player.has_method("is_defeated") and bool(player.call("is_defeated")):
 			_state_label.text = "FALLEN  •  THE ASHEN WASTES REMAIN"
 		else:
@@ -129,6 +136,7 @@ func _update_hud() -> void:
 	else:
 		_player_label.text = "KAEL VARYN  |  UNAVAILABLE"
 		_player_bar.value = 0.0
+		_stats_label.text = "STATS  |  UNAVAILABLE"
 		_skill_label.text = "Q  SKILL  |  UNAVAILABLE"
 		_defense_label.text = "DEFENSE  |  UNAVAILABLE"
 
