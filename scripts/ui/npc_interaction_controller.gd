@@ -4,6 +4,8 @@ class_name NPCInteractionController
 const INTERACT_ACTION: StringName = &"elyndra_interact"
 
 var _nearest_giver: QuestGiver
+var _nearest_interactable: QuestWorldInteractable
+var _feedback_remaining: float = 0.0
 var _active_giver: QuestGiver
 var _prompt: Label
 var _overlay: Control
@@ -16,13 +18,25 @@ func _ready() -> void:
 	_ensure_input()
 	_build_ui()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _is_open:
 		return
+	if _feedback_remaining > 0.0:
+		_feedback_remaining = maxf(0.0, _feedback_remaining - delta)
+		return
 	_nearest_giver = _find_nearest_giver()
-	_prompt.visible = is_instance_valid(_nearest_giver)
+	_nearest_interactable = _find_nearest_world_interactable()
+	if is_instance_valid(_nearest_giver) and is_instance_valid(_nearest_interactable):
+		var player := _find_player()
+		if player != null and player.global_position.distance_to(_nearest_giver.global_position) <= player.global_position.distance_to(_nearest_interactable.global_position):
+			_nearest_interactable = null
+		else:
+			_nearest_giver = null
+	_prompt.visible = is_instance_valid(_nearest_giver) or is_instance_valid(_nearest_interactable)
 	if is_instance_valid(_nearest_giver):
 		_prompt.text = "E  TALK TO  " + _nearest_giver.npc_name.to_upper()
+	elif is_instance_valid(_nearest_interactable):
+		_prompt.text = "E  INSPECT  " + _nearest_interactable.display_name.to_upper()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and _is_open:
@@ -38,6 +52,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		_close_dialogue()
 	elif is_instance_valid(_nearest_giver):
 		_open_dialogue(_nearest_giver)
+	elif is_instance_valid(_nearest_interactable):
+		var player := _find_player()
+		if _nearest_interactable.interact(player):
+			_feedback_remaining = 1.2
+			_prompt.text = "EXAMINED  |  " + _nearest_interactable.display_name.to_upper()
+			_prompt.visible = true
+			_nearest_interactable = null
 	get_viewport().set_input_as_handled()
 
 func _ensure_input() -> void:
@@ -107,6 +128,24 @@ func _find_nearest_giver() -> QuestGiver:
 		var distance: float = player.global_position.distance_to(giver.global_position)
 		if distance <= giver.interaction_radius and distance < nearest_distance:
 			nearest = giver
+			nearest_distance = distance
+	return nearest
+
+func _find_nearest_world_interactable() -> QuestWorldInteractable:
+	var player := _find_player()
+	if player == null or (player.has_method("is_defeated") and bool(player.call("is_defeated"))):
+		return null
+	var nearest: QuestWorldInteractable
+	var nearest_distance: float = INF
+	for node in get_tree().get_nodes_in_group("quest_world_interactables"):
+		if not node is QuestWorldInteractable or not is_instance_valid(node):
+			continue
+		var interactable := node as QuestWorldInteractable
+		if not interactable.can_interact():
+			continue
+		var distance: float = player.global_position.distance_to(interactable.global_position)
+		if distance <= interactable.interaction_radius and distance < nearest_distance:
+			nearest = interactable
 			nearest_distance = distance
 	return nearest
 
