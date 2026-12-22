@@ -1,15 +1,19 @@
-import json
+import sys
 import struct
 import tempfile
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from validate_pixel_assets import PNG_SIGNATURE, read_png_header, validate_manifest
 
 
 def write_test_png(path: Path, width: int, height: int, color_type: int = 6) -> None:
     ihdr = struct.pack(">IIBBBBB", width, height, 8, color_type, 0, 0, 0)
-    chunk = struct.pack(">I", len(ihdr)) + b"IHDR" + ihdr + b"\\x00\\x00\\x00\\x00"
+    chunk_data = b"IHDR" + ihdr
+    import zlib
+    chunk = struct.pack(">I", len(ihdr)) + chunk_data + struct.pack(">I", zlib.crc32(chunk_data) & 0xFFFFFFFF)
     path.write_bytes(PNG_SIGNATURE + chunk)
 
 
