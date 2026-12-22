@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/quest_world_interactable.gd" id="1"]
+
+[node name="DamagedWaymarker" type="Node2D"]
+script = ExtResource("1")
+target_id = &"damaged_waymarker"
+display_name = "Damaged Waymarker (Prototype)"
