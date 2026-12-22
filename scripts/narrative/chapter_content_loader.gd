@@ -46,6 +46,8 @@ static func _build_dialogue_nodes(raw_nodes: Array, localization: Dictionary = {
 		var node := QuestDialogueNodeDefinition.new()
 		node.node_id = StringName(str(raw_node.get("node_id", "")))
 		node.speaker_text = _resolve_text(raw_node.get("text_key", ""), localization, locale, str(raw_node.get("speaker_text", "")))
+		node.required_fact_ids = _string_name_array(raw_node.get("required_fact_ids", []))
+		node.revealed_fact_ids = _string_name_array(raw_node.get("revealed_fact_ids", []))
 		for raw_choice in raw_node.get("choices", []):
 			if not raw_choice is Dictionary:
 				continue
@@ -72,6 +74,16 @@ static func _resolve_text(key_value: Variant, localization: Dictionary, locale: 
 	if english.has(key) and not str(english[key]).strip_edges().is_empty():
 		return str(english[key])
 	return fallback if not fallback.is_empty() else key
+
+static func _string_name_array(value: Variant) -> Array[StringName]:
+	var result: Array[StringName] = []
+	if not value is Array:
+		return result
+	for entry in value:
+		var identifier := StringName(str(entry).strip_edges())
+		if not identifier.is_empty() and not result.has(identifier):
+			result.append(identifier)
+	return result
 
 static func _dictionary_copy(value: Variant) -> Dictionary:
 	return value.duplicate(true) if value is Dictionary else {}
