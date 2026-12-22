@@ -46,3 +46,6 @@ jobs:
 
       - name: Run quest journal and objective HUD tests
         run: godot --headless --path . --script res://tests/test_quest_ui.gd
+
+      - name: Run NPC quest interaction tests
+        run: godot --headless --path . --script res://tests/test_npc_quest_interaction.gd
