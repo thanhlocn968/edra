@@ -14,7 +14,7 @@ static func build_quest_catalog(manifest: Dictionary, locale: String = "en") -> 
 	for raw_quest in manifest.get("quests", []):
 		var quest := QuestDefinition.new()
 		quest.quest_id = StringName(str(raw_quest.get("quest_id", "")))
-		quest.display_name = str(raw_quest.get("display_name", ""))
+		quest.display_name = _resolve_text(raw_quest.get("display_name_key", ""), localization, locale, str(raw_quest.get("display_name", "")))
 		quest.description = _resolve_text(raw_quest.get("narrative_summary_key", ""), localization, locale, str(raw_quest.get("description", "")))
 		quest.prerequisite_quest_ids.clear()
 		for prerequisite in raw_quest.get("prerequisite_quest_ids", []):
@@ -27,8 +27,8 @@ static func build_quest_catalog(manifest: Dictionary, locale: String = "en") -> 
 			objective.objective_id = StringName(str(raw_objective.get("objective_id", "")))
 			objective.event_type = StringName(str(raw_objective.get("event_type", "")))
 			objective.target_id = StringName(str(raw_objective.get("target_id", "")))
-			objective.title = str(raw_objective.get("title", ""))
-			objective.description = str(raw_objective.get("description", ""))
+			objective.title = _resolve_text(raw_objective.get("title_key", ""), localization, locale, str(raw_objective.get("title", "")))
+			objective.description = _resolve_text(raw_objective.get("description_key", ""), localization, locale, str(raw_objective.get("description", "")))
 			objective.required_count = int(raw_objective.get("required_count", 1))
 			quest.objectives.append(objective)
 		quest.dialogue_nodes = _build_dialogue_nodes(raw_quest.get("dialogue_nodes", []), localization, locale)
