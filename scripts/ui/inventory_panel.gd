@@ -6,6 +6,7 @@ const INVENTORY_ACTION: StringName = &"elyndra_inventory"
 var _overlay: Control
 var _panel: PanelContainer
 var _summary_label: Label
+var _status_label: Label
 var _item_list: VBoxContainer
 var _equipment_catalog: Array[EquipmentDefinition] = []
 var _is_open: bool = false
@@ -91,6 +92,18 @@ func _build_panel() -> void:
 	title.add_theme_color_override("font_color", Color(0.94, 0.87, 0.75))
 	heading.add_child(title)
 
+	var save_button := Button.new()
+	save_button.text = "SAVE"
+	save_button.focus_mode = Control.FOCUS_NONE
+	save_button.pressed.connect(_on_save_pressed)
+	heading.add_child(save_button)
+
+	var load_button := Button.new()
+	load_button.text = "LOAD"
+	load_button.focus_mode = Control.FOCUS_NONE
+	load_button.pressed.connect(_on_load_pressed)
+	heading.add_child(load_button)
+
 	var close_button := Button.new()
 	close_button.text = "CLOSE  [I / ESC]"
 	close_button.focus_mode = Control.FOCUS_NONE
@@ -101,6 +114,12 @@ func _build_panel() -> void:
 	_summary_label.add_theme_font_size_override("font_size", 12)
 	_summary_label.add_theme_color_override("font_color", Color(0.72, 0.66, 0.60))
 	column.add_child(_summary_label)
+
+	_status_label = Label.new()
+	_status_label.text = "LOCAL SAVE  |  OFFLINE"
+	_status_label.add_theme_font_size_override("font_size", 10)
+	_status_label.add_theme_color_override("font_color", Color(0.62, 0.68, 0.61))
+	column.add_child(_status_label)
 
 	var separator := HSeparator.new()
 	column.add_child(separator)
@@ -136,6 +155,32 @@ func _close_inventory() -> void:
 	_is_open = false
 	_overlay.visible = false
 	get_tree().paused = _was_tree_paused
+
+func _on_save_pressed() -> void:
+	var player := _find_player()
+	var manager := _find_save_manager()
+	if player == null or manager == null:
+		_status_label.text = "SAVE FAILED  |  SERVICE UNAVAILABLE"
+		return
+	var success: bool = bool(manager.call("save_player", player))
+	_status_label.text = "SAVED LOCALLY" if success else "SAVE FAILED  |  CHECK STORAGE"
+
+func _on_load_pressed() -> void:
+	var player := _find_player()
+	var manager := _find_save_manager()
+	if player == null or manager == null:
+		_status_label.text = "LOAD FAILED  |  SERVICE UNAVAILABLE"
+		return
+	var success: bool = bool(manager.call("load_player", player))
+	_status_label.text = "LOADED LOCAL SAVE" if success else "NO VALID SAVE FOUND"
+	if success:
+		_refresh_inventory()
+
+func _find_save_manager() -> Node:
+	var managers: Array[Node] = get_tree().get_nodes_in_group("save_manager")
+	if managers.is_empty() or not is_instance_valid(managers[0]):
+		return null
+	return managers[0]
 
 func _refresh_inventory() -> void:
 	for child in _item_list.get_children():
