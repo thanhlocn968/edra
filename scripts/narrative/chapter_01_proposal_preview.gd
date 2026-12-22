@@ -157,15 +157,15 @@ func _connect_player_event_signals() -> void:
 	var players := get_tree().get_nodes_in_group("player")
 	if players.is_empty() or not is_instance_valid(players[0]):
 		return
-	var player := players[0]
-	if player.has_signal("quest_event_recorded"):
-		var event_callback := Callable(self, "_on_player_quest_event_recorded")
-		if not player.quest_event_recorded.is_connected(event_callback):
-			player.quest_event_recorded.connect(event_callback)
-	if player.has_signal("quest_rewarded"):
-		var reward_callback := Callable(self, "_on_player_quest_rewarded")
-		if not player.quest_rewarded.is_connected(reward_callback):
-			player.quest_rewarded.connect(reward_callback)
+	var player := players[0] as KaelController
+	if player == null:
+		return
+	var event_callback := Callable(self, "_on_player_quest_event_recorded")
+	if not player.quest_event_recorded.is_connected(event_callback):
+		player.quest_event_recorded.connect(event_callback)
+	var reward_callback := Callable(self, "_on_player_quest_rewarded")
+	if not player.quest_rewarded.is_connected(reward_callback):
+		player.quest_rewarded.connect(reward_callback)
 
 func _on_player_quest_event_recorded(event_type: StringName, target_id: StringName, _amount: int) -> void:
 	match event_type:
