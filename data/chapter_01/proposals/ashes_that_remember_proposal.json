@@ -11,7 +11,8 @@
     "fact_echo_contains_a_broken_voice",
     "fact_inscription_name_is_missing",
     "fact_pilgrim_seeks_a_record",
-    "fact_fragment_is_memory_bearing"
+    "fact_fragment_is_memory_bearing",
+    "fact_husk_threat_ended"
   ],
   "world_flag_ids": [
     "ch01.scout.first_impression",
@@ -64,7 +65,8 @@
       "appearance_ref": "ART_BRIEF_CH01_SCOUT_PROPOSAL",
       "known_fact_ids": [
         "fact_ashen_husk_hunts_near_marker",
-        "fact_waymarker_inscription_is_damaged"
+        "fact_waymarker_inscription_is_damaged",
+        "fact_husk_threat_ended"
       ],
       "relationship_hook_ids": [
         "hook_scout_reliability"
@@ -157,7 +159,7 @@
           "speaker_npc_id": "ch01.scout",
           "text_key": "ch01.dialogue.scout.after_hunt",
           "required_fact_ids": [
-            "fact_ashen_husk_hunts_near_marker"
+            "fact_husk_threat_ended"
           ],
           "revealed_fact_ids": [],
           "choices": [
@@ -353,7 +355,25 @@
           "description_key": "ch01.objective.echo.description"
         }
       ],
-      "display_name_key": "ch01.quest.echo.title"
+      "display_name_key": "ch01.quest.echo.title",
+      "dialogue_nodes": [
+        {
+          "node_id": "scout_after_hunt",
+          "speaker_npc_id": "ch01.scout",
+          "text_key": "ch01.dialogue.scout.after_hunt",
+          "required_fact_ids": [
+            "fact_husk_threat_ended"
+          ],
+          "revealed_fact_ids": [],
+          "choices": [
+            {
+              "choice_id": "scout_after_hunt_end",
+              "text_key": "ch01.choice.continue",
+              "next_node_id": ""
+            }
+          ]
+        }
+      ]
     },
     {
       "quest_id": "ch01_missing_inscription",
@@ -478,6 +498,19 @@
       "required_fact_ids": [],
       "revealed_fact_ids": [
         "fact_inscription_name_is_missing"
+      ]
+    },
+    {
+      "event_id": "ch01_event_husk_defeated",
+      "content_status": "PROPOSED",
+      "trigger_type": "defeat_enemy",
+      "target_type": "enemy",
+      "target_id": "ashen_husk",
+      "required_fact_ids": [
+        "fact_ashen_husk_hunts_near_marker"
+      ],
+      "revealed_fact_ids": [
+        "fact_husk_threat_ended"
       ]
     }
   ],
