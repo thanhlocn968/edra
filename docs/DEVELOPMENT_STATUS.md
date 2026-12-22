@@ -61,7 +61,7 @@
 - No claim of successful runtime testing until validated in Godot 4.8 on Windows.
 
 ## Next implementation priorities
-1. Validate inventory panel interactions and pause behavior in Godot 4.8.
-2. Connect safe save/load with live player inventory and equipment state.
-3. Add item definitions, loot pickups and quest reward integration.
+1. Validate Save/Load button interactions, pause behavior and backup recovery in Godot 4.8 Windows build.
+2. Add item definitions, loot pickups and quest reward integration.
+3. Add autosave checkpoints and persist player level/experience as progression is implemented.
 4. Add XP/level progression as a separate tested milestone.
