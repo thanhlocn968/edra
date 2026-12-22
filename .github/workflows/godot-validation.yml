@@ -51,9 +51,6 @@ jobs:
       - name: Run pixel character visual adapter tests
         run: godot --headless --path . --script res://tests/test_pixel_character_visual.gd
 
-      - name: Run pixel character visual adapter tests
-        run: godot --headless --path . --script res://tests/test_pixel_character_visual.gd
-
       - name: Run item catalog and loot pickup tests
         run: godot --headless --path . --script res://tests/test_loot_system.gd
 
