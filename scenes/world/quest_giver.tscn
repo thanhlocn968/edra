@@ -1,6 +1,7 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/quest_giver.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/character/pixel_character_visual.gd" id="4"]
 [ext_resource type="Resource" path="res://resources/quests/ashen_wastes_first_hunt.tres" id="2"]
 [ext_resource type="Resource" path="res://resources/quests/ashen_wastes_prototype_catalog.tres" id="3"]
 
@@ -15,6 +16,9 @@ active_quest_line = "The Ashen Husk is still out there. Finish the hunt, then re
 completed_quest_line = "You survived the encounter. Take these supplies; you may need them."
 quest = ExtResource("2")
 quest_catalog = ExtResource("3")
+
+[node name="PixelCharacterVisual" type="Node2D" parent="."]
+script = ExtResource("4")
 
 [node name="InteractionRange" type="CollisionShape2D" parent="."]
 position = Vector2(0, -18)
