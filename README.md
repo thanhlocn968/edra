@@ -122,3 +122,9 @@ Crafting, rarity, durability, random affixes, stamina costs, boss logic, full an
 - The Quest Journal now lists every quest in the assigned catalog, with active objective counters, prerequisite lock reasons, reward status and accept/claim actions.
 - The prototype catalog contains First Hunt and a follow-up waymarker inspection request. The latter is a technical integration example only; its title, placement and content are not locked story canon.
 - Quest acceptance rejects already-claimed quest IDs, including older saves where a claim exists without a matching progress entry.
+
+
+## Quest Journal filters
+- The Quest Journal can filter the catalog by **All**, **Available**, **Active**, **Ready to Claim**, **Claimed** and **Locked**.
+- Filter state is a presentation preference for the current journal session; it does not alter quest progress or save data.
+- The list remains scrollable as more quest definitions are added.
