@@ -14,7 +14,7 @@ This is the first complete structured content draft for the Chapter 01 vertical 
 - Story-fact registry and per-NPC knowledge boundaries.
 - World-target registry for the damaged waymarker, echo site and three inscription traces.
 - Three proposed world-event records.
-- Vietnamese and English localization source strings.
+- Vietnamese and English localization source strings, with CI-enforced coverage for every NPC role/motivation, quest summary, dialogue line and choice key.
 
 ## Proposed chapter route
 
@@ -40,6 +40,7 @@ The Godot test loads this proposal as JSON and checks:
 - Every NPC, quest and world event is still marked `PROPOSED`.
 - Stable IDs, objective targets, quest prerequisites, dialogue destinations and effect references.
 - Story-fact registry and whether a dialogue speaker knows every fact required by their lines.
+- Required locale catalog coverage and duplicate dialogue choice IDs.
 - Five-quest sequence and all three decision outcomes.
 
 This file is deliberately stored under `proposals/`, not in the production manifest. The runtime loader is not pointed at it. The production manifest remains empty until the story owner approves the proposed material and a separate integration PR is authorized.
@@ -50,4 +51,6 @@ This file is deliberately stored under `proposals/`, not in the production manif
 2. Convert the approved source strings into the game's localization pipeline.
 3. Connect only approved quest records to the existing runtime QuestCatalog.
 4. Build the Scout, Pilgrim, waymarker, inscription traces and echo-site art briefs for PixelLab.
-5. Integrate the route with actual world scenes, then verify save/load and all branches in CI and a Windows graphical build.
+5. Use `docs/production/CHAPTER_01_PIXEL_LAB_ASSET_HANDOFF.md` to create the Scout, Pilgrim, Ashen Wastes modular kit and Ashen Husk consistency assets.
+6. Use `docs/level_design/CHAPTER_01_ASHEN_WASTES_BLOCKOUT.md` to greybox the nine-beat route before art integration.
+7. Integrate the route with actual world scenes, then verify save/load and all branches in CI and a Windows graphical build.

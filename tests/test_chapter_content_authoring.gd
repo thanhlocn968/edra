@@ -8,6 +8,23 @@ func _initialize() -> void:
 func _run_tests() -> void:
 	var failures := 0
 	var package := {
+		"required_locales": ["vi", "en"],
+		"localization": {
+			"vi": {
+				"chapter01.witness.role": "Nhân chứng",
+				"chapter01.witness.motivation": "Giữ ký ức",
+				"chapter01.witness.intro": "Ta đã thấy dấu tích.",
+				"chapter01.witness.choice.listen": "Ta đang nghe.",
+				"chapter01.quest.first_trace.summary": "Tìm dấu tích đầu tiên."
+			},
+			"en": {
+				"chapter01.witness.role": "Witness",
+				"chapter01.witness.motivation": "Preserve memory",
+				"chapter01.witness.intro": "I saw the trace.",
+				"chapter01.witness.choice.listen": "I am listening.",
+				"chapter01.quest.first_trace.summary": "Find the first trace."
+			}
+		},
 		"story_fact_ids": ["fact_erased_history"],
 		"npcs": [{
 			"npc_id": "npc_witness",
