@@ -66,8 +66,8 @@ static func validate_authoring_package(manifest: Dictionary) -> Array[String]:
 			errors.append("Quest %s quest_type must be main or side" % quest_id)
 		if str(quest.get("narrative_summary_key", "")).is_empty():
 			errors.append("Quest %s is missing narrative_summary_key" % quest_id)
-	else:
-		_validate_localization_key(str(quest.get("narrative_summary_key", "")), "Quest %s narrative_summary_key" % quest_id, localization, required_locales, errors)
+		else:
+			_validate_localization_key(str(quest.get("narrative_summary_key", "")), "Quest %s narrative_summary_key" % quest_id, localization, required_locales, errors)
 		for field in ["giver_npc_id", "turn_in_npc_id"]:
 			var npc_ref := str(quest.get(field, ""))
 			if not npc_ref.is_empty() and not npc_ids.has(npc_ref):
