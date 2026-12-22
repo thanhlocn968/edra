@@ -64,6 +64,10 @@ func _run_tests() -> void:
 	duplicate["world_events"].append(duplicate["world_events"][0].duplicate(true))
 	failures += _expect("Duplicate world event IDs are reported", _contains(AuthoringValidator.validate_authoring_package(duplicate), "duplicate ID"), true)
 
+	var knowledge_gap: Dictionary = package.duplicate(true)
+	knowledge_gap["npcs"][0]["known_fact_ids"] = []
+	failures += _expect("Dialogue cannot require facts unknown to its speaker", _contains(AuthoringValidator.validate_authoring_package(knowledge_gap), "unknown to speaker"), true)
+
 	if failures == 0:
 		print("Chapter 01 authoring package tests passed.")
 	else:
