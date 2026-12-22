@@ -30,6 +30,11 @@
 - [x] Save schema v6 stores one-time world inspection IDs and migrates v1–v5.
 - [x] Save schema v7 stores NPC relationship scores and migrates v1–v6 with neutral defaults.
 - [x] Save schema v8 stores independent faction influence and migrates v1–v7 with zero influence.
+- [x] Save schema v9 stores persistent world-state flags and migrates v1–v8 with empty world state.
+- [x] WorldStateService validates and stores JSON-safe persistent facts and evaluates exact-value requirements.
+- [x] Dialogue choices can set persistent world-state flags once alongside NPC and faction consequences.
+- [x] Inspectable props can be gated by world flags and can write new world facts when interacted with.
+- [x] Headless tests cover dialogue-to-world changes, gated props, interaction consequences and save migration.
 - [x] FactionInfluenceService tracks independent influence per stable faction ID without implying membership.
 - [x] Dialogue choices can apply one-time diplomatic influence deltas to multiple faction IDs.
 - [x] Quest Journal displays independent faction influence and progression states.
@@ -74,7 +79,7 @@
 ## Current limitations
 - Character visuals and combat feedback remain greybox; final PixelLab pixel art is not integrated.
 - Quest Journal, objective HUD, proximity-based NPC quest giver, multi-quest catalog selection, dialogue hand-in and reusable dialogue branching are implemented as greybox systems. The prototype catalog is not the final Chapter 01 quest list; final NPC/story content remains future work.
-- The dialogue branch framework, generic NPC relationship service and independent faction influence service are implemented, but First Hunt has no authored choices yet; actual NPC arcs, faction identities, doctrines and narrative consequences await story review.
+- The dialogue branch framework, NPC relationship service, independent faction influence service and persistent world-state consequence framework are implemented, but First Hunt has no authored choices yet; actual NPC arcs, faction identities, doctrines, world routes and narrative consequences await story review.
 - World inspectable props store one-time interaction IDs per player in save schema v6. Use unique stable target IDs for one-count investigation clues.
 - Chapter 01 route, NPC role briefs, dialogue samples and quest sequence are documented as a proposal in docs/narrative/CHAPTER_01_ASHES_THAT_REMEMBER.md. Nothing new in that document is locked canon.
 - Companion arcs, bosses, crafting and advanced world simulation remain future milestones.
@@ -84,5 +89,5 @@
 ## Next implementation priorities
 1. Review and approve/revise the Chapter 01 narrative proposal before locking dialogue or NPC identities.
 2. Replace technical prototype quests with approved Chapter 01 sequence Resources and connect prerequisites to final NPC placement.
-3. Connect discrete consequence flags to world-state services; NPC relationship and independent faction influence persistence now exist as reusable foundations.
+3. Author reviewed Chapter 01 choices against the NPC, faction and world-state consequence services; keep all placeholder IDs and outcomes provisional until story approval.
 4. Validate the integrated vertical slice in a Windows Godot 4.8 build.
