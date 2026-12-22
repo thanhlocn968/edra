@@ -3,56 +3,48 @@
 ## Milestone 1 — Project foundation
 - [x] Godot 4.8 project configuration and startup scene.
 - [x] Initial Kael greybox scene and camera.
-- [x] Versioned in-memory GameState and first JSON save service.
+- [x] Initial local JSON save service with temporary-file replacement and backup.
 - [ ] Runtime validation in Godot 4.8 on Windows.
 - [ ] Save replacement and backup recovery tests on Windows.
 
-## Milestone 2 — Core combat loop and character build (greybox)
-- [x] Separate mutable CombatantState from deterministic CombatRules.
-- [x] Kael scans for the nearest living enemy, approaches and attacks automatically.
-- [x] Manual left/right movement and jump remain available.
-- [x] Kael has health, defense, a visible health bar and a defeated state.
-- [x] Kael defeat pauses the world and displays a game-over overlay.
-- [x] Retry reloads the current scene and restores the encounter.
-- [x] Ashen Husk detects and pursues Kael.
-- [x] Ashen Husk attacks at melee range on a cooldown.
-- [x] Ashen Husk has health, a visible health bar and defeat handling.
-- [x] Shared deterministic damage and defense calculations.
-- [x] Add a persistent HUD for player and current enemy health.
-- [x] Add brief damage flash feedback for non-lethal hits.
-- [x] Add a reusable CombatSkillDefinition resource.
-- [x] Add Heavy Strike: Q input, 2× base attack damage, +10 range and 5-second cooldown.
-- [x] Display Heavy Strike readiness and cooldown in the HUD.
-- [x] Add Shift dodge with a short movement burst, brief invulnerability and 1-second cooldown.
-- [x] Add hold-C guard with 60% damage reduction and a minimum damage floor.
-- [x] Display dodge and guard state in the HUD.
-- [x] Add deterministic headless test cases for guard damage calculations.
-- [x] Add deterministic tests for combat damage and guard calculations.
-- [x] Add reusable CharacterStatBlock, EquipmentDefinition and EquipmentLoadout resources.
-- [x] Add CharacterBuildRules to combine base statistics with one item per equipment slot.
-- [x] Add Kael's starting Sword-Cane and Victorian Trench Coat as data resources.
-- [x] Connect derived health, attack, defense, range and movement speed to Kael's combat controller.
-- [x] Add runtime equip/unequip methods that replace an existing item in the same slot.
-- [x] Preserve the current health percentage when maximum health changes from equipment.
-- [x] Display derived attack, defense and range in the combat HUD.
-- [x] Add headless test cases for derived stats, slot replacement, armor removal and health-ratio preservation.
-- [ ] Verify scripts parse and resources import in Godot 4.8.
-- [ ] Verify equipment changes, combat stat effects and health preservation in a Windows run.
+## Milestone 2 — Combat, character build and inventory foundation
+- [x] Deterministic combat rules, player/enemy health and defeat states.
+- [x] Manual movement, jump, autonomous target acquisition and attacks.
+- [x] Combat HUD, damage feedback, game-over and retry greybox flow.
+- [x] Data-driven Heavy Strike skill with cooldown.
+- [x] Shift dodge with a brief invulnerability window.
+- [x] Hold-C guard with bounded damage reduction.
+- [x] CharacterStatBlock, EquipmentDefinition and EquipmentLoadout resources.
+- [x] CharacterBuildRules for derived health, attack, defense, range and speed.
+- [x] Kael's sword-cane and Victorian Trench Coat starting equipment data.
+- [x] Runtime equipment replacement and unequip methods.
+- [x] Health-percentage preservation when equipment changes maximum HP.
+- [x] InventoryState ownership ledger with stack quantities and stack limits.
+- [x] Equipment ownership is independent of equipped slots; equipped items remain owned.
+- [x] Player controller seeds ownership for starting equipped gear.
+- [x] Equipping an item requires ownership.
+- [x] Removing an equipped item through the player inventory API is rejected.
+- [x] GameState save schema v2 includes inventory data.
+- [x] Schema v1 saves migrate to v2 with empty inventory while retaining level and experience.
+- [x] SaveManager retains a valid previous-schema save as backup before replacing it.
+- [x] Headless test cases for inventory stacks, remove rules, round-trip serialization and save migration.
+- [ ] Verify scripts parse and Resources import in Godot 4.8.
 - [ ] Execute the expanded headless test harness in Godot 4.8.
+- [ ] Verify inventory ownership, equipment restrictions and save migration on Windows.
 
 ## Current limitations
 - All character visuals are temporary geometric greyboxes.
-- Game-over/retry and HUD are greybox UI; visual polish and runtime verification remain pending.
-- Only one prototype active skill exists.
-- Dodge and guard currently have no stamina cost; tuning will follow the first runtime playtest.
-- Equipment data and equip/unequip logic exist, but inventory UI, loot, crafting, durability, rarity, random affixes and save integration do not.
-- XP, leveling, boss systems and final pixel art are not implemented.
-- SaveManager is not integrated into the live gameplay loop.
-- The game follows Freeze World: no world simulation advances while the application is closed.
+- HUD and game-over/retry are greybox UI.
+- Inventory has no visual panel, grid, item icons, filters or drag/drop yet.
+- Loot pickups, consumables, crafting, trading and quest reward integration are not implemented.
+- Equipment is not yet restored from save data into the live player loadout.
+- SaveManager remains a local service and is not integrated into the active gameplay loop.
+- The game follows Freeze World: no simulation advances while the application is closed.
 - No claim of successful runtime testing until validated in Godot 4.8 on Windows.
 
 ## Next implementation priorities
-1. Verify stat resources, slot replacement and health preservation in Godot 4.8.
-2. Add equipment inventory ownership and safe save/load integration after the runtime state model is stable.
-3. Add XP/level progression and reward flow as a separate tested milestone.
-4. Begin the Chapter 1 vertical slice after the core loop is validated.
+1. Validate inventory model and schema migration in Godot 4.8.
+2. Add an inventory screen and item inspection/equip actions.
+3. Connect safe save/load with live player state.
+4. Add loot pickups and quest reward integration.
+5. Add XP/level progression as a separate tested milestone.
