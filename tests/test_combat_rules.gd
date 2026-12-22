@@ -25,6 +25,7 @@ func _run_tests() -> void:
 	failures += _expect_equal("add item grants requested quantity", inventory.add_item(&"ashen_shard", 20, 99), 20)
 	failures += _expect_equal("inventory stores quantity", inventory.get_quantity(&"ashen_shard"), 20)
 	failures += _expect_equal("inventory recognizes owned item", inventory.has_item(&"ashen_shard", 20), true)
+	failures += _expect_equal("inventory item lookup ignores surrounding whitespace", inventory.get_quantity(&" ashen_shard "), 20)
 	failures += _expect_equal("inventory stack respects max stack", inventory.add_item(&"ashen_shard", 90, 99), 79)
 	failures += _expect_equal("inventory stack is capped at maximum", inventory.get_quantity(&"ashen_shard"), 99)
 	failures += _expect_equal("unique equipment grants one copy", inventory.add_item(&"kael_sword_cane", 2, 1), 1)
