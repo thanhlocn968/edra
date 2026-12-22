@@ -19,6 +19,8 @@ signal defeated
 @export var base_stats: CharacterStatBlock
 @export var starting_equipment: EquipmentLoadout
 
+var inventory: InventoryState = InventoryState.new()
+
 @export_group("Dodge & Guard")
 @export var dodge_speed: float = 430.0
 @export var dodge_duration: float = 0.20
@@ -43,6 +45,7 @@ var _guard_active: bool = false
 func _ready() -> void:
 	if starting_equipment != null:
 		starting_equipment = starting_equipment.duplicate(true) as EquipmentLoadout
+	_seed_starting_inventory()
 	recalculate_derived_stats(false)
 	add_to_group("player")
 	_ensure_skill_input()
@@ -148,6 +151,43 @@ func _ensure_defense_inputs() -> void:
 	_ensure_key_action(&"elyndra_dodge", KEY_SHIFT)
 	_ensure_key_action(&"elyndra_guard", KEY_C)
 
+
+## Starting equipment is owned from the beginning; ownership is tracked separately
+## from equipped slots so equipping an item never creates or destroys a copy.
+func _seed_starting_inventory() -> void:
+	if inventory == null:
+		inventory = InventoryState.new()
+	if starting_equipment == null:
+		return
+	for item in starting_equipment.get_equipped_items():
+		if item != null and not item.item_id.is_empty() and not inventory.has_item(item.item_id):
+			inventory.add_item(item.item_id, 1, 1)
+
+func add_inventory_item(item_id: StringName, quantity: int = 1, max_stack: int = 99) -> int:
+	if inventory == null:
+		inventory = InventoryState.new()
+	return inventory.add_item(item_id, quantity, max_stack)
+
+func remove_inventory_item(item_id: StringName, quantity: int = 1) -> bool:
+	if inventory == null or _is_equipped_item(item_id):
+		return false
+	return inventory.remove_item(item_id, quantity)
+
+func _is_equipped_item(item_id: StringName) -> bool:
+	if starting_equipment == null:
+		return false
+	for item in starting_equipment.get_equipped_items():
+		if item != null and item.item_id == item_id:
+			return true
+	return false
+
+func get_inventory_save_data() -> Dictionary:
+	return inventory.to_dictionary() if inventory != null else InventoryState.new().to_dictionary()
+
+func restore_inventory_save_data(data: Dictionary) -> void:
+	inventory = InventoryState.from_dictionary(data)
+	_seed_starting_inventory()
+
 ## Rebuild current combat values from the base stat resource and equipped items.
 ## Health percentage is preserved when equipment is changed during play.
 func recalculate_derived_stats(preserve_health_ratio: bool = true) -> void:
@@ -169,7 +209,7 @@ func recalculate_derived_stats(preserve_health_ratio: bool = true) -> void:
 
 ## Equips an item into its declared slot and refreshes derived statistics.
 func equip_item(item: EquipmentDefinition) -> bool:
-	if item == null:
+	if item == null or not inventory.has_item(item.item_id):
 		return false
 	if starting_equipment == null:
 		starting_equipment = EquipmentLoadout.new()
