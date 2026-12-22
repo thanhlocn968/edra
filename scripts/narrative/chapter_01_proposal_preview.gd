@@ -7,6 +7,7 @@ class_name Chapter01ProposalPreview
 const PROPOSAL_PATH := "res://data/chapter_01/proposals/ashes_that_remember_proposal.json"
 const QuestGiverScene := preload("res://scenes/world/quest_giver.tscn")
 const EnemyScene := preload("res://scenes/enemies/ashen_husk.tscn")
+const EnvironmentScene := preload("res://scenes/world/ashen_wastes_environment_blockout.tscn")
 const ContentLoader := preload("res://scripts/narrative/chapter_content_loader.gd")
 
 const SCOUT_QUEST_IDS := [
@@ -32,6 +33,7 @@ func _ready() -> void:
 		return
 	if not _load_and_bind_proposal():
 		return
+	_configure_environment()
 	_configure_world_targets()
 	_configure_pilgrim()
 	_configure_journal()
@@ -129,6 +131,21 @@ func _configure_pilgrim() -> void:
 	if witness_quest != null and decision_node != null:
 		witness_quest.dialogue_nodes = [decision_node]
 	_world.add_child(pilgrim)
+
+func _configure_environment() -> void:
+	var background := _world.get_node_or_null("Background") as CanvasItem
+	if background != null:
+		background.visible = false
+	var ground_visual := _world.get_node_or_null("GroundVisual") as CanvasItem
+	if ground_visual != null:
+		ground_visual.visible = false
+	var environment := EnvironmentScene.instantiate() as Node2D
+	if environment == null:
+		_fail_preview("Ashen Wastes environment blockout could not be instantiated.")
+		return
+	environment.name = "AshenWastesEnvironment"
+	environment.z_index = -10
+	_world.add_child(environment)
 
 func _configure_world_targets() -> void:
 	var targets := [
