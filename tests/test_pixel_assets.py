@@ -84,6 +84,32 @@ class PixelAssetValidationTests(unittest.TestCase):
             errors = validate_manifest(Path(tmp), manifest)
             self.assertTrue(any("horizontal strip must be 256x64" in item for item in errors))
 
+    def test_animation_requires_identity_loop_and_reasonable_fps(self):
+        manifest = {
+            "schema_version": 1,
+            "assets": [{
+                "id": "ANIM_TEST",
+                "path": "assets/ANIM_TEST.png",
+                "kind": "animation",
+                "status": "planned",
+                "width": 256,
+                "height": 64,
+                "alpha_required": True,
+                "frame_size": [64, 64],
+                "frame_count": 4,
+                "fps": 60,
+                "character_id": "",
+                "animation": "",
+                "loop": "sometimes",
+            }],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            errors = validate_manifest(Path(tmp), manifest)
+            self.assertTrue(any("fps above 30" in item for item in errors))
+            self.assertTrue(any("character_id" in item for item in errors))
+            self.assertTrue(any("animation name" in item for item in errors))
+            self.assertTrue(any("boolean loop flag" in item for item in errors))
+
     def test_rejects_parent_directory_paths(self):
         manifest = {
             "schema_version": 1,
