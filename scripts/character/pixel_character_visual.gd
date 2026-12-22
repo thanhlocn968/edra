@@ -12,7 +12,14 @@ const STATE_PRIORITY := {
 	&"heavy_strike": 70,
 	&"dodge": 80,
 	&"hit": 90,
-	&"defeat": 100
+	&"defeat": 100,
+	&"attack_windup": 65,
+	&"attack": 70,
+	&"greet": 50,
+	&"point": 50,
+	&"examine": 50,
+	&"present_record": 50,
+	&"dialogue": 45
 }
 
 @export var sprite_frames: SpriteFrames
@@ -48,7 +55,13 @@ func set_facing_direction(direction: float) -> void:
 		_sprite.flip_h = direction < 0.0
 
 func set_locomotion_state(is_moving: bool, guarding: bool = false) -> void:
-	_locomotion_state = &"guard" if guarding else (&"walk" if is_moving else &"idle")
+	var state: StringName = &"guard" if guarding else (&"walk" if is_moving else &"idle")
+	set_locomotion_animation(state)
+
+func set_locomotion_animation(state: StringName) -> void:
+	if not _is_loop_state(state) or not _has_animation(state):
+		return
+	_locomotion_state = state
 	if _action_locked:
 		return
 	_play_state(_locomotion_state)
@@ -90,7 +103,7 @@ func _refresh_visual() -> void:
 		_play_state(&"idle")
 
 func _is_loop_state(state: StringName) -> bool:
-	return state == &"idle" or state == &"walk" or state == &"guard"
+	return state == &"idle" or state == &"walk" or state == &"guard" or state == &"stalk" or state == &"approach" or state == &"dialogue"
 
 func _priority(state: StringName) -> int:
 	return int(STATE_PRIORITY.get(state, 0))

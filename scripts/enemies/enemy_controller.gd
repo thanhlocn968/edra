@@ -22,6 +22,7 @@ var _player: Node2D
 var _defeated: bool = false
 var _attack_cooldown: float = 0.0
 var _hit_flash_remaining: float = 0.0
+@onready var _pixel_visual: PixelCharacterVisual = get_node_or_null("PixelCharacterVisual") as PixelCharacterVisual
 
 func _ready() -> void:
 	health = maxi(1, max_health)
@@ -42,18 +43,25 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y += gravity * delta
 
+	var visual_state: StringName = &"idle"
 	if is_instance_valid(_player) and not _player_is_defeated():
 		var offset: Vector2 = _player.global_position - global_position
+		if _pixel_visual != null:
+			_pixel_visual.set_facing_direction(offset.x)
 		if offset.length() <= detection_range:
 			if absf(offset.x) > attack_range * 0.85:
 				velocity.x = signf(offset.x) * move_speed
+				visual_state = &"approach"
 			else:
 				velocity.x = 0.0
+				visual_state = &"stalk"
 				_try_attack()
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 4.0)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 4.0)
+	if _pixel_visual != null:
+		_pixel_visual.set_locomotion_animation(visual_state)
 	move_and_slide()
 
 func _try_attack() -> void:
@@ -62,6 +70,8 @@ func _try_attack() -> void:
 	if not _player.has_method("receive_damage"):
 		return
 	_player.call("receive_damage", attack_power)
+	if _pixel_visual != null:
+		_pixel_visual.request_action(&"attack")
 	_attack_cooldown = maxf(0.1, attack_interval)
 
 func _player_is_defeated() -> bool:
@@ -76,6 +86,8 @@ func receive_damage(amount: int) -> int:
 	if applied > 0:
 		_hit_flash_remaining = 0.12
 		modulate = Color(1.0, 0.48, 0.48)
+		if _pixel_visual != null:
+			_pixel_visual.request_action(&"hit")
 	queue_redraw()
 	if health <= 0:
 		_defeated = true
@@ -126,8 +138,9 @@ func _find_player() -> void:
 		_player = players[0] as Node2D
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2(-10.0, -24.0), Vector2(20.0, 24.0)), Color(0.32, 0.12, 0.16))
-	draw_rect(Rect2(Vector2(-8.0, -21.0), Vector2(16.0, 8.0)), Color(0.78, 0.28, 0.22))
+	if _pixel_visual == null or not _pixel_visual.has_usable_visual():
+		draw_rect(Rect2(Vector2(-10.0, -24.0), Vector2(20.0, 24.0)), Color(0.32, 0.12, 0.16))
+		draw_rect(Rect2(Vector2(-8.0, -21.0), Vector2(16.0, 8.0)), Color(0.78, 0.28, 0.22))
 	var bar_width: float = 24.0
 	draw_rect(Rect2(Vector2(-12.0, -31.0), Vector2(bar_width, 3.0)), Color(0.12, 0.08, 0.10))
 	draw_rect(Rect2(Vector2(-12.0, -31.0), Vector2(bar_width * get_health_ratio(), 3.0)), Color(0.82, 0.18, 0.20))

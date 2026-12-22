@@ -22,6 +22,20 @@ func _run_tests() -> void:
 	failures += _expect("missing art does not fabricate a visual state", visual.get_current_state() == &"idle")
 	visual.free()
 
+	var husk_scene := load("res://scenes/enemies/ashen_husk.tscn") as PackedScene
+	failures += _expect("Ashen Husk scene loads with optional visual adapter", husk_scene != null)
+	if husk_scene != null:
+		var husk := husk_scene.instantiate()
+		failures += _expect("Ashen Husk scene contains visual adapter", husk.get_node_or_null("PixelCharacterVisual") is PixelCharacterVisual)
+		husk.free()
+
+	var npc_scene := load("res://scenes/world/quest_giver.tscn") as PackedScene
+	failures += _expect("Scout NPC scene loads with optional visual adapter", npc_scene != null)
+	if npc_scene != null:
+		var npc := npc_scene.instantiate()
+		failures += _expect("Scout NPC scene contains visual adapter", npc.get_node_or_null("PixelCharacterVisual") is PixelCharacterVisual)
+		npc.free()
+
 	var kael_scene := load("res://scenes/player/kael.tscn") as PackedScene
 	failures += _expect("Kael scene loads with optional visual adapter", kael_scene != null)
 	if kael_scene != null:
