@@ -194,6 +194,13 @@ func _refresh_dialogue() -> void:
 	heading.add_theme_color_override("font_color", Color(0.94, 0.87, 0.75))
 	_dialog_content.add_child(heading)
 
+	var relationship_label := Label.new()
+	var disposition := NPCRelationshipService.get_disposition(player, _active_giver.npc_id)
+	relationship_label.text = "RELATIONSHIP  ·  " + String(disposition).to_upper()
+	relationship_label.add_theme_font_size_override("font_size", 10)
+	relationship_label.add_theme_color_override("font_color", Color(0.68, 0.65, 0.60))
+	_dialog_content.add_child(relationship_label)
+
 	var giver_quests: Array[QuestDefinition] = _active_giver.get_quests()
 	if giver_quests.size() > 1:
 		var quest_list_heading := Label.new()
@@ -306,7 +313,7 @@ func _on_dialogue_choice_pressed(node_id: StringName, choice_id: StringName) -> 
 	var player := _find_player()
 	if player == null or not is_instance_valid(_active_giver):
 		return
-	QuestProgressService.record_dialogue_choice(player, _selected_quest, node_id, choice_id)
+	QuestProgressService.record_dialogue_choice(player, _selected_quest, node_id, choice_id, _active_giver.npc_id)
 	_refresh_dialogue()
 
 func _on_turn_in_pressed() -> void:
