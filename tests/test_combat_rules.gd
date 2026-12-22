@@ -149,6 +149,21 @@ func _run_tests() -> void:
 		failures += _expect_equal("live restore resolves and equips sword-cane", restored_weapon_id, &"kael_sword_cane")
 		failures += _expect_equal("live restore recalculates sword-cane attack", kael_for_save.attack_power, 15)
 
+		var live_save_manager := SaveManager.new()
+		live_save_manager.save_path = "user://elyndra_ci_live_player_save.json"
+		live_save_manager.backup_path = "user://elyndra_ci_live_player_backup.json"
+		live_save_manager.temp_path = "user://elyndra_ci_live_player_temp.json"
+		failures += _expect_equal("SaveManager saves live player snapshot", live_save_manager.save_player(kael_for_save), true)
+		kael_for_save.health = 9
+		kael_for_save.inventory.remove_item(&"ashen_shard", 12)
+		failures += _expect_equal("SaveManager restores live player snapshot", live_save_manager.load_player(kael_for_save), true)
+		failures += _expect_equal("live SaveManager restores player health", kael_for_save.health, 68)
+		failures += _expect_equal("live SaveManager restores inventory ownership", kael_for_save.inventory.get_quantity(&"ashen_shard"), 30)
+		for cleanup_path in [live_save_manager.save_path, live_save_manager.backup_path, live_save_manager.temp_path]:
+			if FileAccess.file_exists(cleanup_path):
+				DirAccess.remove_absolute(ProjectSettings.globalize_path(cleanup_path))
+		live_save_manager.free()
+
 		var malicious_snapshot := GameState.new()
 		malicious_snapshot.inventory.add_item(&"ashen_shard", 5, 99)
 		malicious_snapshot.equipped_item_ids = {"weapon": "victorian_trench_coat", "armor": "unknown_relic"}
@@ -163,6 +178,9 @@ func _run_tests() -> void:
 
 	var inventory_scene := load("res://scenes/ui/inventory_panel.tscn") as PackedScene
 	failures += _expect_equal("inventory panel scene loads", inventory_scene != null, true)
+
+	var main_scene := load("res://scenes/main.tscn") as PackedScene
+	failures += _expect_equal("main scene loads with SaveManager connected", main_scene != null, true)
 
 	var kael_scene := load("res://scenes/player/kael.tscn") as PackedScene
 	failures += _expect_equal("Kael scene loads for inventory ownership checks", kael_scene != null, true)
