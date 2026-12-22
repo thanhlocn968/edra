@@ -7,5 +7,7 @@
   "enemy_targets": [],
   "item_targets": [],
   "faction_ids": [],
-  "world_flag_ids": []
+  "world_flag_ids": [],
+  "story_fact_ids": [],
+  "world_events": []
 }
