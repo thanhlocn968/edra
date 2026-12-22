@@ -7,7 +7,7 @@
 - [ ] Runtime validation in Godot 4.8 on Windows.
 - [ ] Save replacement and backup recovery tests on Windows.
 
-## Milestone 2 — Core combat loop (greybox)
+## Milestone 2 — Core combat loop and character build (greybox)
 - [x] Separate mutable CombatantState from deterministic CombatRules.
 - [x] Kael scans for the nearest living enemy, approaches and attacks automatically.
 - [x] Manual left/right movement and jump remain available.
@@ -16,8 +16,8 @@
 - [x] Retry reloads the current scene and restores the encounter.
 - [x] Ashen Husk detects and pursues Kael.
 - [x] Ashen Husk attacks at melee range on a cooldown.
-- [x] Damage is reduced by the defender's defense through shared combat math.
 - [x] Ashen Husk has health, a visible health bar and defeat handling.
+- [x] Shared deterministic damage and defense calculations.
 - [x] Add a persistent HUD for player and current enemy health.
 - [x] Add brief damage flash feedback for non-lethal hits.
 - [x] Add a reusable CombatSkillDefinition resource.
@@ -27,22 +27,32 @@
 - [x] Add hold-C guard with 60% damage reduction and a minimum damage floor.
 - [x] Display dodge and guard state in the HUD.
 - [x] Add deterministic headless test cases for guard damage calculations.
-- [ ] Verify scripts parse and scenes import in Godot 4.8.
-- [ ] Verify movement, jump, dodge timing, guard timing, collisions, damage exchange and target reacquisition in a Windows run.
-- [x] Add a headless test harness for deterministic damage, defense mitigation, guard reduction, zero/negative power, health bounds and defeated-state damage rejection.
-- [ ] Execute the headless test harness in Godot 4.8.
+- [x] Add deterministic tests for combat damage and guard calculations.
+- [x] Add reusable CharacterStatBlock, EquipmentDefinition and EquipmentLoadout resources.
+- [x] Add CharacterBuildRules to combine base statistics with one item per equipment slot.
+- [x] Add Kael's starting Sword-Cane and Victorian Trench Coat as data resources.
+- [x] Connect derived health, attack, defense, range and movement speed to Kael's combat controller.
+- [x] Add runtime equip/unequip methods that replace an existing item in the same slot.
+- [x] Preserve the current health percentage when maximum health changes from equipment.
+- [x] Display derived attack, defense and range in the combat HUD.
+- [x] Add headless test cases for derived stats, slot replacement, armor removal and health-ratio preservation.
+- [ ] Verify scripts parse and resources import in Godot 4.8.
+- [ ] Verify equipment changes, combat stat effects and health preservation in a Windows run.
+- [ ] Execute the expanded headless test harness in Godot 4.8.
 
 ## Current limitations
 - All character visuals are temporary geometric greyboxes.
 - Game-over/retry and HUD are greybox UI; visual polish and runtime verification remain pending.
-- Only one prototype active skill exists; stamina/resource costs, skill tree, full hit/attack animations, loot, XP, leveling, inventory and boss systems are not implemented.
+- Only one prototype active skill exists.
 - Dodge and guard currently have no stamina cost; tuning will follow the first runtime playtest.
+- Equipment data and equip/unequip logic exist, but inventory UI, loot, crafting, durability, rarity, random affixes and save integration do not.
+- XP, leveling, boss systems and final pixel art are not implemented.
 - SaveManager is not integrated into the live gameplay loop.
 - The game follows Freeze World: no world simulation advances while the application is closed.
 - No claim of successful runtime testing until validated in Godot 4.8 on Windows.
 
 ## Next implementation priorities
-1. Verify the complete defense/combat state transitions in Godot 4.8.
-2. Add a focused test for player defeat/retry behavior and input remapping support.
-3. Integrate save/load only after the runtime state model is stable.
+1. Verify stat resources, slot replacement and health preservation in Godot 4.8.
+2. Add equipment inventory ownership and safe save/load integration after the runtime state model is stable.
+3. Add XP/level progression and reward flow as a separate tested milestone.
 4. Begin the Chapter 1 vertical slice after the core loop is validated.

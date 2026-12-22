@@ -10,7 +10,11 @@ A 2D side-scrolling Gothic dark-fantasy RPG built with Godot 4.8 Standard and GD
 - Kael has health, defense and a defeat state; defeat pauses the encounter and offers a retry.
 - Ashen Husk detects and pursues Kael, attacks at melee range, has health/defense and is removed when defeated.
 - Combat damage uses the shared deterministic `CombatRules` helper.
-- A persistent combat HUD displays Kael's and the current enemy's health, Heavy Strike cooldown and defense state.
+- Character base statistics and equipment bonuses are defined as reusable Godot Resources.
+- Kael's starting sword-cane and Victorian Trench Coat modify attack, range, maximum health and defense.
+- Equipment slots are weapon, armor and accessory; one item per slot replaces the previous item.
+- Recalculating equipment preserves Kael's current health percentage.
+- A persistent combat HUD displays health, attack, defense, range, Heavy Strike cooldown and defense state.
 - Heavy Strike is a data-driven active skill resource, triggered with Q.
 - Kael can dodge with Shift, gaining a short invulnerability window and a 1-second cooldown.
 - Holding C guards against incoming damage, reducing a hit by 60%; guarding does not yet consume a resource.
@@ -23,19 +27,22 @@ A 2D side-scrolling Gothic dark-fantasy RPG built with Godot 4.8 Standard and GD
 2. Import this repository by selecting the `project.godot` file.
 3. Press **F5** to run the configured main scene.
 
-Controls: **A/D** or **Left/Right** to move; **Space** to jump; **Q** to use Heavy Strike when an enemy is within skill range; **Shift** to dodge; hold **C** to guard. Heavy Strike deals 2× base attack damage and has a 5-second cooldown. If no movement input is held and Kael is not guarding or dodging, he automatically approaches and attacks the nearest enemy.
+Controls: **A/D** or **Left/Right** to move; **Space** to jump; **Q** to use Heavy Strike when an enemy is within skill range; **Shift** to dodge; hold **C** to guard. Heavy Strike deals 2× current attack power and has a 5-second cooldown. If no movement input is held and Kael is not guarding or dodging, he automatically approaches and attacks the nearest enemy.
 
 ## Project structure
 
 - `scenes/` — Godot scenes.
 - `scripts/core/` — application state and save services.
+- `scripts/character/` — base stat resources and deterministic derived-stat calculation.
+- `scripts/equipment/` — equipment definitions and loadout slots.
 - `scripts/combat/` — deterministic combat rules and combat state.
 - `scripts/player/` — player controller.
 - `scripts/enemies/` — enemy behavior.
+- `resources/` — reusable character, equipment and skill data.
 - `docs/` — architecture and development notes.
-- `tests/` — headless combat-rule test harness.
+- `tests/` — headless combat and character-build test harness.
 
-## Automated combat math checks
+## Automated checks
 
 After Godot has imported the project, run this from the repository root:
 
@@ -43,10 +50,10 @@ After Godot has imported the project, run this from the repository root:
 godot --headless --path . --script res://tests/test_combat_rules.gd
 ```
 
-The current harness checks deterministic damage, defense mitigation, guard reduction and non-total guard mitigation, zero/negative attack power, health bounds, defeated-state damage rejection and the Heavy Strike resource values. It has been added but not executed in this environment.
+The harness checks combat damage, guard reduction, health bounds, Heavy Strike resource values and deterministic character-stat aggregation from Kael's base-stat and equipment resources. It also checks that replacing an item does not stack the old item's bonus, unequipping armor removes its modifiers, and changing maximum health preserves the current health percentage. It has been added but not executed in this environment.
 
 ## Validation status and limitations
 
-This is still a greybox prototype. The source has been updated for the first complete player/enemy exchange, but Godot 4.8 parsing, physics behavior, collision tuning, dodge timing, guard input and Windows runtime validation have **not** yet been performed. Do not treat a GitHub commit as proof that the project runs.
+This is still a greybox prototype. Godot 4.8 parsing, resource import, physics behavior, collision tuning and Windows runtime validation have **not** yet been performed. Do not treat a GitHub commit as proof that the project runs.
 
-Not implemented yet: additional skills, stamina/resource costs, full hit/attack animations, loot, XP, leveling, inventory, boss logic, final pixel art, and integrated save/load. The combat HUD and game-over/retry flow are greybox UI and still require Godot runtime validation.
+Equipment has data definitions and runtime equip/unequip methods, but there is no inventory screen, loot drop, crafting, rarity, durability, random affix or equipment-save integration yet. Stamina/resource costs, additional skills, full animations, loot, XP, leveling, boss logic and final pixel art remain future work.

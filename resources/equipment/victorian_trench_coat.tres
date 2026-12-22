@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EquipmentDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/equipment/equipment_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+item_id = &"victorian_trench_coat"
+display_name = "Victorian Trench Coat"
+slot = 1
+max_health_bonus = 10
+defense_bonus = 2

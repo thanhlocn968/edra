@@ -17,6 +17,37 @@ func _run_tests() -> void:
 	failures += _expect_equal("guard applies after defense mitigation", CombatRules.calculate_guarded_damage(12, 4, 0.60), 4)
 	failures += _expect_equal("guard cannot turn zero damage into damage", CombatRules.calculate_guarded_damage(0, 0, 0.60), 0)
 	failures += _expect_equal("guard reduction is capped below total immunity", CombatRules.calculate_guarded_damage(10, 0, 1.0), 1)
+	failures += _expect_equal("health percentage remains stable when max health changes", CharacterBuildRules.preserve_health_ratio(55, 110, 100), 50)
+	failures += _expect_equal("full health remains full after equipment changes", CharacterBuildRules.preserve_health_ratio(110, 110, 120), 120)
+	failures += _expect_equal("zero health remains zero after equipment changes", CharacterBuildRules.preserve_health_ratio(0, 110, 120), 0)
+
+	var base_stats := load("res://resources/characters/kael_base_stats.tres") as CharacterStatBlock
+	var loadout := load("res://resources/equipment/kael_starting_loadout.tres") as EquipmentLoadout
+	failures += _expect_equal("Kael base stats resource loads", base_stats != null, true)
+	failures += _expect_equal("Kael starting loadout resource loads", loadout != null, true)
+	if base_stats != null and loadout != null:
+		var derived: Dictionary = CharacterBuildRules.calculate(base_stats, loadout)
+		failures += _expect_equal("starting equipment adds max health", derived["max_health"], 110)
+		failures += _expect_equal("sword-cane adds attack power", derived["attack_power"], 15)
+		failures += _expect_equal("trench coat adds defense", derived["defense"], 2)
+		failures += _expect_equal("sword-cane adds attack range", derived["attack_range"], 40.0)
+		failures += _expect_equal("equipment does not change base movement speed", derived["move_speed"], 220.0)
+		failures += _expect_equal("starting loadout contains weapon and armor", loadout.get_equipped_items().size(), 2)
+
+		var mutable_loadout := loadout.duplicate(true) as EquipmentLoadout
+		var replacement_weapon := EquipmentDefinition.new()
+		replacement_weapon.item_id = &"test_replacement_weapon"
+		replacement_weapon.display_name = "Test Replacement Weapon"
+		replacement_weapon.slot = EquipmentDefinition.Slot.WEAPON
+		replacement_weapon.attack_power_bonus = 5
+		failures += _expect_equal("replacement weapon equips", mutable_loadout.set_item(replacement_weapon), true)
+		var replaced_stats: Dictionary = CharacterBuildRules.calculate(base_stats, mutable_loadout)
+		failures += _expect_equal("same-slot weapon replaces rather than stacks", replaced_stats["attack_power"], 17)
+
+		failures += _expect_equal("armor slot clears", mutable_loadout.clear_slot(EquipmentDefinition.Slot.ARMOR), true)
+		var unarmored_stats: Dictionary = CharacterBuildRules.calculate(base_stats, mutable_loadout)
+		failures += _expect_equal("unequipping armor removes health bonus", unarmored_stats["max_health"], 100)
+		failures += _expect_equal("unequipping armor removes defense bonus", unarmored_stats["defense"], 0)
 
 	var skill := load("res://resources/skills/heavy_strike.tres") as CombatSkillDefinition
 	failures += _expect_equal("Heavy Strike resource loads", skill != null, true)
