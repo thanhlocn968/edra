@@ -477,7 +477,12 @@
       "ch01.choice.fragment.disclose": "Công khai mảnh ký ức.",
       "ch01.choice.fragment.conceal": "Giữ kín mảnh ký ức.",
       "ch01.choice.fragment.defer": "Chưa quyết định lúc này.",
-      "ch01.choice.continue": "Tiếp tục"
+      "ch01.choice.continue": "Tiếp tục",
+      "ch01.quest.waymarker.summary": "Khảo sát cột mốc hư hại và ghi nhận những gì Kael có thể xác minh.",
+      "ch01.quest.first_hunt.summary": "Đánh bại Ashen Husk đang đe dọa tuyến đường rồi trở về báo tin.",
+      "ch01.quest.echo.summary": "Trở lại cột mốc và điều tra tiếng vọng xuất hiện sau cuộc săn.",
+      "ch01.quest.inscription.summary": "Đối chiếu ba dấu tích quanh cột mốc và gặp Người hành hương.",
+      "ch01.quest.witness.summary": "Quyết định cách xử lý mảnh ký ức và chịu trách nhiệm về lựa chọn."
     },
     "en": {
       "ch01.title": "Ashes That Remember",
@@ -500,7 +505,16 @@
       "ch01.choice.fragment.disclose": "Disclose the fragment.",
       "ch01.choice.fragment.conceal": "Keep the fragment concealed.",
       "ch01.choice.fragment.defer": "Defer the decision.",
-      "ch01.choice.continue": "Continue"
+      "ch01.choice.continue": "Continue",
+      "ch01.quest.waymarker.summary": "Inspect the damaged waymarker and record what Kael can verify.",
+      "ch01.quest.first_hunt.summary": "Defeat the Ashen Husk threatening the route, then report back.",
+      "ch01.quest.echo.summary": "Return to the marker and investigate the echo heard after the hunt.",
+      "ch01.quest.inscription.summary": "Compare three traces around the marker and meet the Pilgrim.",
+      "ch01.quest.witness.summary": "Decide what to do with the memory fragment and accept responsibility."
     }
-  }
+  },
+  "required_locales": [
+    "vi",
+    "en"
+  ]
 }
