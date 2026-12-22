@@ -157,6 +157,13 @@ func _open_dialogue(giver: QuestGiver) -> void:
 	_active_giver = giver
 	_selected_quest = giver.get_quests()[0]
 	_nearest_giver = giver
+	# A first conversation is a stable, one-time world interaction. This event
+	# can satisfy authored quest objectives without coupling them to this UI.
+	var meeting_target := StringName("npc:" + String(giver.npc_id).strip_edges())
+	if not meeting_target.is_empty() and player.has_method("has_interacted_world_object") and player.has_method("mark_world_object_interacted"):
+		if not bool(player.call("has_interacted_world_object", meeting_target)):
+			if bool(player.call("mark_world_object_interacted", meeting_target)) and player.has_method("record_quest_event"):
+				player.call("record_quest_event", &"interact", meeting_target)
 	_was_tree_paused = get_tree().paused
 	get_tree().paused = true
 	_is_open = true
