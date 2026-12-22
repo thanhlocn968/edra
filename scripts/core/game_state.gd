@@ -2,7 +2,7 @@ extends RefCounted
 class_name GameState
 
 ## Versioned runtime snapshot. Static item definitions remain in Godot Resources.
-const CURRENT_SCHEMA_VERSION: int = 6
+const CURRENT_SCHEMA_VERSION: int = 7
 const OLDEST_SUPPORTED_SCHEMA_VERSION: int = 1
 
 var schema_version: int = CURRENT_SCHEMA_VERSION
@@ -15,6 +15,7 @@ var equipped_item_ids: Dictionary = {}
 var claimed_quest_ids: Array[String] = []
 var quest_progress: Dictionary = {}
 var interacted_world_ids: Array[String] = []
+var npc_relationship_scores: Dictionary = {}
 ## False for legacy v1/v2 saves, which did not store a character loadout snapshot.
 var has_equipment_snapshot: bool = true
 
@@ -28,7 +29,8 @@ func to_dictionary() -> Dictionary:
 		"equipped_item_ids": equipped_item_ids.duplicate(true),
 		"claimed_quest_ids": claimed_quest_ids.duplicate(),
 		"quest_progress": quest_progress.duplicate(true),
-		"interacted_world_ids": interacted_world_ids.duplicate()
+		"interacted_world_ids": interacted_world_ids.duplicate(),
+		"npc_relationship_scores": npc_relationship_scores.duplicate(true)
 	}
 
 static func from_dictionary(data: Dictionary) -> GameState:
@@ -80,4 +82,12 @@ static func from_dictionary(data: Dictionary) -> GameState:
 				var target_id: String = String(raw_id).strip_edges()
 				if not target_id.is_empty() and not state.interacted_world_ids.has(target_id):
 					state.interacted_world_ids.append(target_id)
+	if saved_schema >= 7:
+		var raw_relationships: Variant = data.get("npc_relationship_scores", {})
+		if raw_relationships is Dictionary:
+			for raw_npc_id in raw_relationships.keys():
+				var npc_id: String = String(raw_npc_id).strip_edges()
+				if npc_id.is_empty():
+					continue
+				state.npc_relationship_scores[npc_id] = clampi(int(raw_relationships[raw_npc_id]), -100, 100)
 	return state
