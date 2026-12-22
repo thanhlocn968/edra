@@ -15,6 +15,11 @@ func _run_tests() -> void:
 	failures += _expect("Ashen Husk approach shares locomotion priority", PixelCharacterVisual.priority_for_state(&"approach") == PixelCharacterVisual.priority_for_state(&"walk"))
 	failures += _expect("NPC greet action is above locomotion", PixelCharacterVisual.priority_for_state(&"greet") > PixelCharacterVisual.priority_for_state(&"walk"))
 	failures += _expect("NPC dialogue loop is above idle", PixelCharacterVisual.priority_for_state(&"dialogue") > PixelCharacterVisual.priority_for_state(&"idle"))
+	failures += _expect("Pilgrim examine is an action above locomotion", PixelCharacterVisual.priority_for_state(&"examine") > PixelCharacterVisual.priority_for_state(&"walk"))
+	failures += _expect("Pilgrim record presentation outranks examine", PixelCharacterVisual.priority_for_state(&"present_record") > PixelCharacterVisual.priority_for_state(&"examine"))
+	failures += _expect("dialogue is accepted as a loop state without art", visual.set_loop_state(&"dialogue"))
+	failures += _expect("dialogue loop intent is retained without art", visual.get_loop_state() == &"dialogue")
+	failures += _expect("one-shot state is rejected as a loop state", not visual.set_loop_state(&"examine"))
 	failures += _expect("Ashen Husk attack is above locomotion", PixelCharacterVisual.priority_for_state(&"attack") > PixelCharacterVisual.priority_for_state(&"approach"))
 	failures += _expect("walk is lower priority than guard", PixelCharacterVisual.priority_for_state(&"walk") < PixelCharacterVisual.priority_for_state(&"guard"))
 	failures += _expect("guard is lower priority than attack", PixelCharacterVisual.priority_for_state(&"guard") < PixelCharacterVisual.priority_for_state(&"cane_attack"))
@@ -40,6 +45,15 @@ func _run_tests() -> void:
 		var scout := scout_scene.instantiate()
 		failures += _expect("Scout scene contains visual adapter", scout.get_node_or_null("PixelCharacterVisual") is PixelCharacterVisual)
 		scout.free()
+
+	var pilgrim_scene := load("res://scenes/world/pilgrim.tscn") as PackedScene
+	failures += _expect("Pilgrim scene loads as a dedicated NPC", pilgrim_scene != null)
+	if pilgrim_scene != null:
+		var pilgrim := pilgrim_scene.instantiate() as PilgrimNPC
+		failures += _expect("Pilgrim scene has its stable NPC identity", pilgrim != null and pilgrim.npc_id == &"ch01.pilgrim")
+		if pilgrim != null:
+			failures += _expect("Pilgrim scene contains shared pixel visual adapter", pilgrim.get_node_or_null("PixelCharacterVisual") is PixelCharacterVisual)
+			pilgrim.free()
 
 	var husk_scene := load("res://scenes/enemies/ashen_husk.tscn") as PackedScene
 	failures += _expect("Ashen Husk scene loads with optional visual adapter", husk_scene != null)

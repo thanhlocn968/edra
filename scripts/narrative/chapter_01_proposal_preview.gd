@@ -5,7 +5,7 @@ class_name Chapter01ProposalPreview
 ## This scene is intentionally separate from project.godot's production main scene.
 
 const PROPOSAL_PATH := "res://data/chapter_01/proposals/ashes_that_remember_proposal.json"
-const QuestGiverScene := preload("res://scenes/world/quest_giver.tscn")
+const PilgrimScene := preload("res://scenes/world/pilgrim.tscn")
 const EnemyScene := preload("res://scenes/enemies/ashen_husk.tscn")
 const EnvironmentScene := preload("res://scenes/world/ashen_wastes_environment_blockout.tscn")
 const ContentLoader := preload("res://scripts/narrative/chapter_content_loader.gd")
@@ -110,9 +110,9 @@ func _configure_pilgrim() -> void:
 	if pilgrim_data.is_empty():
 		_fail_preview("Pilgrim authoring record is missing.")
 		return
-	var pilgrim := QuestGiverScene.instantiate() as QuestGiver
+	var pilgrim := PilgrimScene.instantiate() as PilgrimNPC
 	if pilgrim == null:
-		_fail_preview("Pilgrim placeholder could not be instantiated.")
+		_fail_preview("Dedicated Pilgrim scene could not be instantiated.")
 		return
 	pilgrim.name = "Pilgrim"
 	pilgrim.position = Vector2(500.0, 0.0)
