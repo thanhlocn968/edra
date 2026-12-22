@@ -54,6 +54,7 @@ var _dodge_cooldown_remaining: float = 0.0
 var _dodge_direction: float = 1.0
 var _facing_direction: float = 1.0
 var _guard_active: bool = false
+@onready var _pixel_visual: PixelCharacterVisual = get_node_or_null("PixelCharacterVisual") as PixelCharacterVisual
 
 func _ready() -> void:
 	if starting_equipment != null:
@@ -71,6 +72,7 @@ func _physics_process(delta: float) -> void:
 		if not is_on_floor():
 			velocity.y += gravity * delta
 		move_and_slide()
+		_update_pixel_visual()
 		return
 
 	if _hit_flash_remaining > 0.0:
@@ -127,6 +129,17 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 3.0)
 
 	move_and_slide()
+	_update_pixel_visual()
+
+func _update_pixel_visual() -> void:
+	if _pixel_visual == null:
+		return
+	_pixel_visual.set_facing_direction(_facing_direction)
+	_pixel_visual.set_locomotion_state(absf(velocity.x) > 1.0, _guard_active)
+
+func _request_pixel_action(animation_name: StringName) -> void:
+	if _pixel_visual != null:
+		_pixel_visual.request_action(animation_name)
 
 func _update_target() -> void:
 	var nearest: EnemyController
@@ -149,6 +162,7 @@ func _try_attack() -> void:
 	if global_position.distance_to(_target.global_position) > attack_range:
 		return
 	_target.receive_damage(attack_power)
+	_request_pixel_action(&"cane_attack")
 	_attack_cooldown = maxf(0.1, attack_interval)
 
 func _ensure_skill_input() -> void:
@@ -411,6 +425,7 @@ func _try_start_dodge(manual_direction: float) -> bool:
 	_dodge_remaining = maxf(0.05, dodge_duration)
 	_dodge_invulnerability_remaining = maxf(0.0, dodge_invulnerability_duration)
 	_dodge_cooldown_remaining = maxf(0.1, dodge_cooldown_seconds)
+	_request_pixel_action(&"dodge")
 	return true
 
 func _try_use_primary_skill() -> bool:
@@ -423,6 +438,7 @@ func _try_use_primary_skill() -> bool:
 		return false
 	var skill_damage: int = roundi(float(attack_power) * primary_skill.damage_multiplier)
 	_target.receive_damage(skill_damage)
+	_request_pixel_action(&"heavy_strike")
 	_skill_cooldown_remaining = maxf(0.1, primary_skill.cooldown_seconds)
 	return true
 
@@ -459,10 +475,12 @@ func receive_damage(raw_damage: int) -> int:
 	if applied > 0:
 		_hit_flash_remaining = 0.12
 		modulate = Color(1.0, 0.48, 0.48)
+		_request_pixel_action(&"hit")
 	queue_redraw()
 	if health <= 0:
 		_is_defeated = true
 		velocity = Vector2.ZERO
+		_request_pixel_action(&"defeat")
 		defeated.emit()
 	return applied
 
@@ -473,7 +491,8 @@ func get_health_ratio() -> float:
 	return float(health) / float(maxi(1, max_health))
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2(-9.0, -28.0), Vector2(18.0, 28.0)), Color(0.20, 0.22, 0.28))
-	draw_rect(Rect2(Vector2(-7.0, -25.0), Vector2(14.0, 9.0)), Color(0.65, 0.62, 0.58))
+	if _pixel_visual == null or not _pixel_visual.has_usable_visual():
+		draw_rect(Rect2(Vector2(-9.0, -28.0), Vector2(18.0, 28.0)), Color(0.20, 0.22, 0.28))
+		draw_rect(Rect2(Vector2(-7.0, -25.0), Vector2(14.0, 9.0)), Color(0.65, 0.62, 0.58))
 	draw_rect(Rect2(Vector2(-13.0, -39.0), Vector2(26.0, 4.0)), Color(0.12, 0.08, 0.10))
 	draw_rect(Rect2(Vector2(-13.0, -39.0), Vector2(26.0 * get_health_ratio(), 4.0)), Color(0.22, 0.72, 0.38))
