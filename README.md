@@ -18,6 +18,8 @@ A 2D side-scrolling Gothic dark-fantasy RPG built with Godot 4.8 Standard and GD
 - Equipped items remain owned; a new item must be owned before it can be equipped.
 - The inventory ledger supports add/remove, stack limits, quantity queries and dictionary serialization.
 - Save schema v2 stores inventory data and migrates v1 saves without discarding player level or experience.
+- Press I to open the inventory; the panel pauses the encounter and displays owned items, stack counts and equipment bonuses.
+- Equip and Unequip actions operate on owned equipment and refresh Kael's derived statistics.
 - A persistent combat HUD displays health, attack, defense, range, Heavy Strike cooldown and defense state.
 - Heavy Strike is a data-driven active skill resource, triggered with Q.
 - Kael can dodge with Shift, gaining a short invulnerability window and a 1-second cooldown.
