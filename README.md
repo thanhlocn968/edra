@@ -84,3 +84,10 @@ Equipment has data definitions and runtime equip/unequip methods, but there is n
 - The compact objective tracker appears in the upper-right while a quest is active or completed-but-unclaimed.
 - The tracker hides after the reward is claimed. Objective progress updates from enemy defeat and successful item pickup events.
 - First Hunt remains a technical example, not locked story canon. NPC quest givers, dialogue, branches and a full multi-quest catalog are future work.
+
+
+## NPC quest interaction prototype
+- Walk within range of the provisional Wasteland Scout and press **E** to talk.
+- The NPC dialogue accepts the First Hunt quest, shows current objective progress, and allows reward turn-in after completion.
+- Dialogue pauses world simulation; press **E** or **Esc** to close.
+- The NPC name, dialogue and placement are temporary greybox content, not locked story canon. Final NPC identity, voice and Chapter 1 dialogue will be authored during narrative review.
