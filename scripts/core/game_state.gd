@@ -2,7 +2,7 @@ extends RefCounted
 class_name GameState
 
 ## Versioned runtime snapshot. Static item definitions remain in Godot Resources.
-const CURRENT_SCHEMA_VERSION: int = 4
+const CURRENT_SCHEMA_VERSION: int = 5
 const OLDEST_SUPPORTED_SCHEMA_VERSION: int = 1
 
 var schema_version: int = CURRENT_SCHEMA_VERSION
@@ -13,6 +13,7 @@ var player_health: int = 100
 var inventory: InventoryState = InventoryState.new()
 var equipped_item_ids: Dictionary = {}
 var claimed_quest_ids: Array[String] = []
+var quest_progress: Dictionary = {}
 ## False for legacy v1/v2 saves, which did not store a character loadout snapshot.
 var has_equipment_snapshot: bool = true
 
@@ -24,7 +25,8 @@ func to_dictionary() -> Dictionary:
 		"player_health": player_health,
 		"inventory": inventory.to_dictionary() if inventory != null else InventoryState.new().to_dictionary(),
 		"equipped_item_ids": equipped_item_ids.duplicate(true),
-		"claimed_quest_ids": claimed_quest_ids.duplicate()
+		"claimed_quest_ids": claimed_quest_ids.duplicate(),
+		"quest_progress": quest_progress.duplicate(true)
 	}
 
 static func from_dictionary(data: Dictionary) -> GameState:
@@ -53,7 +55,6 @@ static func from_dictionary(data: Dictionary) -> GameState:
 				if EquipmentCatalog.expected_slot_for_key(slot_key) >= 0 and not item_id.is_empty():
 					state.equipped_item_ids[slot_key] = item_id
 	else:
-		# v1/v2 saves had no health or equipment snapshot; preserve the scene's starting kit.
 		state.player_health = 100
 		state.equipped_item_ids.clear()
 
@@ -64,4 +65,9 @@ static func from_dictionary(data: Dictionary) -> GameState:
 				var quest_id: String = String(raw_id).strip_edges()
 				if not quest_id.is_empty() and not state.claimed_quest_ids.has(quest_id):
 					state.claimed_quest_ids.append(quest_id)
+
+	if saved_schema >= 5:
+		var raw_progress: Variant = data.get("quest_progress", {})
+		if raw_progress is Dictionary:
+			state.quest_progress = raw_progress.duplicate(true)
 	return state
