@@ -34,7 +34,10 @@
 - [x] Proximity-based NPC quest interaction with E prompt, quest acceptance and reward turn-in.
 - [x] NPC dialogue pauses the world and displays objective progress.
 - [x] Headless tests cover proximity detection, acceptance, objective completion, reward turn-in and pause restoration.
-- [ ] Dialogue choices, quest branches and narrative consequences.
+- [x] Data-driven dialogue node and choice resources with validated branch destinations.
+- [x] Persisted choice history and JSON-safe consequence flags inside quest progress (save schema v5).
+- [x] NPC dialogue UI renders authored choices and advances to the selected follow-up node.
+- [x] Headless tests cover valid/invalid branches, one-time node choices, consequence flags and save/load.
 - [ ] Runtime validation in a Windows Godot 4.8 graphical build.
 
 ## Quest prototype scope note
@@ -47,12 +50,13 @@
 ## Current limitations
 - Character visuals and combat feedback remain greybox; final PixelLab pixel art is not integrated.
 - Quest Journal and objective HUD are implemented for the provisional First Hunt. NPC quest giver, dialogue hand-in UI and a full quest catalog remain future work.
-- Quest branches, narrative consequences, companion arcs, bosses, crafting and advanced world simulation remain future milestones.
+- The dialogue branch framework is implemented, but First Hunt has no authored choices yet; narrative consequences and faction/relationship integrations await story review.
+- Companion arcs, bosses, crafting and advanced world simulation remain future milestones.
 - Windows graphical runtime, collision tuning, animation quality and save recovery still require validation.
 - Freeze World remains in effect: no simulation advances while the application is closed.
 
 ## Next implementation priorities
-1. Add dialogue choices, quest branches and consequence flags.
-2. Build the Chapter 1 narrative quest chain after the story route is reviewed.
-3. Add quest prerequisites, faction/relationship consequences and branching outcomes.
+1. Author Chapter 1 dialogue and meaningful quest branches after the story route is reviewed.
+2. Connect consequence flags to faction, relationship and world-state systems.
+3. Add quest prerequisites and multi-step quest chains.
 4. Validate the integrated vertical slice in a Windows Godot 4.8 build.

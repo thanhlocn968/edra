@@ -5,7 +5,7 @@ const STATUS_ACTIVE: String = "active"
 const STATUS_COMPLETED: String = "completed"
 const STATUS_REWARDED: String = "rewarded"
 
-## Starts a quest once and snapshots its objective definitions into save-safe dictionaries.
+## Starts a quest once and snapshots objective metadata and counters into save-safe dictionaries.
 static func start_quest(player: Node, quest: QuestDefinition) -> bool:
 	if player == null or quest == null or quest.quest_id.is_empty():
 		return false
@@ -13,9 +13,7 @@ static func start_quest(player: Node, quest: QuestDefinition) -> bool:
 		return false
 	var progress: Dictionary = player.get("quest_progress")
 	var key: String = String(quest.quest_id)
-	if progress.has(key):
-		return false
-	if quest.objectives.is_empty():
+	if progress.has(key) or quest.objectives.is_empty() or not _dialogue_nodes_valid(quest):
 		return false
 
 	var objectives: Dictionary = {}
@@ -30,7 +28,19 @@ static func start_quest(player: Node, quest: QuestDefinition) -> bool:
 			"required_count": objective.required_count,
 			"current_count": 0
 		}
-	progress[key] = {"status": STATUS_ACTIVE, "objectives": objectives}
+
+	var first_node_id: String = ""
+	if not quest.dialogue_nodes.is_empty():
+		var first_node: QuestDialogueNodeDefinition = quest.dialogue_nodes[0]
+		if first_node != null and first_node.is_valid():
+			first_node_id = String(first_node.node_id)
+	progress[key] = {
+		"status": STATUS_ACTIVE,
+		"objectives": objectives,
+		"current_dialogue_node_id": first_node_id,
+		"choice_history": [],
+		"consequence_flags": {}
+	}
 	player.set("quest_progress", progress)
 	return true
 
@@ -72,6 +82,99 @@ static func record_event(player: Node, event_type: StringName, target_id: String
 	if updated:
 		player.set("quest_progress", progress)
 	return gained
+
+## Records one valid choice for the current dialogue node and stores its consequence flags.
+static func record_dialogue_choice(player: Node, quest: QuestDefinition, node_id: StringName, choice_id: StringName) -> bool:
+	if player == null or quest == null or node_id.is_empty() or choice_id.is_empty() or not _supports_progress(player):
+		return false
+	var progress: Dictionary = player.get("quest_progress")
+	var quest_key: String = String(quest.quest_id)
+	var raw_state: Variant = progress.get(quest_key, {})
+	if not raw_state is Dictionary or String(raw_state.get("status", "")) != STATUS_ACTIVE:
+		return false
+	if StringName(String(raw_state.get("current_dialogue_node_id", ""))) != node_id:
+		return false
+
+	var node: QuestDialogueNodeDefinition = _find_dialogue_node(quest, node_id)
+	if node == null or not node.is_valid():
+		return false
+	var selected: QuestDialogueChoiceDefinition
+	for choice in node.choices:
+		if choice != null and choice.choice_id == choice_id:
+			selected = choice
+			break
+	if selected == null:
+		return false
+
+	var history: Variant = raw_state.get("choice_history", [])
+	if not history is Array:
+		history = []
+	for record in history:
+		if record is Dictionary and StringName(String(record.get("node_id", ""))) == node_id:
+			return false
+
+	var flags: Variant = raw_state.get("consequence_flags", {})
+	if not flags is Dictionary:
+		flags = {}
+	for raw_flag in selected.consequence_flags.keys():
+		var flag_key: String = String(raw_flag).strip_edges()
+		if flag_key.is_empty():
+			continue
+		var flag_value: Variant = selected.consequence_flags[raw_flag]
+		if flag_value is StringName:
+			flag_value = String(flag_value)
+		if flag_value == null or flag_value is bool or flag_value is int or flag_value is float or flag_value is String:
+			flags[flag_key] = flag_value
+
+	history.append({"node_id": String(node_id), "choice_id": String(choice_id)})
+	raw_state["choice_history"] = history
+	raw_state["consequence_flags"] = flags
+	raw_state["current_dialogue_node_id"] = String(selected.next_node_id)
+	progress[quest_key] = raw_state
+	player.set("quest_progress", progress)
+	return true
+
+static func get_current_dialogue_node(player: Node, quest: QuestDefinition) -> QuestDialogueNodeDefinition:
+	if player == null or quest == null or not _supports_progress(player):
+		return null
+	var progress: Dictionary = player.get("quest_progress")
+	var state: Variant = progress.get(String(quest.quest_id), {})
+	if not state is Dictionary:
+		return null
+	var node_id := StringName(String(state.get("current_dialogue_node_id", "")))
+	return _find_dialogue_node(quest, node_id)
+
+static func get_consequence_flag(player: Node, quest_id: StringName, flag_id: StringName, default_value: Variant = null) -> Variant:
+	if player == null or quest_id.is_empty() or flag_id.is_empty() or not _supports_progress(player):
+		return default_value
+	var progress: Dictionary = player.get("quest_progress")
+	var state: Variant = progress.get(String(quest_id), {})
+	if not state is Dictionary:
+		return default_value
+	var flags: Variant = state.get("consequence_flags", {})
+	if not flags is Dictionary:
+		return default_value
+	return flags.get(String(flag_id), default_value)
+
+static func _dialogue_nodes_valid(quest: QuestDefinition) -> bool:
+	var node_ids: Dictionary = {}
+	for node in quest.dialogue_nodes:
+		if node == null or not node.is_valid() or node_ids.has(String(node.node_id)):
+			return false
+		node_ids[String(node.node_id)] = true
+	for node in quest.dialogue_nodes:
+		for choice in node.choices:
+			if not choice.next_node_id.is_empty() and not node_ids.has(String(choice.next_node_id)):
+				return false
+	return true
+
+static func _find_dialogue_node(quest: QuestDefinition, node_id: StringName) -> QuestDialogueNodeDefinition:
+	if quest == null or node_id.is_empty():
+		return null
+	for node in quest.dialogue_nodes:
+		if node != null and node.node_id == node_id:
+			return node
+	return null
 
 static func is_quest_complete(player: Node, quest: QuestDefinition) -> bool:
 	if player == null or quest == null or not _supports_progress(player):

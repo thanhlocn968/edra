@@ -1,0 +1,11 @@
+extends Resource
+class_name QuestDialogueChoiceDefinition
+
+@export var choice_id: StringName
+@export var display_text: String = ""
+@export var next_node_id: StringName
+## JSON-safe values keyed by stable consequence flag IDs.
+@export var consequence_flags: Dictionary = {}
+
+func is_valid() -> bool:
+	return not choice_id.is_empty() and not display_text.strip_edges().is_empty()
