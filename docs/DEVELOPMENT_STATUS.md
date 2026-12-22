@@ -82,12 +82,14 @@
 - The dialogue branch framework, NPC relationship service, independent faction influence service and persistent world-state consequence framework are implemented, but First Hunt has no authored choices yet; actual NPC arcs, faction identities, doctrines, world routes and narrative consequences await story review.
 - World inspectable props store one-time interaction IDs per player in save schema v6. Use unique stable target IDs for one-count investigation clues.
 - Chapter 01 route, NPC role briefs, dialogue samples and quest sequence are documented as a proposal in docs/narrative/CHAPTER_01_ASHES_THAT_REMEMBER.md. Nothing new in that document is locked canon.
+- Chapter 01 implementation blueprint in docs/narrative/CHAPTER_01_IMPLEMENTATION_BLUEPRINT.md translates the proposal into a quest dependency graph, stable ID plan, consequence matrix, engineering gaps, production gates and acceptance tests. It remains a proposal, not locked canon.
 - Companion arcs, bosses, crafting and advanced world simulation remain future milestones.
 - Windows graphical runtime, collision tuning, animation quality and save recovery still require validation.
 - Freeze World remains in effect: no simulation advances while the application is closed.
 
 ## Next implementation priorities
-1. Review and approve/revise the Chapter 01 narrative proposal before locking dialogue or NPC identities.
-2. Replace technical prototype quests with approved Chapter 01 sequence Resources and connect prerequisites to final NPC placement.
-3. Author reviewed Chapter 01 choices against the NPC, faction and world-state consequence services; keep all placeholder IDs and outcomes provisional until story approval.
-4. Validate the integrated vertical slice in a Windows Godot 4.8 build.
+1. Review and approve/revise the Chapter 01 narrative proposal and implementation blueprint before locking dialogue or NPC identities.
+2. Implement pre-acceptance NPC dialogue, explicit Accept / Later / Leave actions, terminal dialogue handling and safe NPC interaction events.
+3. Replace technical prototype quests with approved Chapter 01 sequence Resources and connect prerequisites to final NPC placement.
+4. Author reviewed Chapter 01 choices against the NPC, faction and world-state consequence services; keep all placeholder IDs and outcomes provisional until story approval.
+5. Validate the integrated vertical slice in a Windows Godot 4.8 build.
