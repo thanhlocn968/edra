@@ -17,11 +17,14 @@ static func validate_authoring_package(manifest: Dictionary) -> Array[String]:
 	var fact_ids: Dictionary = {}
 	var event_ids: Dictionary = {}
 	var npc_knowledge: Dictionary = {}
-	var localization: Dictionary = manifest.get("localization", {})
-	var required_locales: Array = manifest.get("required_locales", ["vi", "en"])
-	if not localization is Dictionary:
+	var localization_value: Variant = manifest.get("localization", {})
+	var localization: Dictionary = localization_value if localization_value is Dictionary else {}
+	if not localization_value is Dictionary:
 		errors.append("localization must be an object")
-		localization = {}
+	var required_locales_value: Variant = manifest.get("required_locales", ["vi", "en"])
+	var required_locales: Array = required_locales_value if required_locales_value is Array else ["vi", "en"]
+	if not required_locales_value is Array:
+		errors.append("required_locales must be an array")
 	for locale in required_locales:
 		if not localization.get(str(locale), {}) is Dictionary:
 			errors.append("localization is missing locale catalog %s" % str(locale))
@@ -143,8 +146,9 @@ static func _validate_dialogue(nodes: Array, owner: String, default_speaker: Str
 static func _validate_localization_key(key: String, owner: String, localization: Dictionary, required_locales: Array, errors: Array[String]) -> void:
 	for locale_value in required_locales:
 		var locale := str(locale_value)
-		var catalog: Dictionary = localization.get(locale, {})
-		if not catalog.has(key) or str(catalog.get(key, "")).strip_edges().is_empty():
+		var catalog_value: Variant = localization.get(locale, {})
+		var catalog: Dictionary = catalog_value if catalog_value is Dictionary else {}
+		if not catalog_value is Dictionary or not catalog.has(key) or str(catalog.get(key, "")).strip_edges().is_empty():
 			errors.append("%s references missing localization key %s for locale %s" % [owner, key, locale])
 
 static func _validate_status(entry: Dictionary, label: String, errors: Array[String]) -> void:
