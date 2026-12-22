@@ -11,7 +11,7 @@ func _run_tests() -> void:
 		"schema_version": 1,
 		"npcs": [
 			{"npc_id": "scout", "quest_ids": ["quest_a"], "dialogue_nodes": [
-				{"node_id": "intro", "choices": [{"choice_id": "ask", "next_node_id": "end", "relationship_npc_ids": ["scout"], "faction_ids": ["faction_a"], "world_state_flag_ids": ["flag_a"]}]},
+				{"node_id": "intro", "choices": [{"choice_id": "ask", "next_node_id": "end", "relationship_changes": {"scout": 1}, "faction_influence_changes": {"faction_a": 1}, "world_state_changes": {"flag_a": true}}]},
 				{"node_id": "end", "choices": []}
 			]}
 		],
@@ -35,7 +35,7 @@ func _run_tests() -> void:
 	broken["quests"][1]["prerequisite_quest_ids"] = ["quest_a", "missing_quest"]
 	broken["quests"][1]["objectives"][0]["target_id"] = "missing_marker"
 	broken["npcs"][0]["dialogue_nodes"][0]["choices"][0]["next_node_id"] = "missing_node"
-	broken["npcs"][0]["dialogue_nodes"][0]["choices"][0]["faction_ids"] = ["unknown_faction"]
+	broken["npcs"][0]["dialogue_nodes"][0]["choices"][0]["faction_influence_changes"] = {"unknown_faction": 1}
 	broken["world_targets"][0]["required_world_flag_ids"] = ["unknown_flag"]
 	var broken_errors := Validator.validate_manifest(broken)
 	failures += _expect("Missing references are detected", _contains_error(broken_errors, "missing prerequisite"), true)
