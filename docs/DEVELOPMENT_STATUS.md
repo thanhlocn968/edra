@@ -102,3 +102,16 @@
 - Quest objective counters remain capped by the existing event progression service; this does not add story-specific dialogue or relationship effects.
 - Automated coverage verifies the interaction ledger is persisted and repeated conversations do not duplicate its stable meeting record.
 - This is a foundation only. Pre-acceptance branching dialogue and its persistent choice history remain the next dialogue-system milestone.
+
+
+## Pre-acceptance NPC dialogue foundation
+
+- QuestGivers can optionally author a validated branching conversation that appears before an available quest is accepted.
+- Reuses the existing dialogue node and choice Resources, including one-time NPC relationship, faction influence, world-state, and local consequence effects.
+- Adds persistent `NPCDialogueProgressService` state keyed by stable NPC ID: current node, choice history, local flags, and completion.
+- Player choices are recorded once; stale or repeated choices are rejected before effects are applied.
+- The player can choose Accept only after reaching a terminal conversation node, or choose Later / Leave without accepting the quest or receiving a penalty.
+- NPCs without configured intro dialogue retain the existing acceptance flow. Quest prerequisites continue to gate acceptance.
+- Save schema advances to v10; older saves default to empty NPC dialogue history while preserving prior data.
+- Automated test covers pre-acceptance flow, Later, branch progression, relationship/world effects, duplicate-choice protection, save/load, and v9 migration.
+- No Chapter 01 narrative dialogue or canon was added.

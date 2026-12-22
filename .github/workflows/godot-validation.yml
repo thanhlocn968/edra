@@ -50,6 +50,9 @@ jobs:
       - name: Run NPC quest interaction tests
         run: godot --headless --path . --script res://tests/test_npc_quest_interaction.gd
 
+      - name: Run pre-acceptance NPC dialogue tests
+        run: godot --headless --path . --script res://tests/test_npc_preacceptance_dialogue.gd
+
       - name: Run quest dialogue branching tests
         run: godot --headless --path . --script res://tests/test_quest_branching.gd
 
