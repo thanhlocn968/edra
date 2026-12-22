@@ -63,6 +63,7 @@ func _load_and_bind_proposal() -> bool:
 		return false
 
 	var locale := _preferred_locale()
+	_connect_player_event_signals()
 	_all_catalog = ContentLoader.build_quest_catalog(proposal, locale)
 	if _all_catalog == null or _all_catalog.get_quests().size() != 5:
 		_fail_preview("Chapter 01 quest catalog could not be built.")
@@ -151,6 +152,34 @@ func _configure_world_targets() -> void:
 		target.position = entry["position"]
 		target.interacted.connect(_on_world_target_interacted)
 		_world.add_child(target)
+
+func _connect_player_event_signals() -> void:
+	var players := get_tree().get_nodes_in_group("player")
+	if players.is_empty() or not is_instance_valid(players[0]):
+		return
+	var player := players[0]
+	if player.has_signal("quest_event_recorded"):
+		var event_callback := Callable(self, "_on_player_quest_event_recorded")
+		if not player.quest_event_recorded.is_connected(event_callback):
+			player.quest_event_recorded.connect(event_callback)
+	if player.has_signal("quest_rewarded"):
+		var reward_callback := Callable(self, "_on_player_quest_rewarded")
+		if not player.quest_rewarded.is_connected(reward_callback):
+			player.quest_rewarded.connect(reward_callback)
+
+func _on_player_quest_event_recorded(event_type: StringName, target_id: StringName, _amount: int) -> void:
+	match event_type:
+		&"defeat_enemy":
+			WorldEventService.process_event(_find_player_node(), event_type, &"enemy", target_id, _world_events)
+		&"collect_item":
+			WorldEventService.process_event(_find_player_node(), event_type, &"item", target_id, _world_events)
+
+func _on_player_quest_rewarded(quest_id: StringName) -> void:
+	WorldEventService.process_event(_find_player_node(), &"quest_completed", &"quest", quest_id, _world_events)
+
+func _find_player_node() -> Node:
+	var players := get_tree().get_nodes_in_group("player")
+	return players[0] if not players.is_empty() and is_instance_valid(players[0]) else null
 
 func _on_npc_conversation_started(player: Node, npc_id: StringName) -> void:
 	WorldEventService.process_event(player, &"interact", &"npc", npc_id, _world_events)
