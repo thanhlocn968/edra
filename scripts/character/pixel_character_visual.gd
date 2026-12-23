@@ -97,6 +97,9 @@ func _play_state(state: StringName) -> void:
 func _on_animation_finished() -> void:
 	if not _action_locked:
 		return
+	# Defeat is terminal: keep its final frame visible and never fall back to idle.
+	if _current_state == &"defeat":
+		return
 	_action_locked = false
 	_play_state(_locomotion_state)
 
