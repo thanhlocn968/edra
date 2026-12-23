@@ -32,6 +32,27 @@ func _run_tests() -> void:
 	failures += _expect("missing art does not fabricate a visual state", visual.get_current_state() == &"idle")
 	visual.free()
 
+	# A terminal defeat action must hold its final frame instead of returning to locomotion.
+	var terminal_frames := SpriteFrames.new()
+	terminal_frames.add_animation(&"idle")
+	terminal_frames.set_animation_loop(&"idle", true)
+	terminal_frames.add_animation(&"defeat")
+	terminal_frames.set_animation_loop(&"defeat", false)
+	var pixel := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+	pixel.fill(Color.WHITE)
+	var pixel_texture := ImageTexture.create_from_image(pixel)
+	terminal_frames.add_frame(&"idle", pixel_texture)
+	terminal_frames.add_frame(&"defeat", pixel_texture)
+	var terminal_visual := PixelCharacterVisual.new()
+	terminal_visual.sprite_frames = terminal_frames
+	root.add_child(terminal_visual)
+	failures += _expect("defeat action can start when its animation exists", terminal_visual.request_action(&"defeat"))
+	terminal_visual.call("_on_animation_finished")
+	failures += _expect("defeat remains the current state after its one-shot finishes", terminal_visual.get_current_state() == &"defeat")
+	terminal_visual.set_locomotion_state(true)
+	failures += _expect("locomotion cannot overwrite terminal defeat", terminal_visual.get_current_state() == &"defeat")
+	terminal_visual.free()
+
 	var kael_scene := load("res://scenes/player/kael.tscn") as PackedScene
 	failures += _expect("Kael scene loads with optional visual adapter", kael_scene != null)
 	if kael_scene != null:
